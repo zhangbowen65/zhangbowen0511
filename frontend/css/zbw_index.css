@@ -1,0 +1,231 @@
+/* 姓名：张博文 | 学号：24001010511 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 20% 0%, #1b2a4a 0%, #0b1020 45%, #05070f 100%);
+  color: #e8eefc;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+/* canvas 背景 */
+#zbw_canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.zbw_page {
+  position: relative;
+  z-index: 1;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 72px 24px 48px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 头部 */
+.zbw_header {
+  text-align: center;
+  margin-bottom: 56px;
+  animation: zbw_fade_up 0.8s ease both;
+}
+
+.zbw_badge {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #7fd1ff;
+  background: rgba(80, 180, 255, 0.08);
+  border: 1px solid rgba(80, 180, 255, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.zbw_title {
+  margin-top: 22px;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  background: linear-gradient(120deg, #ffffff 10%, #7fc4ff 55%, #b98bff 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 12px 40px rgba(90, 160, 255, 0.25);
+}
+
+.zbw_sub {
+  margin-top: 16px;
+  font-size: 15px;
+  color: #9fb0cc;
+  letter-spacing: 1px;
+}
+
+/* 导航区 */
+.zbw_nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  animation: zbw_fade_up 0.8s ease 0.15s both;
+}
+
+.zbw_card {
+  position: relative;
+  display: block;
+  padding: 26px 26px 24px;
+  border-radius: 18px;
+  text-decoration: none;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  overflow: hidden;
+}
+
+.zbw_card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(90, 170, 255, 0.16), rgba(160, 110, 255, 0.05) 60%, transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.zbw_card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(120, 190, 255, 0.5);
+  box-shadow: 0 18px 40px rgba(20, 80, 180, 0.35);
+}
+
+.zbw_card:hover::before {
+  opacity: 1;
+}
+
+.zbw_card_index {
+  position: relative;
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #5fb6ff;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: rgba(80, 180, 255, 0.1);
+}
+
+.zbw_card_title {
+  position: relative;
+  margin-top: 16px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.zbw_card_desc {
+  position: relative;
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: #93a5c0;
+}
+
+.zbw_card_arrow {
+  position: absolute;
+  right: 24px;
+  bottom: 22px;
+  font-size: 20px;
+  color: #5fb6ff;
+  transition: transform 0.3s ease;
+}
+
+.zbw_card:hover .zbw_card_arrow {
+  transform: translateX(6px);
+}
+
+/* 占位卡片 */
+.zbw_card_empty {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.zbw_card_empty .zbw_card_index {
+  color: #7c8aa3;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* 页脚 */
+.zbw_footer {
+  margin-top: auto;
+  padding-top: 56px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #7d8ca6;
+  animation: zbw_fade_up 0.8s ease 0.3s both;
+}
+
+.zbw_status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zbw_dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f2c14e;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.zbw_status--ok .zbw_dot {
+  background: #4ade80;
+}
+
+.zbw_status--fail .zbw_dot {
+  background: #f87171;
+}
+
+.zbw_footer_api {
+  font-family: Consolas, "Courier New", monospace;
+  color: #5f708c;
+}
+
+@keyframes zbw_fade_up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 620px) {
+  .zbw_page {
+    padding: 48px 18px 36px;
+  }
+  .zbw_title {
+    font-size: 29px;
+  }
+  .zbw_header {
+    margin-bottom: 36px;
+  }
+}

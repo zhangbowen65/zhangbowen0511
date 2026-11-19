@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- 姓名：张博文 | 学号：24001010511 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高级网页设计课程作业 · 张博文</title>
+<link rel="stylesheet" href="./css/zbw_index.css">
+</head>
+<body>
+
+<!-- canvas 背景动画：粒子连线 -->
+<canvas id="zbw_canvas"></canvas>
+
+<div class="zbw_page">
+
+  <header class="zbw_header">
+    <span class="zbw_badge">课程作业 · 项目类别：模仿</span>
+    <h1 class="zbw_title">高级网页设计课程作业</h1>
+    <p class="zbw_sub">姓名：张博文　·　学号：24001010511</p>
+  </header>
+
+  <main class="zbw_nav" id="zbw_nav">
+    <a class="zbw_card" href="./index.html">
+      <span class="zbw_card_index">01</span>
+      <h2 class="zbw_card_title">首页</h2>
+      <p class="zbw_card_desc">项目入口，汇总全部已完成的 HTML 页面</p>
+      <span class="zbw_card_arrow">→</span>
+    </a>
+
+    <div class="zbw_card zbw_card_empty">
+      <span class="zbw_card_index">--</span>
+      <h2 class="zbw_card_title">更多页面</h2>
+      <p class="zbw_card_desc">后续每新增一个 HTML 页面，都会在这里追加超链接入口</p>
+    </div>
+  </main>
+
+  <footer class="zbw_footer">
+    <span class="zbw_status" id="zbw_status">
+      <i class="zbw_dot"></i>正在检测接口...
+    </span>
+    <span class="zbw_footer_api">GET /api/health</span>
+  </footer>
+
+</div>
+
+<script src="./js/zbw_index.js"></script>
+</body>
+</html>
