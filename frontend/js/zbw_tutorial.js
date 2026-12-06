@@ -94,6 +94,11 @@
     .catch(function (zbwErr) {
       console.error('[跟做教程] /api/health 检测失败：', zbwErr);
       zbwDot.classList.add('zbw_bad');
-      zbwStatus.appendChild(document.createTextNode('后端未启动，请先 npm start'));
+      // GitHub Pages 上没有后端，提示语按场景区分
+      if (location.hostname.indexOf('github.io') !== -1) {
+        zbwStatus.appendChild(document.createTextNode('GitHub Pages 静态演示 · 接口功能请本地启动后端体验'));
+      } else {
+        zbwStatus.appendChild(document.createTextNode('后端未启动，请先 npm start'));
+      }
     });
 })();
