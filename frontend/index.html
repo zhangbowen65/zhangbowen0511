@@ -1,45 +1,181 @@
 <!DOCTYPE html>
-<!-- 姓名：张博文 | 学号：24001010511 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash -->
+<!-- 姓名：张博文 | 学号：24001010511 | 时间：2026-12-03 | 大模型：GLM-5.3-Flash -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>高级网页设计课程作业 · 张博文</title>
+<title>行迹 · AI 旅行规划师 | 张博文</title>
 <link rel="stylesheet" href="./css/zbw_index.css">
 </head>
 <body>
 
-<!-- canvas 背景动画：粒子连线 -->
+<!-- canvas 背景动画：星空闪烁 + 航线粒子 -->
 <canvas id="zbw_canvas"></canvas>
+
+<!-- 统一顶栏 -->
+<header class="zbw_topbar">
+  <a class="zbw_logo" href="./index.html" title="返回首页">
+    <svg class="zbw_logo_icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+    </svg>
+    <span>行迹 <em>TravelMate</em></span>
+  </a>
+  <span class="zbw_topbar_page">首页</span>
+</header>
 
 <div class="zbw_page">
 
-  <header class="zbw_header">
-    <span class="zbw_badge">课程作业 · 项目类别：模仿</span>
-    <h1 class="zbw_title">高级网页设计课程作业</h1>
-    <p class="zbw_sub">姓名：张博文　·　学号：24001010511</p>
-  </header>
+  <!-- Hero -->
+  <section class="zbw_hero">
+    <span class="zbw_hero_badge"><i></i>姓名：张博文 · 学号：24001010511</span>
+    <h1 class="zbw_hero_title">行迹 · AI 旅行规划师</h1>
+    <p class="zbw_hero_sub">说出目的地，剩下的交给航线 —— 行程规划、旅行顾问、地标识别、语音行程与攻略库，一站式 AI 旅行工作台。</p>
 
+    <!-- 虚线航线装饰：起点 → 飞机 → 终点 -->
+    <svg class="zbw_route" viewBox="0 0 560 110" aria-hidden="true">
+      <circle cx="34" cy="88" r="6" fill="#2FD4B0">
+        <animate attributeName="r" values="5;7;5" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="526" cy="26" r="6" fill="#FF8A3D">
+        <animate attributeName="r" values="5;7;5" dur="2.4s" repeatCount="indefinite"/>
+      </circle>
+      <path class="zbw_route_dash" d="M34 88 C 170 18, 360 4, 526 26"/>
+      <g class="zbw_route_plane">
+        <path transform="translate(486 12) rotate(-14)" d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+      </g>
+    </svg>
+  </section>
+
+  <!-- 五大功能卡片 -->
   <main class="zbw_nav" id="zbw_nav">
-    <a class="zbw_card" href="./index.html">
-      <span class="zbw_card_index">01</span>
-      <h2 class="zbw_card_title">首页</h2>
-      <p class="zbw_card_desc">项目入口，汇总全部已完成的 HTML 页面</p>
-      <span class="zbw_card_arrow">→</span>
+
+    <a class="zbw_card" href="./plan.html">
+      <span class="zbw_card_top">
+        <span class="zbw_tag">TL-01</span>
+        <svg class="zbw_card_plane" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+      </span>
+      <h2 class="zbw_card_title">行程规划</h2>
+      <p class="zbw_card_desc">目的地 + 天数 + 预算，AI 生成逐日时间线、三餐交通与花费预估，一键存入行程库</p>
+      <span class="zbw_card_go">起飞 →</span>
     </a>
 
-    <div class="zbw_card zbw_card_empty">
-      <span class="zbw_card_index">--</span>
-      <h2 class="zbw_card_title">更多页面</h2>
-      <p class="zbw_card_desc">后续每新增一个 HTML 页面，都会在这里追加超链接入口</p>
-    </div>
+    <a class="zbw_card" href="./advisor.html">
+      <span class="zbw_card_top">
+        <span class="zbw_tag">TL-02</span>
+        <svg class="zbw_card_plane" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+      </span>
+      <h2 class="zbw_card_title">旅行顾问</h2>
+      <p class="zbw_card_desc">多轮对话的 AI 旅行顾问，出行疑问、路线取舍、装备清单，随时追问</p>
+      <span class="zbw_card_go">起飞 →</span>
+    </a>
+
+    <a class="zbw_card" href="./landmark.html">
+      <span class="zbw_card_top">
+        <span class="zbw_tag">TL-03</span>
+        <svg class="zbw_card_plane" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+      </span>
+      <h2 class="zbw_card_title">地标识别</h2>
+      <p class="zbw_card_desc">上传旅途照片，视觉大模型识别地标并介绍背景故事与游览建议</p>
+      <span class="zbw_card_go">起飞 →</span>
+    </a>
+
+    <a class="zbw_card" href="./voice.html">
+      <span class="zbw_card_top">
+        <span class="zbw_tag">TL-04</span>
+        <svg class="zbw_card_plane" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+      </span>
+      <h2 class="zbw_card_title">语音行程</h2>
+      <p class="zbw_card_desc">现场录音或上传音频，语音大模型转写为文字，旅途灵感随手记</p>
+      <span class="zbw_card_go">起飞 →</span>
+    </a>
+
+    <a class="zbw_card" href="./guide.html">
+      <span class="zbw_card_top">
+        <span class="zbw_tag">TL-05</span>
+        <svg class="zbw_card_plane" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+      </span>
+      <h2 class="zbw_card_title">攻略库</h2>
+      <p class="zbw_card_desc">上传攻略文档构建专属知识库，基于检索增强生成回答旅行问题</p>
+      <span class="zbw_card_go">起飞 →</span>
+    </a>
+
   </main>
 
+  <!-- 基础项目 -->
+  <section class="zbw_sec">
+    <div class="zbw_sec_head">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+      </svg>
+      <span class="zbw_sec_title">基础项目</span>
+      <span class="zbw_sec_sub">课程早期完成的模块</span>
+    </div>
+    <div class="zbw_minigrid">
+      <a class="zbw_mini" href="./database.html">
+        <span class="zbw_mini_icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C7.58 2 4 3.79 4 6v12c0 2.21 3.58 4 8 4s8-1.79 8-4V6c0-2.21-3.58-4-8-4zm0 2c3.87 0 6 1.5 6 2s-2.13 2-6 2-6-1.5-6-2 2.13-2 6-2zm6 14c0 .5-2.13 2-6 2s-6-1.5-6-2v-3.08C7.55 15.57 9.63 16 12 16s4.45-.43 6-1.08V18zm0-5c0 .5-2.13 2-6 2s-6-1.5-6-2v-3.08C7.55 11.57 9.63 12 12 12s4.45-.43 6-1.08V13z" fill="currentColor"/></svg>
+        </span>
+        <span>
+          <span class="zbw_mini_name">数据库测试</span>
+          <p class="zbw_mini_hint">MySQL 连接验证</p>
+        </span>
+      </a>
+      <a class="zbw_mini" href="./news.html">
+        <span class="zbw_mini_icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1zm2 4h5v5H6V9zm0 7h12v1.5H6V16zm7-7h5v1.5h-5V9zm0 3.5h5V14h-5v-1.5z" fill="currentColor"/></svg>
+        </span>
+        <span>
+          <span class="zbw_mini_name">科技新闻</span>
+          <p class="zbw_mini_hint">数据库新闻列表</p>
+        </span>
+      </a>
+      <a class="zbw_mini" href="./gallery.html">
+        <span class="zbw_mini_icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 2v11.6l3.7-3.7 3 3L16 11l3 3V5H5zm3.5 2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z" fill="currentColor"/></svg>
+        </span>
+        <span>
+          <span class="zbw_mini_name">科技图文</span>
+          <p class="zbw_mini_hint">图文卡片列表</p>
+        </span>
+      </a>
+      <a class="zbw_mini" href="./game.html">
+        <span class="zbw_mini_icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6h10a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5c-1.5 0-2.6-.7-3.4-1.6L12 15l-1.6 1.4C9.6 17.3 8.5 18 7 18a5 5 0 0 1-5-5v-2a5 5 0 0 1 5-5zm0 4v2H5v2h2v2h2v-2h2v-2H9v-2H7zm9.5 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6zm-2 3.5a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" fill="currentColor"/></svg>
+        </span>
+        <span>
+          <span class="zbw_mini_name">小游戏</span>
+          <p class="zbw_mini_hint">浏览器小游戏</p>
+        </span>
+      </a>
+      <a class="zbw_mini" href="./tutorial.html">
+        <span class="zbw_mini_icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 1 4 19.5v-15zm2.5-.5a.5.5 0 0 0-.5.5V6h13V4H6.5zM6 8v10.5c0 .28.22.5.5.5H19V8H6zm3 2h8v1.5H9V10zm0 3.5h8V15H9v-1.5z" fill="currentColor"/></svg>
+        </span>
+        <span>
+          <span class="zbw_mini_name">跟做教程</span>
+          <p class="zbw_mini_hint">项目完整复现步骤</p>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <!-- 页脚：接口状态 + 署名 -->
   <footer class="zbw_footer">
     <span class="zbw_status" id="zbw_status">
       <i class="zbw_dot"></i>正在检测接口...
     </span>
-    <span class="zbw_footer_api">GET /api/health</span>
+    <span>姓名：张博文 · 学号：24001010511 · 计算机24005</span>
+    <span class="zbw_footapi">GET /api/health</span>
   </footer>
 
 </div>

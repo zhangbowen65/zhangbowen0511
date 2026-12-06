@@ -1,0 +1,724 @@
+/* 姓名：张博文 | 学号：24001010511 | 时间：2026-12-03 | 大模型：GLM-5.3-Flash */
+
+/* ===== 主题：行迹 · AI 旅行规划师 ===== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #0A1B33 linear-gradient(160deg, #0A1B33 0%, #12305E 100%) fixed;
+  color: #F5F9FF;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+body::before {
+  width: 420px;
+  height: 420px;
+  left: -130px;
+  top: -130px;
+  background: rgba(255, 138, 61, 0.14);
+}
+
+body::after {
+  width: 520px;
+  height: 520px;
+  right: -170px;
+  bottom: -170px;
+  background: rgba(47, 212, 176, 0.1);
+}
+
+/* ===== 统一顶栏 ===== */
+.zbw_topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 28px;
+  background: rgba(10, 27, 51, 0.72);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.zbw_logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #F5F9FF;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.zbw_logo_icon {
+  width: 25px;
+  height: 25px;
+  color: #FF8A3D;
+  transition: transform 0.3s ease;
+}
+
+.zbw_logo:hover .zbw_logo_icon {
+  transform: translateX(4px) rotate(12deg);
+}
+
+.zbw_logo em {
+  font-style: normal;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #FF8A3D;
+  letter-spacing: 1px;
+}
+
+.zbw_topbar_page {
+  font-size: 13.5px;
+  color: rgba(245, 249, 255, 0.65);
+  padding: 6px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ===== 页面骨架 ===== */
+.zbw_wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 24px 40px;
+  min-height: calc(100vh - 56px);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.zbw_footer {
+  margin-top: auto;
+  padding-top: 26px;
+  text-align: center;
+  font-size: 13px;
+  color: rgba(245, 249, 255, 0.65);
+  letter-spacing: 1px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+}
+
+/* ===== 标题行 ===== */
+.zbw_sec {
+  margin-top: 34px;
+}
+
+.zbw_sec_head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.zbw_sec_head svg {
+  width: 20px;
+  height: 20px;
+  color: #2FD4B0;
+  flex: none;
+}
+
+.zbw_sec_title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.zbw_sec_sub {
+  font-size: 13px;
+  color: rgba(245, 249, 255, 0.65);
+  margin-left: 4px;
+}
+
+/* ===== 玻璃卡片 ===== */
+.zbw_card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.zbw_card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 138, 61, 0.4);
+  box-shadow: 0 16px 36px rgba(3, 10, 24, 0.5);
+}
+
+/* ===== 航班牌 / 徽章 ===== */
+.zbw_tag {
+  display: inline-block;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #FF8A3D;
+  background: rgba(255, 138, 61, 0.12);
+  border: 1px solid rgba(255, 138, 61, 0.38);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+
+.zbw_badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(245, 249, 255, 0.78);
+}
+
+.zbw_badge--orange {
+  color: #FFB27E;
+  background: rgba(255, 138, 61, 0.1);
+  border-color: rgba(255, 138, 61, 0.35);
+}
+
+.zbw_badge--teal {
+  color: #7CE8CF;
+  background: rgba(47, 212, 176, 0.1);
+  border-color: rgba(47, 212, 176, 0.35);
+}
+
+.zbw_badge--gold {
+  color: #FFE29A;
+  background: rgba(255, 209, 102, 0.1);
+  border-color: rgba(255, 209, 102, 0.35);
+}
+
+/* ===== 表单 ===== */
+.zbw_label {
+  display: block;
+  font-size: 13px;
+  color: rgba(245, 249, 255, 0.65);
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.zbw_input,
+.zbw_select,
+.zbw_textarea {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 14px;
+  color: #F5F9FF;
+  background: rgba(10, 27, 51, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.zbw_input:focus,
+.zbw_select:focus,
+.zbw_textarea:focus {
+  border-color: #FF8A3D;
+  box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.16);
+}
+
+.zbw_select option {
+  background: #0F2547;
+  color: #F5F9FF;
+}
+
+/* ===== 按钮 ===== */
+.zbw_btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 28px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #1D1206;
+  background: linear-gradient(120deg, #FF8A3D, #FFB25E);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.zbw_btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(255, 138, 61, 0.35);
+}
+
+.zbw_btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.zbw_btn--ghost {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(245, 249, 255, 0.8);
+}
+
+.zbw_btn--ghost:hover {
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #FCA5A5;
+  box-shadow: none;
+}
+
+.zbw_btn--sm {
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+
+/* ===== chips ===== */
+.zbw_chip {
+  padding: 7px 15px;
+  font-size: 13px;
+  color: rgba(245, 249, 255, 0.8);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.zbw_chip:hover {
+  border-color: rgba(47, 212, 176, 0.6);
+  color: #7CE8CF;
+}
+
+.zbw_chip--on,
+.zbw_chip--on:hover {
+  background: rgba(47, 212, 176, 0.16);
+  border-color: #2FD4B0;
+  color: #2FD4B0;
+}
+
+/* ===== 错误提示 ===== */
+.zbw_error {
+  display: none;
+  padding: 12px 16px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #FCA5A5;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  border-radius: 12px;
+}
+
+.zbw_error--show {
+  display: block;
+}
+
+/* ===== 时间线 ===== */
+.zbw_timeline {
+  position: relative;
+  padding-left: 28px;
+}
+
+.zbw_timeline::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: linear-gradient(180deg, #FF8A3D, #2FD4B0);
+  opacity: 0.45;
+  border-radius: 2px;
+}
+
+.zbw_titem {
+  position: relative;
+  padding-bottom: 18px;
+}
+
+.zbw_titem:last-child {
+  padding-bottom: 2px;
+}
+
+.zbw_tdot {
+  position: absolute;
+  left: -23px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #FF8A3D;
+  box-shadow: 0 0 0 4px rgba(255, 138, 61, 0.15);
+}
+
+.zbw_ttime {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  color: #7CE8CF;
+  letter-spacing: 1px;
+}
+
+.zbw_tname {
+  font-size: 15px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+.zbw_tdesc {
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: rgba(245, 249, 255, 0.65);
+  margin-top: 4px;
+}
+
+/* ===== 加载动画 ===== */
+.zbw_spin {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(29, 18, 6, 0.3);
+  border-top-color: #1D1206;
+  border-radius: 50%;
+  animation: zbw_spin 0.7s linear infinite;
+}
+
+@keyframes zbw_spin {
+  to { transform: rotate(360deg); }
+}
+
+.zbw_loading {
+  padding: 30px 26px;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(245, 249, 255, 0.65);
+}
+
+/* ===== 规划表单 ===== */
+.zbw_form {
+  padding: 26px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.zbw_span3 {
+  grid-column: span 3;
+}
+
+.zbw_span2 {
+  grid-column: span 2;
+}
+
+.zbw_field_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+/* 节奏单选（分段样式） */
+.zbw_seg {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.zbw_seg input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.zbw_seg span {
+  display: inline-block;
+  padding: 8px 18px;
+  font-size: 13.5px;
+  color: rgba(245, 249, 255, 0.8);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: all 0.2s ease;
+}
+
+.zbw_seg:first-of-type span {
+  border-radius: 999px 0 0 999px;
+}
+
+.zbw_seg:last-of-type span {
+  border-radius: 0 999px 999px 0;
+}
+
+.zbw_seg + .zbw_seg span {
+  margin-left: -1px;
+}
+
+.zbw_seg input:checked + span {
+  background: rgba(255, 138, 61, 0.18);
+  border-color: #FF8A3D;
+  color: #FFB27E;
+  position: relative;
+  z-index: 1;
+}
+
+.zbw_submit_row {
+  grid-column: span 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.zbw_submit_hint {
+  font-size: 12.5px;
+  color: rgba(245, 249, 255, 0.65);
+}
+
+/* ===== 规划结果 ===== */
+.zbw_plan_head {
+  padding: 24px 26px;
+}
+
+.zbw_plan_head_top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.zbw_plan_title {
+  margin-top: 14px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.zbw_plan_summary {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.9;
+  color: rgba(245, 249, 255, 0.65);
+}
+
+.zbw_plan_head_meta {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 每日卡片 */
+.zbw_day {
+  margin-top: 20px;
+  padding: 22px 26px;
+}
+
+.zbw_day_head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.zbw_day_no {
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: 700;
+  font-size: 15px;
+  color: #0A1B33;
+  background: linear-gradient(120deg, #FF8A3D, #FFB25E);
+  border-radius: 8px;
+  padding: 3px 12px;
+  letter-spacing: 1px;
+}
+
+.zbw_day_title {
+  font-size: 17px;
+  font-weight: 700;
+  flex: 1;
+  min-width: 0;
+}
+
+.zbw_day_meta {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.zbw_day_meta .zbw_badge b {
+  color: #FFB27E;
+  font-weight: 700;
+}
+
+/* tips 卡片 */
+.zbw_tips {
+  margin-top: 20px;
+  padding: 22px 26px;
+}
+
+.zbw_tips_title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.zbw_tips_title svg {
+  width: 18px;
+  height: 18px;
+  color: #FFD166;
+}
+
+.zbw_tips_list {
+  list-style: none;
+}
+
+.zbw_tips_list li {
+  position: relative;
+  padding: 0 0 12px 22px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: rgba(245, 249, 255, 0.65);
+}
+
+.zbw_tips_list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #FFD166;
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.15);
+}
+
+/* ===== 行程库 ===== */
+.zbw_libitem {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  cursor: pointer;
+}
+
+.zbw_libitem_main {
+  flex: 1;
+  min-width: 0;
+}
+
+.zbw_libitem_top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.zbw_libitem_dest {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.zbw_libitem_sum {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: rgba(245, 249, 255, 0.65);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.zbw_libitem_time {
+  margin-top: 6px;
+  font-size: 12px;
+  font-family: Consolas, "Courier New", monospace;
+  color: rgba(245, 249, 255, 0.45);
+}
+
+.zbw_libitem_ops {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+
+.zbw_libdel {
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+  color: #FCA5A5;
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  transition: all 0.2s ease;
+}
+
+.zbw_libdel:hover {
+  background: rgba(248, 113, 113, 0.18);
+}
+
+.zbw_lib_empty {
+  padding: 34px;
+  text-align: center;
+  font-size: 13.5px;
+  color: rgba(245, 249, 255, 0.65);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 960px) {
+  .zbw_wrap {
+    padding: 24px 16px 32px;
+  }
+  .zbw_topbar {
+    padding: 12px 16px;
+  }
+  .zbw_form {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+  .zbw_span3,
+  .zbw_span2,
+  .zbw_submit_row {
+    grid-column: span 1;
+  }
+  .zbw_libitem {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .zbw_libitem_ops {
+    justify-content: flex-end;
+  }
+}

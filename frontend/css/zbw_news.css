@@ -1,0 +1,168 @@
+/* 姓名：张博文 | 学号：24001010511 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash */
+
+.zbw_news_page {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 64px 24px 48px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 接口信息条 */
+.zbw_api_bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 13.5px;
+  animation: zbw_fade_up 0.8s ease 0.1s both;
+}
+
+.zbw_api_label {
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #061223;
+  background: linear-gradient(120deg, #7fd1ff, #5f9bff);
+  font-weight: 700;
+}
+
+.zbw_api_link {
+  font-family: Consolas, "Courier New", monospace;
+  color: #7fd1ff;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(127, 209, 255, 0.5);
+}
+
+.zbw_api_link:hover {
+  color: #ffffff;
+  border-bottom-color: #ffffff;
+}
+
+.zbw_api_tip {
+  color: #7d8ca6;
+  font-size: 12.5px;
+}
+
+/* 状态提示 */
+.zbw_news_status {
+  margin-top: 20px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  color: #8b9bb5;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.zbw_news_status--ok {
+  color: #7ef0a8;
+  background: rgba(74, 222, 128, 0.08);
+  border-color: rgba(74, 222, 128, 0.3);
+}
+
+.zbw_news_status--fail {
+  color: #ff9c9c;
+  background: rgba(248, 113, 113, 0.08);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+/* 新闻列表 */
+.zbw_news_list {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.zbw_news_item {
+  position: relative;
+  padding: 22px 24px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(12px);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  animation: zbw_fade_up 0.6s ease both;
+}
+
+.zbw_news_item:hover {
+  transform: translateY(-4px);
+  border-color: rgba(120, 190, 255, 0.45);
+  box-shadow: 0 16px 34px rgba(20, 80, 180, 0.3);
+}
+
+.zbw_news_top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.zbw_news_category {
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #7fd1ff;
+  background: rgba(80, 180, 255, 0.1);
+  border: 1px solid rgba(80, 180, 255, 0.3);
+}
+
+.zbw_news_id {
+  font-size: 12px;
+  color: #6b7c96;
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.zbw_news_item h2 {
+  font-size: 18.5px;
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+}
+
+.zbw_news_summary {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: #9fb0cc;
+}
+
+.zbw_news_meta {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 12.5px;
+  color: #7d8ca6;
+}
+
+.zbw_news_meta a {
+  color: #5fb6ff;
+  text-decoration: none;
+}
+
+.zbw_news_meta a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 620px) {
+  .zbw_news_page {
+    padding: 44px 16px 36px;
+  }
+  .zbw_news_item {
+    padding: 18px 18px 16px;
+  }
+  .zbw_news_item h2 {
+    font-size: 16.5px;
+  }
+}

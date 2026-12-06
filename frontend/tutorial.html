@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<!-- 姓名：张博文 | 学号：24001010511 | 时间：2026-12-06 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>跟做教程 · 行迹 TravelMate | 张博文</title>
+<link rel="stylesheet" href="./css/zbw_tutorial.css">
+</head>
+<body>
+
+<div class="zbw_progress" id="zbw_progress"></div>
+
+<header class="zbw_topbar">
+  <a class="zbw_logo" href="./index.html" title="返回首页">
+    <svg class="zbw_logo_icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+    </svg>
+    <span>行迹 <em>TravelMate</em></span>
+  </a>
+  <span class="zbw_topbar_page">跟做教程</span>
+</header>
+
+<div class="zbw_layout">
+
+  <!-- 头部说明 -->
+  <section class="zbw_hero">
+    <span class="zbw_hero_tag">BUILD-GUIDE</span>
+    <h1>从零到一：本项目完整跟做步骤</h1>
+    <p>本页整理「行迹 · AI 旅行规划师」从空文件夹到完整上线的全部跟做步骤：环境准备 → 数据库建表 → 后端骨架 → 基础模块 → 大模型接入 → 行程规划结构化输出 → 知识库 RAG → 多模态 → 主题翻新 → 联调验收。按顺序做下来即可复现整个项目。</p>
+    <p class="zbw_hero_meta">技术栈：<b>原生 HTML/CSS/JS</b> + <b>Node.js / Express</b>（端口 8511）+ <b>MySQL</b> ｜ 大模型：<b>硅基流动</b>（DeepSeek-V4-Flash / Qwen3-VL）+ <b>七牛云</b>（DeepSeek / qwen-audio ASR）</p>
+  </section>
+
+  <!-- 侧边目录 -->
+  <nav class="zbw_toc" id="zbw_toc">
+    <p class="zbw_toc_title">目 录</p>
+    <!-- 目录由 zbw_tutorial.js 根据章节自动生成 -->
+  </nav>
+
+  <!-- 正文 -->
+  <main class="zbw_article">
+
+    <!-- 第一章 -->
+    <section class="zbw_chapter" id="zbw_ch1">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-01</span><h2>准备环境与账号</h2></div>
+      <p class="zbw_ch_goal">装好 Node.js 与 MySQL，配好国内镜像，申请到两个大模型平台的 API Key。</p>
+      <ol class="zbw_steps">
+        <li>安装 <b>Node.js 18+</b>（自带 fetch，后端转发大模型请求直接可用）与 <b>MySQL 8.x</b>，记下 root 密码。</li>
+        <li>npm 源切换国内镜像，加快依赖安装：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>PowerShell</span><button class="zbw_copy">复制</button></div><pre>npm config set registry https://registry.npmmirror.com</pre></div>
+      <ol class="zbw_steps" start="3">
+        <li>注册 <b>硅基流动</b>（siliconflow.cn）账号，在「API 密钥」页创建 Key —— 用于<b>文字</b>与<b>视觉</b>模型。</li>
+        <li>注册 <b>七牛云</b> 大模型推理平台，创建 Key —— 用于<b>对话</b>与<b>语音识别 ASR</b> 模型。</li>
+        <li>两个 Key 先记在本地草稿，下一步写入 <code>.env</code>，<b>绝不写进代码和文档</b>。</li>
+      </ol>
+      <p class="zbw_note">免费模型（如 conatus-free）随时可能全局限流（429），演示前一晚先实测一遍，不稳就换成同平台的 DeepSeek-V4-Flash 等付费额度模型。</p>
+    </section>
+
+    <!-- 第二章 -->
+    <section class="zbw_chapter" id="zbw_ch2">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-02</span><h2>初始化项目骨架</h2></div>
+      <p class="zbw_ch_goal">搭出「frontend + backend」前后端分离目录，装齐依赖，配好 .env。</p>
+      <ol class="zbw_steps">
+        <li>建目录：<code>frontend/</code>（内含 css、js、fonts、images 子目录）与 <code>backend/</code>。</li>
+        <li>进入 backend 初始化并安装依赖（Express + MySQL + 环境变量 + 文件上传）：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>PowerShell</span><button class="zbw_copy">复制</button></div><pre>cd backend
+npm init -y
+npm i express cors mysql2 dotenv multer</pre></div>
+      <ol class="zbw_steps" start="3">
+        <li>创建 <code>backend/.env</code> 存放全部凭据（账号密码、两家平台 Key），并加入 <code>.gitignore</code>：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>backend/.env</span><button class="zbw_copy">复制</button></div><pre>DB_USER=root
+DB_PASSWORD=你的密码
+DB_HOST=localhost
+DB_NAME=zbw_homework
+
+SILICONFLOW_API_KEY=sk-xxxx
+SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1
+SILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4-Flash
+SILICONFLOW_VL_MODEL=Qwen/Qwen3-VL-8B-Instruct
+
+QINIU_API_KEY=xxxx
+QINIU_BASE_URL=https://api.qnaigc.com/v1
+QINIU_CHAT_MODEL=deepseek/deepseek-v4-flash
+QINIU_ASR_MODEL=qwen-audio-3.0-asr-flash</pre></div>
+      <ol class="zbw_steps" start="4">
+        <li>约定目录结构（MVC）：<code>routes/</code> 只做路由分发，<code>controllers/</code> 写业务逻辑，<code>models/</code> 只写 SQL，<code>services/</code> 放辅助服务。</li>
+      </ol>
+    </section>
+
+    <!-- 第三章 -->
+    <section class="zbw_chapter" id="zbw_ch3">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-03</span><h2>建立数据库与测试数据</h2></div>
+      <p class="zbw_ch_goal">建库建表，每张表插入至少 8 条有真实业务意义的测试数据。</p>
+      <ol class="zbw_steps">
+        <li>建库（utf8mb4 支持中文与表情）：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>SQL</span><button class="zbw_copy">复制</button></div><pre>CREATE DATABASE zbw_homework DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_general_ci;</pre></div>
+      <ol class="zbw_steps" start="2">
+        <li>建核心表（表名与字段一律 <b>zbw_</b> 前缀）。以本项目最关键的行程表为例：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>SQL</span><button class="zbw_copy">复制</button></div><pre>CREATE TABLE IF NOT EXISTS zbw_trip_plan (
+  zbw_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '行程ID',
+  zbw_destination VARCHAR(100) NOT NULL COMMENT '目的地',
+  zbw_days INT NOT NULL COMMENT '旅行天数',
+  zbw_budget VARCHAR(50) NOT NULL DEFAULT '' COMMENT '预算档位',
+  zbw_companion VARCHAR(50) NOT NULL DEFAULT '' COMMENT '同行人',
+  zbw_preference VARCHAR(255) NOT NULL DEFAULT '' COMMENT '兴趣偏好',
+  zbw_summary VARCHAR(500) NOT NULL DEFAULT '' COMMENT '行程亮点摘要',
+  zbw_plan_json JSON NOT NULL COMMENT '完整行程JSON（大模型结构化输出）',
+  zbw_model VARCHAR(100) NOT NULL DEFAULT '' COMMENT '生成所用模型',
+  zbw_created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI旅行行程规划记录';</pre></div>
+      <ol class="zbw_steps" start="3">
+        <li>同法再建 <code>zbw_news</code>（新闻）、<code>zbw_gallery</code>（图文）、<code>zbw_kb_file</code> + <code>zbw_kb_chunk</code>（知识库文件与分块）。</li>
+        <li>每张表 INSERT 至少 8 条真实业务数据（如成都/西安/大理/重庆/杭州/厦门/北京/青岛八条完整行程 JSON）。</li>
+      </ol>
+      <p class="zbw_note">把全部建表与 INSERT 语句按顺序记进 backend/zbw_database.md，做到「仅凭此文件可在新机器完整重建数据库」。</p>
+    </section>
+
+    <!-- 第四章 -->
+    <section class="zbw_chapter" id="zbw_ch4">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-04</span><h2>后端骨架：Express + 统一响应</h2></div>
+      <p class="zbw_ch_goal">跑起 8511 端口的 Express 服务，托管前端静态页，约定统一 JSON 响应。</p>
+      <ol class="zbw_steps">
+        <li>写 <code>app.js</code>：中间件 + 静态托管 + 路由挂载：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>backend/app.js（核心片段）</span><button class="zbw_copy">复制</button></div><pre>require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+
+const zbwApp = express();
+zbwApp.use(cors());                 // 课程作业：开放全部跨域
+zbwApp.use(express.json({ limit: '20mb' }));
+zbwApp.use(express.static('../frontend'));   // 托管前端页面
+
+zbwApp.get('/api/health', (zbwReq, zbwRes) =&gt; {
+  zbwRes.json({ code: 0, msg: 'ok', data: { port: 8511 } });
+});
+
+zbwApp.use('/api', require('./routes/zbw_news'));
+zbwApp.use('/api', require('./routes/zbw_gallery'));
+zbwApp.use('/api', require('./routes/zbw_trip'));
+// ...其余路由同理挂载
+
+zbwApp.listen(8511, () =&gt; console.log('服务已启动：http://localhost:8511'));</pre></div>
+      <ol class="zbw_steps" start="2">
+        <li>写 <code>models/zbw_db.js</code> 建连接池（凭据全部读环境变量）：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>backend/models/zbw_db.js</span><button class="zbw_copy">复制</button></div><pre>const mysql = require('mysql2/promise');
+
+module.exports = mysql.createPool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10
+});</pre></div>
+      <ol class="zbw_steps" start="3">
+        <li>定死统一响应格式并全站遵守：<code>{ "code": 0, "msg": "提示信息", "data": {} }</code>，code=0 成功、非 0 失败。</li>
+        <li>启动 <code>npm start</code>，浏览器访问 http://localhost:8511/ 验证静态托管与 health 接口。</li>
+      </ol>
+    </section>
+
+    <!-- 第五章 -->
+    <section class="zbw_chapter" id="zbw_ch5">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-05</span><h2>基础三级模块：数据库 + 新闻 + 图文</h2></div>
+      <p class="zbw_ch_goal">先完成不依赖大模型的数据库 CRUD 三件套，打通「页面 → 接口 → SQL」全链路。</p>
+      <ol class="zbw_steps">
+        <li><b>数据库测试页</b>：接口 <code>POST /api/database/test</code> 执行 <code>SELECT 1</code>，前端显示连接成功/失败。</li>
+        <li><b>新闻模块</b>：按 MVC 三层各写一个文件（route → controller → model），提供列表/详情/新增接口：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>backend/routes/zbw_news.js（路由层示例）</span><button class="zbw_copy">复制</button></div><pre>const express = require('express');
+const zbwNewsController = require('../controllers/zbw_news_controller');
+
+const zbwRouter = express.Router();
+zbwRouter.get('/news/list', zbwNewsController.zbwGetNewsList);
+zbwRouter.get('/news/:id', zbwNewsController.zbwGetNewsDetail);
+zbwRouter.post('/news', zbwNewsController.zbwAddNews);
+
+module.exports = zbwRouter;</pre></div>
+      <ol class="zbw_steps" start="3">
+        <li><b>图文模块</b>：用 multer 接收图片上传到 <code>frontend/images/</code>，图文卡片存库后由列表接口返回。</li>
+        <li>前端三个页面（database.html / news.html / gallery.html）全部用原生 fetch 调接口，结果与错误都 <code>console.log / console.error</code> 留证。</li>
+      </ol>
+    </section>
+
+    <!-- 第六章 -->
+    <section class="zbw_chapter" id="zbw_ch6">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-06</span><h2>接入大模型：中间层转发</h2></div>
+      <p class="zbw_ch_goal">后端做「中间层」转发大模型请求——API Key 只存在服务端，前端永远接触不到。</p>
+      <ol class="zbw_steps">
+        <li>核心思路：前端把消息发给自己家的后端接口，后端读 <code>.env</code> 里的 Key 转发给大模型平台，再包一层统一响应返回：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>后端转发大模型（核心片段）</span><button class="zbw_copy">复制</button></div><pre>const zbwApiUrl = process.env.SILICONFLOW_BASE_URL + '/chat/completions';
+
+const zbwResp = await fetch(zbwApiUrl, {
+  method: 'POST',
+  headers: {
+    Authorization: 'Bearer ' + process.env.SILICONFLOW_API_KEY,  // Key 只在后端
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({
+    model: process.env.SILICONFLOW_MODEL,
+    messages: zbwMessages,        // [{role, content}, ...]
+    temperature: 0.3
+  }),
+  signal: AbortSignal.timeout(120000)
+});
+const zbwData = await zbwResp.json();
+// 取回答：zbwData.choices[0].message.content</pre></div>
+      <ol class="zbw_steps" start="2">
+        <li>每次调用前后都 <code>console.log</code> 打印「发送给大模型的数据 / 大模型返回的数据」——报告截图就从这里来。</li>
+        <li>错误兜底：429/超时/网络错误统一转成中文提示 + code:1，前端拿 msg 直接展示。</li>
+      </ol>
+    </section>
+
+    <!-- 第七章 -->
+    <section class="zbw_chapter" id="zbw_ch7">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-07</span><h2>旅行顾问：多轮对话</h2></div>
+      <p class="zbw_ch_goal">把通用聊天改造成有固定人设的旅行顾问，人设只由后端注入。</p>
+      <ol class="zbw_steps">
+        <li>后端把人设写死在 <code>zbw_service_controller.js</code> 的 system 消息里，前端只能传 user / assistant 消息，防止被绕过：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>backend/controllers/zbw_service_controller.js（片段）</span><button class="zbw_copy">复制</button></div><pre>const ZBW_SERVICE_SYSTEM =
+  '你是"行迹 TravelMate"的AI旅行顾问，昵称"阿迹"。服务要求：' +
+  '1. 语气热情、亲切、口语化，称呼用户为"你"；' +
+  '2. 解答目的地推荐、行程安排、交通住宿、签证证件、天气穿搭等旅行问题，分点说明；' +
+  '3. 用户没说目的地时，主动追问天数、预算、兴趣偏好；' +
+  '4. 与旅行无关的问题，礼貌说明只聊旅行话题。';
+
+const zbwMessages = [{ role: 'system', content: ZBW_SERVICE_SYSTEM }]
+  .concat(zbwReq.body.messages || []);   // 拼上多轮历史</pre></div>
+      <ol class="zbw_steps" start="2">
+        <li>前端 advisor.html 做<b>多轮气泡页</b>：维护 messages 数组，每次把完整历史发给后端；AI 头像、快捷提问 chips、Enter 发送 Shift+Enter 换行。</li>
+        <li>模型选七牛的 <code>deepseek/deepseek-v4-flash</code>（免费模型限流 429，改用同 Key 的稳定模型）。</li>
+      </ol>
+    </section>
+
+    <!-- 第八章 -->
+    <section class="zbw_chapter" id="zbw_ch8">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-08</span><h2>行程规划：结构化 JSON 输出</h2></div>
+      <p class="zbw_ch_goal">全项目最核心的 Harness Engineering：让模型按约定结构输出行程 JSON，校验通过后落库。</p>
+      <ol class="zbw_steps">
+        <li><b>第一步：结构约定。</b>system 提示词里明确规定 JSON 字段与数量约束（daily 个数必须等于天数）：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>结构约定提示词（片段）</span><button class="zbw_copy">复制</button></div><pre>const ZBW_PLAN_SYSTEM =
+  '你是资深旅行规划师……你必须只输出一个 JSON 对象，不要输出任何解释文字。'
+  + '{"destination":"目的地","summary":"一句话概括","totalCost":"人均约2500元",'
+  + '"daily":[{"day":1,"title":"当日主题","spots":[{"time":"09:00",'
+  + '"name":"景点名","desc":"游玩建议"}],"meals":"餐饮","transport":"交通",'
+  + '"estCost":"约300元"}],"tips":["实用贴士，3至5条"]}'</pre></div>
+      <ol class="zbw_steps" start="2">
+        <li><b>第二步：容错提取。</b>模型偶尔会用 ```json 代码块包裹或前后带说明，先剥壳再截取大括号：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>backend/controllers/zbw_trip_controller.js（片段）</span><button class="zbw_copy">复制</button></div><pre>function zbwExtractJson(zbwText) {
+  const zbwMatch = String(zbwText).match(/```(?:json)?\s*([\s\S]*?)```/);
+  const zbwRaw = zbwMatch ? zbwMatch[1] : String(zbwText).trim();
+  const zbwStart = zbwRaw.indexOf('{');
+  const zbwEnd = zbwRaw.lastIndexOf('}');
+  return JSON.parse(zbwRaw.slice(zbwStart, zbwEnd + 1));
+}</pre></div>
+      <ol class="zbw_steps" start="3">
+        <li><b>第三步：字段校验。</b>逐项检查 destination / summary / daily 数组 / 每天 spots 数量 / daily 长度是否等于天数，不合法就记录具体原因。</li>
+        <li><b>第四步：失败重试。</b>把失败原因拼进新消息再调一次模型（最多两次）；超时（AbortSignal.timeout）与连续失败返回友好错误。</li>
+        <li><b>第五步：落库返回。</b>解析成功后 INSERT 进 zbw_trip_plan，同时返回完整结构给前端渲染时间线。</li>
+      </ol>
+      <p class="zbw_note">temperature 压到 0.3，结构稳定性明显提升；实测 DeepSeek-V4-Flash 首次成功率即很高，重试机制只为兜底。</p>
+    </section>
+
+    <!-- 第九章 -->
+    <section class="zbw_chapter" id="zbw_ch9">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-09</span><h2>攻略库：知识库 RAG 问答</h2></div>
+      <p class="zbw_ch_goal">上传攻略 txt → 分块入库 → 关键词打分检索 → 资料注入提示词 → 带引用来源回答。</p>
+      <ol class="zbw_steps">
+        <li><b>上传入库</b>：multer 收文件，按空行/小标题切成文本块，每块记 (file_id, chunk_index, content) 存 zbw_kb_chunk。</li>
+        <li><b>检索打分</b>：用户提问分词后与每个块做关键词命中计分，按分数取 Top3：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>检索打分（片段）</span><button class="zbw_copy">复制</button></div><pre>for (const zbwWord of zbwWords) {
+  if (zbwWord.length &gt;= 2 &amp;&amp; zbwChunk.zbw_content.includes(zbwWord)) {
+    zbwScore += zbwWord.length;   // 命中越长权重越高
+  }
+}</pre></div>
+      <ol class="zbw_steps" start="3">
+        <li><b>资料注入</b>：把命中块拼进 user 消息，system 限定「只能依据资料回答，没有就说未收录」：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>资料注入（片段）</span><button class="zbw_copy">复制</button></div><pre>let zbwContext = zbwTopChunks.map((c, i) =&gt;
+  '【资料' + (i + 1) + '｜来源：' + c.zbw_file_name + '】\n' + c.zbw_content
+).join('\n\n');
+
+const zbwUserMsg = '以下是知识库中检索到的资料：\n\n' + zbwContext
+  + '\n\n用户问题：' + zbwQuestion + '\n\n请严格依据资料回答。';</pre></div>
+      <ol class="zbw_steps" start="4">
+        <li><b>引用来源</b>：把命中块的文件名、块序号、得分、预览随回答一起返回，前端渲染「来源卡片」——RAG 检验的关键证据。</li>
+        <li>准备 2 个旅行攻略 txt 放 <code>backend/knowledge/</code>，服务启动检测表为空时自动导入示例文件。</li>
+      </ol>
+    </section>
+
+    <!-- 第十章 -->
+    <section class="zbw_chapter" id="zbw_ch10">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-10</span><h2>多模态：地标识别 + 语音转写</h2></div>
+      <p class="zbw_ch_goal">接入视觉模型识别地标，接入音频模型做语音转文字。</p>
+      <ol class="zbw_steps">
+        <li><b>地标识别</b>：multer 收图片转 Base64，塞进硅基流动视觉模型的 <code>image_url</code> 字段，提示词要求输出「地标名称 + 所在城市 + 历史背景 + 游览建议」：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>视觉模型请求体（片段）</span><button class="zbw_copy">复制</button></div><pre>messages: [{
+  role: 'user',
+  content: [
+    { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + zbwB64 } },
+    { type: 'text', text: ZBW_VL_PROMPT }
+  ]
+}]</pre></div>
+      <ol class="zbw_steps" start="2">
+        <li><b>语音识别</b>：前端用 MediaRecorder 录音，Web Audio 解码后经 OfflineAudioContext 重采样为 <b>16kHz 单声道 WAV</b>（手写 WAV 编码器），再 multipart 上传：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>重采样（片段）</span><button class="zbw_copy">复制</button></div><pre>const zbwOffline = new OfflineAudioContext(
+  1,                                  // 单声道
+  Math.ceil(audioBuffer.duration * 16000),
+  16000                               // ASR 要求 16kHz
+);
+zbwOffline.oncomplete = (e) =&gt; {
+  zbwEncodeWav(e.renderedBuffer);     // 手写 WAV 编码后上传
+};
+zbwOffline.startRendering();</pre></div>
+      <ol class="zbw_steps" start="3">
+        <li>后端把音频 Base64 交给七牛 ASR 模型（qwen-audio-3.0-asr-flash），返回识别文字与时长。</li>
+      </ol>
+    </section>
+
+    <!-- 第十一章 -->
+    <section class="zbw_chapter" id="zbw_ch11">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-11</span><h2>前端主题翻新：有辨识度的 UI</h2></div>
+      <p class="zbw_ch_goal">用一套设计语言重做全部页面：深夜蓝夜空 + 日出橙 + 航线元素。</p>
+      <ol class="zbw_steps">
+        <li><b>定设计规范</b>：底色 #0A1B33→#12305E 渐变；强调色 #FF8A3D（橙）、#2FD4B0（青）、#FFD166（金）；卡片 rgba(255,255,255,.05) 玻璃拟态 + 1px 描边 + 16px 圆角。</li>
+        <li><b>做辨识度元素</b>：首页 canvas 星空 + 航线粒子动画；SVG 虚线航线（stroke-dashoffset 流动）；功能卡用航班牌编号 TL-01~TL-05；行程页用左侧竖线 + 圆点时间线。</li>
+        <li><b>统一骨架</b>：每页同款顶栏（SVG 飞机 logo + 页名胶囊）与页脚（/api/health 状态点 + 署名），960px 以下单列。</li>
+        <li><b>按页实现</b>：plan（表单 → 时间线行程）、advisor（多轮气泡）、landmark（拖拽上传）、voice（录音重采样）、guide（文件列表 + 提问引用）。</li>
+        <li>所有命名 <b>zbw_</b> 前缀，图标全部内联 SVG，<b>零第三方库、零 CDN、零网络图片</b>。</li>
+      </ol>
+    </section>
+
+    <!-- 第十二章 -->
+    <section class="zbw_chapter" id="zbw_ch12">
+      <div class="zbw_ch_head"><span class="zbw_ch_tag">CH-12</span><h2>联调验收与踩坑记录</h2></div>
+      <p class="zbw_ch_goal">逐接口实测、浏览器全流程验收，并把踩过的坑固化成经验。</p>
+      <ol class="zbw_steps">
+        <li>用 Python urllib 而不是 PowerShell curl 测接口（后者传 JSON 会丢引号且中文乱码）：</li>
+      </ol>
+      <div class="zbw_code"><div class="zbw_code_bar"><span>测试脚本（片段）</span><button class="zbw_copy">复制</button></div><pre>import json, urllib.request
+body = json.dumps({'destination':'成都','days':3,'budget':'人均1000-3000',
+                   'companion':'家庭','pace':'适中','preference':'美食'}).encode('utf-8')
+req = urllib.request.Request('http://localhost:8511/api/trip/plan',
+                             data=body, headers={'Content-Type':'application/json'})
+d = json.loads(urllib.request.urlopen(req, timeout=150).read().decode('utf-8'))
+print(d['code'], d['msg'])</pre></div>
+      <ol class="zbw_steps" start="2">
+        <li>浏览器实测每个页面：行程生成 → 时间线渲染 → 行程库新增；顾问追问；攻略库回答带引用来源。</li>
+        <li>把踩坑经验写进文档：<b>免费模型 429 换稳定模型</b>；MySQL 的 JSON 列驱动会自动解析成对象，<b>不要再 JSON.parse</b>；模型输出 JSON 要「剥壳 + 截取 + 校验 + 重试」四连；Key 只放 .env 并进 .gitignore。</li>
+        <li>工程文档随做随记：接口变更记 <code>backend/zbw_interface.md</code>，建表 SQL 记 <code>backend/zbw_database.md</code>，每次 AI 指令记 <code>zhangbowen_prompt.md</code>。</li>
+      </ol>
+      <p class="zbw_note">验收顺序建议：先 health，再基础三件套，然后逐个 AI 接口（费用低的先测），最后全流程浏览器演示——出问题时按此顺序二分定位。</p>
+    </section>
+
+  </main>
+</div>
+
+<footer class="zbw_footer">
+  <span class="zbw_status" id="zbw_status"><i class="zbw_dot" id="zbw_dot"></i>正在检测接口...</span>
+  <span>姓名：张博文 · 学号：24001010511 · 计算机24005</span>
+  <span>GET /api/health</span>
+</footer>
+
+<button class="zbw_top" id="zbw_top" title="返回顶部">↑</button>
+
+<script src="./js/zbw_tutorial.js"></script>
+</body>
+</html>

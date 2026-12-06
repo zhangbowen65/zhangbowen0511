@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!-- 姓名：张博文 | 学号：24001010511 | 时间：2026-12-03 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>语音行程 · 行迹 TravelMate</title>
+<link rel="stylesheet" href="./css/zbw_voice.css">
+</head>
+<body>
+
+<!-- 统一顶栏 -->
+<header class="zbw_topbar">
+  <a class="zbw_logo" href="./index.html" title="返回首页">
+    <svg class="zbw_logo_icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+    </svg>
+    <span>行迹 <em>TravelMate</em></span>
+  </a>
+  <span class="zbw_topbar_page">语音行程</span>
+</header>
+
+<div class="zbw_wrap">
+
+  <main class="zbw_main">
+
+    <section>
+      <div class="zbw_sec_head">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+        <span class="zbw_sec_title">说一段语音，转成文字行程</span>
+        <span class="zbw_sec_sub">TL-04 · 现场录音或上传音频，语音大模型转写</span>
+      </div>
+
+      <div class="zbw_grid2">
+
+        <!-- 现场录音 -->
+        <div class="zbw_card zbw_panel">
+          <div class="zbw_panel_title">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21a1 1 0 0 0 2 0v-2.08A7 7 0 0 0 19 12h-2z" fill="currentColor"/>
+            </svg>
+            方式一 · 现场录音
+          </div>
+          <div class="zbw_record_zone">
+            <button type="button" class="zbw_record_btn" id="zbw_voice_record" title="点击开始 / 结束录音">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path id="zbw_voice_record_icon" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21a1 1 0 0 0 2 0v-2.08A7 7 0 0 0 19 12h-2z" fill="currentColor"/>
+              </svg>
+            </button>
+            <div class="zbw_record_text" id="zbw_voice_record_text">开始录音</div>
+            <div class="zbw_record_timer" id="zbw_voice_timer">00:00</div>
+            <p class="zbw_record_hint" id="zbw_voice_record_hint">点击圆形按钮开始，录音会自动转为 16kHz WAV 保证识别兼容</p>
+          </div>
+        </div>
+
+        <!-- 上传音频 -->
+        <div class="zbw_card zbw_panel">
+          <div class="zbw_panel_title">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" fill="currentColor"/>
+            </svg>
+            方式二 · 上传音频
+          </div>
+          <div class="zbw_upload" id="zbw_voice_drop" title="点击选择音频文件">
+            <div class="zbw_upload_icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" fill="currentColor"/>
+              </svg>
+            </div>
+            <div class="zbw_upload_title">拖拽音频到这里，或点击选择</div>
+            <p class="zbw_upload_hint">支持 WAV / MP3 / M4A / OGG / WEBM<br>单个文件不超过 20MB</p>
+            <input type="file" id="zbw_voice_file" accept=".wav,.mp3,.m4a,.ogg,.webm,audio/*" hidden>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="zbw_error" id="zbw_voice_error" style="margin-top:16px;"></div>
+
+      <!-- 音频预览 -->
+      <div class="zbw_card zbw_preview" id="zbw_voice_preview_card">
+        <div class="zbw_preview_label">
+          <span class="zbw_tag">TL-04</span>
+          <span id="zbw_voice_file_info"></span>
+        </div>
+        <audio id="zbw_voice_audio" controls></audio>
+        <button type="button" class="zbw_btn" id="zbw_voice_btn">开始识别</button>
+      </div>
+
+      <!-- 识别结果 -->
+      <div id="zbw_voice_result"></div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="zbw_footer">姓名：张博文 · 学号：24001010511 · 计算机24005</footer>
+
+</div>
+
+<script src="./js/zbw_voice.js"></script>
+</body>
+</html>

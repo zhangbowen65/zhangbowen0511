@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- 姓名：张博文 | 学号：24001010511 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>科技图文 · 张博文</title>
+<link rel="stylesheet" href="./css/zbw_index.css">
+<link rel="stylesheet" href="./css/zbw_news.css">
+<link rel="stylesheet" href="./css/zbw_gallery.css">
+</head>
+<body>
+
+<div class="zbw_news_page">
+
+  <header class="zbw_header">
+    <span class="zbw_badge">课程作业 · 项目类别：模仿 · 图文数据来自 MySQL</span>
+    <h1 class="zbw_title">科技图文列表</h1>
+    <p class="zbw_sub">姓名：张博文　·　学号：24001010511</p>
+  </header>
+
+  <section class="zbw_api_bar">
+    <span class="zbw_api_label">后端接口</span>
+    <a class="zbw_api_link" id="zbw_gallery_api" href="/api/gallery" target="_blank" rel="noopener">/api/gallery</a>
+    <span class="zbw_api_tip">新窗口打开可查看原始 JSON 数据</span>
+  </section>
+
+  <div class="zbw_news_status" id="zbw_gallery_status">正在加载图文数据...</div>
+
+  <main class="zbw_gallery_grid" id="zbw_gallery_list"></main>
+
+  <div class="zbw_db_back">
+    <a href="./index.html">← 返回首页</a>
+  </div>
+
+</div>
+
+<script src="./js/zbw_gallery.js"></script>
+</body>
+</html>

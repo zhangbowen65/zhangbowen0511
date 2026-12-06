@@ -1,32 +1,24 @@
-// 姓名：张博文 | 学号：24001010511 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash
+// 姓名：张博文 | 学号：24001010511 | 时间：2026-12-03 | 大模型：GLM-5.3-Flash
 
 (function () {
   'use strict';
 
-  /* ===================== canvas 背景动画：粒子连线 ===================== */
+  /* ===================== canvas 背景动画：星空闪烁 + 航线粒子 ===================== */
 
   var zbwCanvas = document.getElementById('zbw_canvas');
   var zbwCtx = zbwCanvas.getContext('2d');
-  var zbwParticles = [];
+  var zbwStars = [];
+  var zbwFlights = [];
   var zbwWidth = 0;
   var zbwHeight = 0;
   var zbwDpr = Math.min(window.devicePixelRatio || 1, 2);
+  var zbwTick = 0;
 
-  var ZBW_PARTICLE_COUNT = 70;
-  var ZBW_LINK_DISTANCE = 150;
+  var ZBW_STAR_COUNT = 130;
+  var ZBW_FLIGHT_COUNT = 4;
 
-  function zbwRandom(min, max) {
-    return Math.random() * (max - min) + min;
-  }
-
-  function zbwCreateParticle() {
-    return {
-      x: zbwRandom(0, zbwWidth),
-      y: zbwRandom(0, zbwHeight),
-      vx: zbwRandom(-0.35, 0.35),
-      vy: zbwRandom(-0.35, 0.35),
-      r: zbwRandom(1, 2.4)
-    };
+  function zbwRandom(zbwMin, zbwMax) {
+    return Math.random() * (zbwMax - zbwMin) + zbwMin;
   }
 
   function zbwResize() {
@@ -39,76 +31,127 @@
     zbwCtx.setTransform(zbwDpr, 0, 0, zbwDpr, 0, 0);
   }
 
-  function zbwInitParticles() {
-    zbwParticles = [];
-    var zbwCount = Math.min(ZBW_PARTICLE_COUNT, Math.floor((zbwWidth * zbwHeight) / 16000));
+  // 星星：位置固定，亮度按正弦闪烁
+  function zbwInitStars() {
+    zbwStars = [];
+    var zbwCount = Math.min(ZBW_STAR_COUNT, Math.floor((zbwWidth * zbwHeight) / 9000));
     for (var zbwI = 0; zbwI < zbwCount; zbwI++) {
-      zbwParticles.push(zbwCreateParticle());
+      zbwStars.push({
+        x: zbwRandom(0, zbwWidth),
+        y: zbwRandom(0, zbwHeight * 0.9),
+        r: zbwRandom(0.5, 1.7),
+        phase: zbwRandom(0, Math.PI * 2),
+        speed: zbwRandom(0.4, 1.6),
+        hue: Math.random() < 0.18 ? '255,209,102' : (Math.random() < 0.4 ? '47,212,176' : '245,249,255')
+      });
     }
   }
 
-  function zbwMoveParticles() {
-    for (var zbwI = 0; zbwI < zbwParticles.length; zbwI++) {
-      var zbwP = zbwParticles[zbwI];
-      zbwP.x += zbwP.vx;
-      zbwP.y += zbwP.vy;
+  // 航线粒子：沿正弦航线飞过的小飞机，拖出渐隐尾迹
+  function zbwCreateFlight() {
+    return {
+      y0: zbwRandom(zbwHeight * 0.12, zbwHeight * 0.75),
+      x: zbwRandom(-300, zbwWidth),
+      speed: zbwRandom(0.5, 1.1),
+      amp: zbwRandom(16, 44),
+      freq: zbwRandom(0.004, 0.009),
+      size: zbwRandom(4, 7),
+      trail: [],
+      color: Math.random() < 0.5 ? '255,138,61' : '47,212,176'
+    };
+  }
 
-      // 边界反弹
-      if (zbwP.x < 0 || zbwP.x > zbwWidth) {
-        zbwP.vx *= -1;
+  function zbwInitFlights() {
+    zbwFlights = [];
+    for (var zbwI = 0; zbwI < ZBW_FLIGHT_COUNT; zbwI++) {
+      zbwFlights.push(zbwCreateFlight());
+    }
+  }
+
+  function zbwMoveFlights() {
+    for (var zbwI = 0; zbwI < zbwFlights.length; zbwI++) {
+      var zbwF = zbwFlights[zbwI];
+      zbwF.x += zbwF.speed;
+      var zbwY = zbwF.y0 + Math.sin(zbwF.x * zbwF.freq) * zbwF.amp;
+      zbwF.trail.push({ x: zbwF.x, y: zbwY });
+      if (zbwF.trail.length > 26) {
+        zbwF.trail.shift();
       }
-      if (zbwP.y < 0 || zbwP.y > zbwHeight) {
-        zbwP.vy *= -1;
+      if (zbwF.x > zbwWidth + 60) {
+        zbwFlights[zbwI] = zbwCreateFlight();
+        zbwFlights[zbwI].x = -60;
       }
     }
   }
 
-  function zbwDrawParticles() {
+  function zbwDraw() {
     zbwCtx.clearRect(0, 0, zbwWidth, zbwHeight);
+    zbwTick++;
 
-    // 粒子之间的连线
-    for (var zbwI = 0; zbwI < zbwParticles.length; zbwI++) {
-      for (var zbwJ = zbwI + 1; zbwJ < zbwParticles.length; zbwJ++) {
-        var zbwA = zbwParticles[zbwI];
-        var zbwB = zbwParticles[zbwJ];
-        var zbwDx = zbwA.x - zbwB.x;
-        var zbwDy = zbwA.y - zbwB.y;
-        var zbwDist = Math.sqrt(zbwDx * zbwDx + zbwDy * zbwDy);
+    // 星空闪烁
+    for (var zbwI = 0; zbwI < zbwStars.length; zbwI++) {
+      var zbwS = zbwStars[zbwI];
+      var zbwAlpha = 0.35 + Math.sin(zbwTick * 0.02 * zbwS.speed + zbwS.phase) * 0.35;
+      zbwCtx.beginPath();
+      zbwCtx.arc(zbwS.x, zbwS.y, zbwS.r, 0, Math.PI * 2);
+      zbwCtx.fillStyle = 'rgba(' + zbwS.hue + ',' + zbwAlpha.toFixed(3) + ')';
+      zbwCtx.fill();
+    }
 
-        if (zbwDist < ZBW_LINK_DISTANCE) {
+    // 航线尾迹 + 小飞机
+    for (var zbwJ = 0; zbwJ < zbwFlights.length; zbwJ++) {
+      var zbwF = zbwFlights[zbwJ];
+
+      if (zbwF.trail.length > 1) {
+        for (var zbwK = 1; zbwK < zbwF.trail.length; zbwK++) {
+          var zbwP1 = zbwF.trail[zbwK - 1];
+          var zbwP2 = zbwF.trail[zbwK];
           zbwCtx.beginPath();
-          zbwCtx.moveTo(zbwA.x, zbwA.y);
-          zbwCtx.lineTo(zbwB.x, zbwB.y);
-          zbwCtx.strokeStyle = 'rgba(110, 170, 255, ' + (1 - zbwDist / ZBW_LINK_DISTANCE) * 0.35 + ')';
-          zbwCtx.lineWidth = 1;
+          zbwCtx.moveTo(zbwP1.x, zbwP1.y);
+          zbwCtx.lineTo(zbwP2.x, zbwP2.y);
+          zbwCtx.strokeStyle = 'rgba(' + zbwF.color + ',' + (zbwK / zbwF.trail.length * 0.4).toFixed(3) + ')';
+          zbwCtx.lineWidth = 1.4;
+          zbwCtx.setLineDash([3, 5]);
           zbwCtx.stroke();
+          zbwCtx.setLineDash([]);
         }
       }
-    }
 
-    // 粒子本体
-    for (var zbwK = 0; zbwK < zbwParticles.length; zbwK++) {
-      var zbwP = zbwParticles[zbwK];
-      zbwCtx.beginPath();
-      zbwCtx.arc(zbwP.x, zbwP.y, zbwP.r, 0, Math.PI * 2);
-      zbwCtx.fillStyle = 'rgba(150, 200, 255, 0.75)';
-      zbwCtx.fill();
+      var zbwHead = zbwF.trail[zbwF.trail.length - 1];
+      if (zbwHead) {
+        var zbwPrev = zbwF.trail[zbwF.trail.length - 2] || zbwHead;
+        var zbwAngle = Math.atan2(zbwHead.y - zbwPrev.y, zbwHead.x - zbwPrev.x);
+        zbwCtx.save();
+        zbwCtx.translate(zbwHead.x, zbwHead.y);
+        zbwCtx.rotate(zbwAngle);
+        zbwCtx.beginPath();
+        zbwCtx.moveTo(zbwF.size, 0);
+        zbwCtx.lineTo(-zbwF.size * 0.7, zbwF.size * 0.55);
+        zbwCtx.lineTo(-zbwF.size * 0.35, 0);
+        zbwCtx.lineTo(-zbwF.size * 0.7, -zbwF.size * 0.55);
+        zbwCtx.closePath();
+        zbwCtx.fillStyle = 'rgba(' + zbwF.color + ',0.85)';
+        zbwCtx.fill();
+        zbwCtx.restore();
+      }
     }
   }
 
   function zbwAnimate() {
-    zbwMoveParticles();
-    zbwDrawParticles();
+    zbwMoveFlights();
+    zbwDraw();
     window.requestAnimationFrame(zbwAnimate);
   }
 
   zbwResize();
-  zbwInitParticles();
+  zbwInitStars();
+  zbwInitFlights();
   zbwAnimate();
 
   window.addEventListener('resize', function () {
     zbwResize();
-    zbwInitParticles();
+    zbwInitStars();
+    zbwInitFlights();
   });
 
   /* ===================== 后端接口状态检测 ===================== */

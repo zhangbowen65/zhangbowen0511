@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- 姓名：张博文 | 学号：24001010511 | 时间：2026-12-03 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地标识别 · 行迹 TravelMate</title>
+<link rel="stylesheet" href="./css/zbw_landmark.css">
+</head>
+<body>
+
+<!-- 统一顶栏 -->
+<header class="zbw_topbar">
+  <a class="zbw_logo" href="./index.html" title="返回首页">
+    <svg class="zbw_logo_icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+    </svg>
+    <span>行迹 <em>TravelMate</em></span>
+  </a>
+  <span class="zbw_topbar_page">地标识别</span>
+</header>
+
+<div class="zbw_wrap">
+
+  <main class="zbw_main">
+
+    <section>
+      <div class="zbw_sec_head">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+        <span class="zbw_sec_title">上传一张旅途照片</span>
+        <span class="zbw_sec_sub">TL-03 · 视觉大模型识别地标并介绍背景</span>
+      </div>
+
+      <!-- 拖拽 / 点击上传 -->
+      <div class="zbw_upload" id="zbw_landmark_drop" title="点击选择图片">
+        <div class="zbw_upload_icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="zbw_upload_title">拖拽图片到这里，或点击选择</div>
+        <p class="zbw_upload_hint">支持 JPG / PNG / WEBP / GIF 等常见图片格式<br>仅用于识别地标，图片不会长期保存</p>
+        <input type="file" id="zbw_landmark_file" accept="image/*" hidden>
+      </div>
+
+      <div class="zbw_error" id="zbw_landmark_error" style="margin-top:14px;"></div>
+
+      <!-- 本地预览 -->
+      <div class="zbw_card zbw_preview" id="zbw_landmark_preview">
+        <img class="zbw_preview_img" id="zbw_landmark_img" alt="已选择的图片预览">
+        <div class="zbw_preview_info">
+          <div class="zbw_preview_name" id="zbw_landmark_name"></div>
+          <div class="zbw_preview_meta" id="zbw_landmark_meta"></div>
+          <div class="zbw_preview_ops">
+            <button type="button" class="zbw_btn" id="zbw_landmark_btn">开始识别</button>
+            <button type="button" class="zbw_btn zbw_btn--ghost" id="zbw_landmark_reset">重新选择</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 识别结果 -->
+      <div id="zbw_landmark_result"></div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="zbw_footer">姓名：张博文 · 学号：24001010511 · 计算机24005</footer>
+
+</div>
+
+<script src="./js/zbw_landmark.js"></script>
+</body>
+</html>

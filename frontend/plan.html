@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!-- 姓名：张博文 | 学号：24001010511 | 时间：2026-12-03 | 大模型：GLM-5.3-Flash -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行程规划 · 行迹 TravelMate</title>
+<link rel="stylesheet" href="./css/zbw_plan.css">
+</head>
+<body>
+
+<!-- 统一顶栏 -->
+<header class="zbw_topbar">
+  <a class="zbw_logo" href="./index.html" title="返回首页">
+    <svg class="zbw_logo_icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+    </svg>
+    <span>行迹 <em>TravelMate</em></span>
+  </a>
+  <span class="zbw_topbar_page">行程规划</span>
+</header>
+
+<div class="zbw_wrap">
+
+  <main class="zbw_main">
+
+    <!-- 规划表单 -->
+    <section>
+      <div class="zbw_sec_head">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+        <span class="zbw_sec_title">规划一次新的旅行</span>
+        <span class="zbw_sec_sub">TL-01 航班信息登记</span>
+      </div>
+
+      <form class="zbw_card zbw_form" id="zbw_plan_form" novalidate>
+        <div class="zbw_span3">
+          <label class="zbw_label" for="zbw_plan_dest">目的地（必填）</label>
+          <input class="zbw_input" type="text" id="zbw_plan_dest" name="zbw_plan_dest" placeholder="例如：成都 / 大理 / 青岛" maxlength="40">
+        </div>
+
+        <div>
+          <label class="zbw_label" for="zbw_plan_days">出行天数</label>
+          <select class="zbw_select" id="zbw_plan_days" name="zbw_plan_days">
+            <option value="1">1 天</option>
+            <option value="2">2 天</option>
+            <option value="3" selected>3 天</option>
+            <option value="4">4 天</option>
+            <option value="5">5 天</option>
+            <option value="6">6 天</option>
+            <option value="7">7 天</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="zbw_label" for="zbw_plan_budget">预算（人均）</label>
+          <select class="zbw_select" id="zbw_plan_budget" name="zbw_plan_budget">
+            <option value="人均1000以下">人均1000以下</option>
+            <option value="人均1000-3000" selected>人均1000-3000</option>
+            <option value="人均3000-6000">人均3000-6000</option>
+            <option value="人均6000以上">人均6000以上</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="zbw_label" for="zbw_plan_companion">同行人</label>
+          <select class="zbw_select" id="zbw_plan_companion" name="zbw_plan_companion">
+            <option value="独行" selected>独行</option>
+            <option value="情侣">情侣</option>
+            <option value="家庭">家庭</option>
+            <option value="朋友">朋友</option>
+          </select>
+        </div>
+
+        <div class="zbw_span3">
+          <span class="zbw_label">行程节奏</span>
+          <div class="zbw_field_row" id="zbw_plan_pace">
+            <label class="zbw_seg">
+              <input type="radio" name="zbw_pace" value="特种兵">
+              <span>特种兵</span>
+            </label>
+            <label class="zbw_seg">
+              <input type="radio" name="zbw_pace" value="适中" checked>
+              <span>适中</span>
+            </label>
+            <label class="zbw_seg">
+              <input type="radio" name="zbw_pace" value="慢节奏">
+              <span>慢节奏</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="zbw_span3">
+          <span class="zbw_label">旅行偏好（可多选）</span>
+          <div class="zbw_field_row" id="zbw_plan_prefs">
+            <button type="button" class="zbw_chip" data-zbw-pref="美食">美食</button>
+            <button type="button" class="zbw_chip" data-zbw-pref="自然风光">自然风光</button>
+            <button type="button" class="zbw_chip" data-zbw-pref="历史文化">历史文化</button>
+            <button type="button" class="zbw_chip" data-zbw-pref="亲子">亲子</button>
+            <button type="button" class="zbw_chip" data-zbw-pref="购物">购物</button>
+            <button type="button" class="zbw_chip" data-zbw-pref="网红打卡">网红打卡</button>
+            <button type="button" class="zbw_chip" data-zbw-pref="小众秘境">小众秘境</button>
+          </div>
+        </div>
+
+        <div class="zbw_submit_row">
+          <button type="submit" class="zbw_btn" id="zbw_plan_btn">生成行程</button>
+          <span class="zbw_submit_hint">AI 将生成逐日时间线、三餐交通与花费预估，并自动存入下方行程库</span>
+        </div>
+      </form>
+
+      <div class="zbw_error" id="zbw_plan_error" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- 规划结果 -->
+    <section class="zbw_sec" id="zbw_plan_result_sec" hidden>
+      <div class="zbw_sec_head">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+        <span class="zbw_sec_title">航线手册</span>
+        <span class="zbw_sec_sub">你的专属行程安排</span>
+      </div>
+      <div id="zbw_plan_result"></div>
+    </section>
+
+    <!-- 我的行程库 -->
+    <section class="zbw_sec">
+      <div class="zbw_sec_head">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 16v-2l-8-5V3.5C13 2.67 12.33 2 11.5 2S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="currentColor"/>
+        </svg>
+        <span class="zbw_sec_title">我的行程库</span>
+        <span class="zbw_sec_sub" id="zbw_plan_lib_status">点击条目载入详情，可删除不需要的行程</span>
+      </div>
+      <div id="zbw_plan_lib"></div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="zbw_footer">姓名：张博文 · 学号：24001010511 · 计算机24005</footer>
+
+</div>
+
+<script src="./js/zbw_plan.js"></script>
+</body>
+</html>

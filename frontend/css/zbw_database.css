@@ -1,0 +1,153 @@
+/* 姓名：张博文 | 学号：24001010511 | 时间：2026-11-19 | 大模型：DeepSeek-V4.1-Flash */
+
+.zbw_db_page {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 72px 24px 48px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.zbw_db_card {
+  margin-top: 8px;
+  padding: 30px 30px 26px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  animation: zbw_fade_up 0.8s ease 0.1s both;
+}
+
+.zbw_form {
+  display: flex;
+  flex-direction: column;
+}
+
+.zbw_label {
+  font-size: 14px;
+  color: #9fb0cc;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.zbw_input {
+  width: 100%;
+  padding: 13px 16px;
+  margin-bottom: 20px;
+  font-size: 15px;
+  color: #e8eefc;
+  background: rgba(10, 18, 34, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.zbw_input:focus {
+  border-color: rgba(95, 182, 255, 0.7);
+  box-shadow: 0 0 0 3px rgba(95, 182, 255, 0.15);
+}
+
+.zbw_btn {
+  margin-top: 4px;
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #061223;
+  background: linear-gradient(120deg, #7fd1ff, #5f9bff);
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.zbw_btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(70, 150, 255, 0.35);
+}
+
+.zbw_btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* 结果提示 */
+.zbw_result {
+  margin-top: 22px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.9;
+  border: 1px solid transparent;
+  word-break: break-all;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.zbw_result--idle {
+  color: #8b9bb5;
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.zbw_result--loading {
+  color: #f2c14e;
+  background: rgba(242, 193, 78, 0.08);
+  border-color: rgba(242, 193, 78, 0.35);
+}
+
+.zbw_result--ok {
+  color: #7ef0a8;
+  background: rgba(74, 222, 128, 0.08);
+  border-color: rgba(74, 222, 128, 0.35);
+}
+
+.zbw_result--fail {
+  color: #ff9c9c;
+  background: rgba(248, 113, 113, 0.08);
+  border-color: rgba(248, 113, 113, 0.35);
+}
+
+.zbw_result strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.zbw_db_back {
+  margin-top: 26px;
+  text-align: center;
+}
+
+.zbw_db_back a {
+  display: inline-block;
+  text-decoration: none;
+  font-size: 14px;
+  color: #9fb0cc;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.zbw_db_back a:hover {
+  color: #ffffff;
+  border-color: rgba(95, 182, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 620px) {
+  .zbw_db_page {
+    padding: 48px 18px 36px;
+  }
+  .zbw_db_card {
+    padding: 24px 20px 20px;
+  }
+}
