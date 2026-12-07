@@ -66,4 +66,4 @@ file:// 直接双击打开亦可运行（自动使用本地兜底数据）。
 - 接口文档（规划）：docs/interface.md
 - 数据库文档（规划）：docs/database.md（Supabase 建表 SQL + 测试数据）
 - 项目复盘（规划）：docs/retrospective.md
-- 发布链接（规划）：待 Git 仓库创建后写入
+- 发布链接：https://gitee.com/zhang--bowen/music-511zbw （公开仓库，可 clone）
