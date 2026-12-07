@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 音乐频道页（二级栏目页）
+  学号：24001010511  姓名：张博文  编写时间：2026-12-07  高级网页设计I 期末项目
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云音乐-音乐频道-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="music" data-nav="音乐" data-tab="home" data-pb="1">
+  <div id="zbw511_app">
+    <main id="zbw511_main">
+      <!-- 轮播 banner（UDG说唱合辑…右下角「新碟首发」角标，左下指示点） -->
+      <div class="zbw511_banner" id="zbw511_banner">
+        <div class="zbw511_banner__track" id="zbw511_btrack"></div>
+        <div class="zbw511_banner__dots" id="zbw511_bdots"></div>
+        <span class="zbw511_banner__corner" id="zbw511_bcorner">新碟首发</span>
+      </div>
+
+      <!-- 排行榜/歌单/华语/原创 · VIP/情歌/说唱/欧美 宫格 -->
+      <nav class="zbw511_grid" id="zbw511_grid" aria-label="音乐分类"></nav>
+      <div class="zbw511_grid_dots" id="zbw511_gdots"><i class="is-on"></i><i></i></div>
+
+      <!-- 甄选歌单 -->
+      <section class="zbw511_section">
+        <div class="zbw511_section__head">
+          <h2 class="zbw511_section__title">甄选歌单</h2>
+        </div>
+      </section>
+      <div class="zbw511_hscroll" id="zbw511_pls"></div>
+
+      <!-- 新歌新碟 > -->
+      <section class="zbw511_section">
+        <div class="zbw511_section__head">
+          <h2 class="zbw511_section__title">新歌新碟</h2>
+          <a class="zbw511_section__more" href="search.html"><svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-right"></use></svg></a>
+        </div>
+        <ul id="zbw511_news"></ul>
+      </section>
+
+      <div id="zbw511_music_skeleton" style="padding:12px">
+        <div class="zbw511-skeleton" style="height:180px;margin-bottom:12px"></div>
+        <div class="zbw511-skeleton" style="height:118px;margin-bottom:12px"></div>
+        <div class="zbw511-skeleton" style="height:56px"></div>
+      </div>
+    </main>
+  </div>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+</body>
+</html>

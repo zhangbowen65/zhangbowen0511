@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>iconfont 获得的图标集合 - 24001010511 张博文</title>
+<style>
+  body { margin:0; font:14px/1.5 "Microsoft YaHei",sans-serif; background:#f5f5f5; }
+  header { background:#fff; padding:14px 20px; border-bottom:1px solid #eee; }
+  header h1 { margin:0; font-size:18px; }
+  header p { margin:4px 0 0; color:#888; font-size:12px; }
+  .zbw511-gallery { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; padding:16px; background:#fff; }
+  .zbw511-cell { border:1px solid #eee; border-radius:8px; padding:14px 4px 8px; text-align:center; background:#fff; }
+  .zbw511-cell svg { width:28px; height:28px; fill:#333; }
+  .zbw511-cell .nm { font-size:12px; color:#666; margin-top:6px; word-break:break-all; }
+  .zbw511-demo { margin:16px; background:#fff; border:1px solid #eee; border-radius:8px; padding:16px; }
+  .zbw511-demo h2 { font-size:15px; margin:0 0 10px; }
+  .zbw511-sizes svg { fill:#c20c0c; }
+  .zbw511-sizes .s1 { width:16px; height:16px; } .zbw511-sizes .s2 { width:24px; height:24px; }
+  .zbw511-sizes .s3 { width:32px; height:32px; } .zbw511-sizes .s4 { width:48px; height:48px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>iconfont.cn 图标集合（网易云音乐项目 · 下导航及配套图标）</h1>
+  <p>学号 24001010511 姓名 张博文 ｜ 以 <code>&lt;symbol&gt;</code> + <code>&lt;use&gt;</code> SVG 雪碧方式集成于 js/common.js</p>
+</header>
+<div class="zbw511-gallery" id="g"></div>
+<div class="zbw511-demo zbw511-sizes">
+  <h2>CSS 修饰：同一 SVG 图标改变 font-size/width 与 color</h2>
+  <span id="d1"></span>
+</div>
+<script src="js/common.js"></script>
+<script>
+  (function () {
+    var g = document.getElementById('g');
+    var h = '';
+    var list = ['logo','search','msg','user','fm','play','pause','next','list','heart','heartLine','chart','music','disc','home','clock','download','cloud','menu','right','left','down','more','back','scan','mic','share','grid','vip','cn','west','rap','love','en','dress','lock','qr','medal','head','plus','note','check','edit','trash'];
+    list.forEach(function (k) {
+      h += '<div class="zbw511-cell"><svg aria-hidden="true"><use href="#zh-i-' + k + '"></use></svg><div class="nm">' + k + '</div></div>';
+    });
+    g.innerHTML = h;
+    var d = '';
+    ['s1','s2','s3','s4'].forEach(function (c) {
+      d += '<svg class="' + c + '" style="margin-right:14px"><use href="#zh-i-logo"></use></svg>';
+    });
+    document.getElementById('d1').innerHTML = d;
+  })();
+</script>
+</body>
+</html>

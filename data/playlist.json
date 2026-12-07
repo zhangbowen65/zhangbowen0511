@@ -1,0 +1,32 @@
+{
+  "playlist": {
+    "id": "pl2026cn",
+    "name": "华语经典顶流作品合集｜首首经典无损音质",
+    "desc": "从千禧年的磁带，到如今的无损音质。这份歌单收录了华语乐坛顶流歌手们最具代表性的作品——周杰伦的中国风、邓紫棋的铁肺高音、林俊杰的行走CD、孙燕姿的治愈声线。戴上耳机，把音量调大，属于一代人的青春前奏已经响起。",
+    "cover": "images/covers/pl2.jpg",
+    "plays": "2023.0万",
+    "author": "银河190117",
+    "authorAvatar": "images/avatars/me.jpg",
+    "tags": ["华语", "经典", "无损"],
+    "likeCount": 45210
+  },
+  "songs": [
+    { "name": "日不落", "artist": "蔡依林", "album": "Love Life", "duration": "03:48", "img": "images/covers/nowplaying.jpg", "hr": true },
+    { "name": "来自天堂的魔鬼", "artist": "G.E.M.邓紫棋", "album": "新的心跳", "duration": "04:13", "img": "images/covers/rec1.jpg", "hr": false },
+    { "name": "后会无期", "artist": "G.E.M.邓紫棋", "album": "新的心跳", "duration": "03:53", "img": "images/covers/mine2.jpg", "hr": true },
+    { "name": "光年之外", "artist": "G.E.M.邓紫棋", "album": "光年之外", "duration": "03:55", "img": "images/covers/pl4.jpg", "hr": false },
+    { "name": "我不难过", "artist": "孙燕姿", "album": "未完成", "duration": "04:21", "img": "images/covers/new2.jpg", "hr": true },
+    { "name": "我们的爱", "artist": "黄霄雲", "album": "Live 现场", "duration": "04:47", "img": "images/covers/new1.jpg", "hr": true },
+    { "name": "行走的CD", "artist": "林俊杰", "album": "伟大的渺小", "duration": "04:02", "img": "images/channels/chan04.jpg", "hr": false },
+    { "name": "两难pt.2", "artist": "加木", "album": "两难", "duration": "03:12", "img": "images/covers/new3.jpg", "hr": false },
+    { "name": "全息恋人", "artist": "栒一鸣 Floscar", "album": "全息恋人", "duration": "03:36", "img": "images/covers/rec2.jpg", "hr": true },
+    { "name": "Ticking Away", "artist": "VALORANT/Grabbitz/bbno$", "album": "TICKING AWAY", "duration": "03:08", "img": "images/covers/rec3.jpg", "hr": false },
+    { "name": "青春纪念册", "artist": "可米小子", "album": "青春纪念册", "duration": "04:15", "img": "images/channels/chan07.jpg", "hr": false },
+    { "name": "天梯回响", "artist": "说唱巅峰对决2026", "album": "金曲纪念企划", "duration": "03:29", "img": "images/banners/banner2.jpg", "hr": true }
+  ],
+  "comments": [
+    { "user": "杨和苏乐迷", "avatar": "images/covers/rec1.jpg", "text": "高中晚自习偷偷听的就是这份歌单，DNA动了", "likes": 2341 },
+    { "user": "行走的CD本CD", "avatar": "images/covers/pl3.jpg", "text": "无损音质好评，耳机瞬间回本", "likes": 1024 },
+    { "user": "银河北极星光", "avatar": "images/covers/mine3.jpg", "text": "第一首前奏一响，直接回到2006年的夏天", "likes": 668 }
+  ]
+}

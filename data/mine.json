@@ -1,0 +1,42 @@
+{
+  "user": {
+    "nickname": "银河190117",
+    "avatar": "images/avatars/me.jpg",
+    "uid": "1736023087",
+    "gender": "男",
+    "vip": "VIP·陆",
+    "medals": 31,
+    "fanClub": "杨和苏乐迷",
+    "following": 17,
+    "followers": 4,
+    "level": 7,
+    "listenHours": 4074,
+    "villageAge": "7年 (2019年01月创建)",
+    "ip": "辽宁",
+    "region": "天津",
+    "birthday": "请选择",
+    "university": "请选择",
+    "musicTags": "请选择",
+    "intro": "介绍一下自己吧"
+  },
+  "bg": "images/misc/mine-bg.jpg",
+  "counts": { "created": 3, "collected": 1, "albums": 2 },
+  "playlists": [
+    { "img": "images/covers/mine1.jpg", "name": "我喜欢的音乐", "sub": "911首 · 5248次播放", "lock": false, "heart": true },
+    { "img": "images/covers/mine2.jpg", "name": "邓紫棋", "sub": "歌单 · 14首 · 银河190117", "lock": true, "heart": false },
+    { "img": "images/covers/mine3.jpg", "name": "1", "sub": "歌单 · 884首 · 银河190117", "lock": false, "heart": false },
+    { "img": "images/covers/mine4.jpg", "name": "网易云中文说唱榜", "sub": "歌单 · 50首 · 网易云音乐", "lock": false, "heart": false },
+    { "img": "images/covers/mine5.jpg", "name": "真假美猴王", "sub": "专辑 · 5首 · 连麻Swimming", "lock": false, "heart": false }
+  ],
+  "podcasts": [
+    { "img": "images/covers/mine4.jpg", "name": "深夜emo电台", "sub": "EP126 · 失眠的人请收听" },
+    { "img": "images/channels/chan01.jpg", "name": "漫游音乐频道", "sub": "每日更新 · 多样畅听" }
+  ],
+  "comments": [
+    { "target": "日不落 - 蔡依林", "text": "前奏一响，回到高三的晚自习。", "time": "3天前" },
+    { "target": "后会无期 - G.E.M.邓紫棋", "text": "第一次听是初中，现在孩子都上初中了。", "time": "1周前" }
+  ],
+  "notes": [
+    { "title": "2026年度听歌报告", "text": "今年我最爱的歌手是邓紫棋，共收听 214 次…", "time": "昨天" }
+  ]
+}

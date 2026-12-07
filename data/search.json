@@ -1,0 +1,39 @@
+{
+  "placeholder": "日不落  蔡依林",
+  "channels": [
+    { "img": "images/channels/chan01.jpg", "name": "漫游", "desc": "多样频道无限畅听" },
+    { "img": "images/channels/chan02.jpg", "name": "新歌新碟", "desc": "从法老开始听" },
+    { "img": "images/channels/chan03.jpg", "name": "中文说唱榜", "desc": "两难pt.2 - 加木" },
+    { "img": "images/channels/chan04.jpg", "name": "林俊杰", "desc": "行走的CD，开口即青春" },
+    { "img": "images/channels/chan05.jpg", "name": "2010年代专属", "desc": "那些年的音乐纪念册" },
+    { "img": "images/channels/chan06.jpg", "name": "黑胶VIP热歌榜", "desc": "我不难过 - 孙燕姿" },
+    { "img": "images/channels/chan07.jpg", "name": "华语偶像团体", "desc": "闪耀舞台的青春偶像" },
+    { "img": "images/channels/chan08.jpg", "name": "华语", "desc": "华语流行 音乐坐标" },
+    { "img": "images/channels/chan09.jpg", "name": "硬核说唱", "desc": "颠覆耳膜的听觉革命" },
+    { "img": "images/channels/chan10.jpg", "name": "伤感英文歌", "desc": "每句英文 都藏着心碎往事" },
+    { "img": "images/channels/chan11.jpg", "name": "情歌", "desc": "心动或心碎 这里总有你的解药" },
+    { "img": "images/channels/chan12.jpg", "name": "歌单广场", "desc": "2026年度全网神曲精选100…" }
+  ],
+  "history": ["日不落", "邓紫棋", "说唱巅峰对决", "华语经典", "加木 两难"],
+  "hot": [
+    { "kw": "日不落", "hot": "482.3万", "tag": "HOT" },
+    { "kw": "来自天堂的魔鬼", "hot": "421.7万", "tag": "HOT" },
+    { "kw": "说唱巅峰对决2026", "hot": "388.0万", "tag": "综艺" },
+    { "kw": "两难pt.2 加木", "hot": "301.2万", "tag": "新歌" },
+    { "kw": "华语经典顶流作品合集", "hot": "266.9万", "tag": "" },
+    { "kw": "全息恋人", "hot": "231.4万", "tag": "飙升" },
+    { "kw": "我们的爱 黄霄雲", "hot": "198.6万", "tag": "" },
+    { "kw": "我不难过 孙燕姿", "hot": "176.2万", "tag": "" },
+    { "kw": "光年之外", "hot": "154.8万", "tag": "" },
+    { "kw": "UDG说唱合辑", "hot": "132.5万", "tag": "新碟" }
+  ],
+  "songs": [
+    { "img": "images/covers/nowplaying.jpg", "name": "日不落", "artist": "蔡依林", "album": "Love Life", "duration": "03:48" },
+    { "img": "images/covers/rec1.jpg", "name": "来自天堂的魔鬼", "artist": "G.E.M.邓紫棋", "album": "新的心跳", "duration": "04:13" },
+    { "img": "images/covers/mine2.jpg", "name": "后会无期", "artist": "G.E.M.邓紫棋", "album": "新的心跳", "duration": "03:53" },
+    { "img": "images/covers/rec2.jpg", "name": "全息恋人", "artist": "栒一鸣 Floscar", "album": "全息恋人", "duration": "03:36" },
+    { "img": "images/covers/new3.jpg", "name": "两难pt.2", "artist": "加木", "album": "两难", "duration": "03:12" },
+    { "img": "images/covers/new1.jpg", "name": "我们的爱", "artist": "黄霄雲", "album": "Live 现场", "duration": "04:47" },
+    { "img": "images/covers/rec3.jpg", "name": "Ticking Away", "artist": "VALORANT/Grabbitz/bbno$", "album": "TICKING AWAY", "duration": "03:08" }
+  ]
+}

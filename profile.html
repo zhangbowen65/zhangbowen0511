@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 我的资料（个人设置页，三级页面）
+  学号：24001010511  姓名：张博文  编写时间：2026-12-07  高级网页设计I 期末项目
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云音乐-我的资料-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="profile">
+  <div id="zbw511_app" style="padding-bottom:40px">
+    <header class="zbw511_subhead">
+      <button id="zbw511_back" aria-label="返回"><svg class="zbw511-ic"><use href="#zh-i-back"></use></svg></button>
+      <span class="zbw511_subhead__title">我的资料</span>
+      <span style="width:22px"></span>
+    </header>
+    <main id="zbw511_profile_main" style="background:#fff">
+      <!-- 头像 + 更换（FileReader 本地预览） -->
+      <div class="zbw511_avatar-edit">
+        <a class="zbw511_avatar" href="#"><img id="zbw511_pavatar" src="images/avatars/me.jpg" data-ph="头像" alt="头像"></a>
+        <label class="zbw511_cam" for="zbw511_avatarfile"><svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-camera"></use></svg>更换</label>
+        <input type="file" id="zbw511_avatarfile" accept="image/*" hidden>
+      </div>
+      <div style="text-align:center;font-size:18px;font-weight:700;padding-bottom:14px" id="zbw511_pnick">银河190117</div>
+      <div id="zbw511_pcell1"></div>
+      <div class="zbw511_gap"></div>
+      <div id="zbw511_pcell2"></div>
+      <div class="zbw511_gap"></div>
+      <div id="zbw511_pcell3"></div>
+    </main>
+
+    <!-- 编辑弹窗 -->
+    <div class="zbw511-modal" id="zbw511_modal" role="dialog" aria-modal="true">
+      <div class="zbw511-modal__box">
+        <div class="zbw511-modal__title" id="zbw511_modaltitle">修改昵称</div>
+        <input class="zbw511-modal__input" id="zbw511_modalinput" type="text" maxlength="16" placeholder="请输入">
+        <div class="zbw511-modal__btns">
+          <button class="zbw511-btn--gray" id="zbw511_modalcancel" style="background:#f2f3f5;color:#555">取消</button>
+          <button id="zbw511_modalok" style="background:#d33a31;color:#fff">确定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+</body>
+</html>

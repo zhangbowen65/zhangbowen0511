@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 歌单内容页（三级页面）
+  学号：24001010511  姓名：张博文  编写时间：2026-12-07  高级网页设计I 期末项目
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云音乐-歌单详情-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="playlist" data-tab="home" data-pb="1">
+  <div id="zbw511_app">
+    <header class="zbw511_subhead">
+      <button id="zbw511_back" aria-label="返回"><svg class="zbw511-ic"><use href="#zh-i-back"></use></svg></button>
+      <span class="zbw511_subhead__title">歌单</span>
+      <button aria-label="更多" onclick="ZH.toast('分享/收藏/下载（演示）')"><svg class="zbw511-ic"><use href="#zh-i-more"></use></svg></button>
+    </header>
+    <main id="zbw511_main">
+      <!-- 歌单头部信息（JS 渲染） -->
+      <div class="zbw511_plhead" id="zbw511_pl_head" style="align-items:flex-start"></div>
+      <!-- 歌曲列表 -->
+      <ul id="zbw511_plist" style="background:#fff"></ul>
+      <!-- 热门评论 -->
+      <section class="zbw511_section">
+        <div class="zbw511_section__head">
+          <h2 class="zbw511_section__title" style="font-size:16px">热门评论 · 3</h2>
+          <span class="zbw511_section__more">云村热评</span>
+        </div>
+      </section>
+      <ul id="zbw511_cmts" style="background:#fff;border-radius:10px"></ul>
+      <div id="zbw511_pl_skeleton" style="padding:12px">
+        <div class="zbw511-skeleton" style="height:130px;margin-bottom:12px"></div>
+        <div class="zbw511-skeleton" style="height:56px;margin-bottom:10px"></div>
+        <div class="zbw511-skeleton" style="height:56px"></div>
+      </div>
+    </main>
+  </div>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+  <script>
+    document.getElementById('zbw511_back').addEventListener('click', function () { history.back(); });
+  </script>
+</body>
+</html>

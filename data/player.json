@@ -1,0 +1,42 @@
+{
+  "song": {
+    "name": "日不落",
+    "artist": "蔡依林",
+    "album": "Love Life",
+    "cover": "images/covers/nowplaying.jpg",
+    "bg": "images/misc/mine-bg.jpg",
+    "duration": 228
+  },
+  "lyrics": [
+    { "t": 0, "text": "日不落 - 蔡依林" },
+    { "t": 4, "text": "词：崔惟楷 曲：Eugenius" },
+    { "t": 12, "text": "我的天空 今日突然下起雨" },
+    { "t": 20, "text": "无法躲入有你的地方 淋雨" },
+    { "t": 28, "text": "不切实际的 相信了爱情" },
+    { "t": 36, "text": "空气 再也找不到爱情的甜腻" },
+    { "t": 44, "text": "我制造的浪漫 天真地说" },
+    { "t": 52, "text": "陪你去 吃全世界最好的火锅" },
+    { "t": 60, "text": "我陪你 看日落 你却说 世界末日到了" },
+    { "t": 70, "text": "我要 周游世界 月球和太阳" },
+    { "t": 79, "text": "我 的 爱 不 落" },
+    { "t": 88, "text": "我跟你 演一出 浪漫的戏" },
+    { "t": 97, "text": "装 一 个 关于 你的 梦" },
+    { "t": 106, "text": "回忆里 我想和你看日落" },
+    { "t": 115, "text": "最浪漫 的 事 就是 和 你 在 一起" },
+    { "t": 125, "text": "la la la ~ 日落不落下" },
+    { "t": 135, "text": "la la la ~ 我们的爱日不落" },
+    { "t": 145, "text": "雨过天晴 彩虹挂在天边" },
+    { "t": 155, "text": "像你 灿烂 的笑脸" },
+    { "t": 165, "text": "我要 周游世界 月球和太阳" },
+    { "t": 175, "text": "我 的 爱 不 落" },
+    { "t": 185, "text": "我的天空 不再下起雨" },
+    { "t": 195, "text": "因为 有 你 在 的 地方 就 是 晴" },
+    { "t": 205, "text": "日不落 的爱 永远不熄灭" },
+    { "t": 215, "text": "（music fades）" }
+  ],
+  "recommend": [
+    { "img": "images/covers/rec1.jpg", "name": "来自天堂的魔鬼", "artist": "G.E.M.邓紫棋" },
+    { "img": "images/covers/mine2.jpg", "name": "后会无期", "artist": "G.E.M.邓紫棋" },
+    { "img": "images/covers/new2.jpg", "name": "我不难过", "artist": "孙燕姿" }
+  ]
+}

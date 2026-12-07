@@ -1,0 +1,13 @@
+{
+  "vcards": [
+    { "img": "images/cards/daily.jpg", "title": "每日推荐", "sub": "今日限定好歌推荐", "play": true },
+    { "img": "images/cards/heart.jpg", "title": "心动模式", "sub": "红心歌曲和相似推荐" },
+    { "img": "images/cards/inspire.jpg", "title": "听点灵感", "sub": "你喜欢的音乐风" }
+  ],
+  "recommends": [
+    { "img": "images/covers/rec1.jpg", "name": "来自天堂的魔鬼", "artist": "G.E.M.邓紫棋", "tag": "超76%人播放", "tagType": "heart" },
+    { "img": "images/covers/rec2.jpg", "name": "全息恋人", "artist": "栒一鸣 Floscar", "tag": "NO.23 热歌榜", "tagType": "red" },
+    { "img": "images/covers/rec3.jpg", "name": "Ticking Away", "artist": "VALORANT/Grabbitz/bbno$", "tag": "VIP", "tagType": "vip" }
+  ],
+  "poster": { "img": "images/misc/autograph.jpg", "title": "赢说唱巅峰 Rapper 签名照" }
+}

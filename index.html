@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 首页（推荐）一级页面 
+  学号：24001010511  姓名：张博文  编写时间：2026-12-07  高级网页设计I 期末项目
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云音乐-推荐首页-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="home" data-nav="推荐" data-tab="home" data-pb="1">
+  <div id="zbw511_app">
+    <main id="zbw511_main">
+      <!-- 每日推荐 / 心动模式 / 听点灵感 三张竖版大卡 -->
+      <div class="zbw511_vcards" id="zbw511_vcards" style="padding-top:12px"></div>
+
+      <!-- 根据你喜爱的歌曲推荐 -->
+      <section class="zbw511_section">
+        <div class="zbw511_section__head">
+          <h2 class="zbw511_section__title">根据你喜爱的歌曲推荐</h2>
+        </div>
+        <ul id="zbw511_recs"></ul>
+      </section>
+
+      <!-- 赢说唱巅峰 Rapper 签名照 -->
+      <section class="zbw511_section">
+        <div class="zbw511_section__head">
+          <h2 class="zbw511_section__title">赢说唱巅峰 Rapper 签名照</h2>
+        </div>
+        <div class="zbw511_poster" id="zbw511_poster"></div>
+      </section>
+
+      <!-- 骨架屏（数据加载完成后移除） -->
+      <div id="zbw511_home_skeleton" style="padding:12px">
+        <div class="zbw511-skeleton" style="height:230px;margin-bottom:12px"></div>
+        <div class="zbw511-skeleton" style="height:56px;margin-bottom:10px"></div>
+        <div class="zbw511-skeleton" style="height:56px;margin-bottom:10px"></div>
+        <div class="zbw511-skeleton" style="height:56px"></div>
+      </div>
+    </main>
+  </div>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+</body>
+</html>

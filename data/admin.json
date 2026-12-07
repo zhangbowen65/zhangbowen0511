@@ -1,0 +1,38 @@
+{
+  "stats": [
+    { "label": "歌曲总数", "num": "12,846", "trend": "+128 本周", "icon": "music" },
+    { "label": "歌单总数", "num": "3,205", "trend": "+41 本周", "icon": "list" },
+    { "label": "注册用户", "num": "98,412", "trend": "+1,203 本周", "icon": "user" },
+    { "label": "今日播放", "num": "456,781", "trend": "+8.4%", "icon": "play" }
+  ],
+  "weekly": [
+    { "day": "周一", "v": 62 }, { "day": "周二", "v": 55 }, { "day": "周三", "v": 70 },
+    { "day": "周四", "v": 66 }, { "day": "周五", "v": 88 }, { "day": "周六", "v": 100 }, { "day": "周日", "v": 81 }
+  ],
+  "songs": [
+    { "id": 1, "name": "日不落", "artist": "蔡依林", "img": "images/covers/nowplaying.jpg", "plays": 4823000, "status": "上架", "vip": false },
+    { "id": 2, "name": "来自天堂的魔鬼", "artist": "G.E.M.邓紫棋", "img": "images/covers/rec1.jpg", "plays": 4217000, "status": "上架", "vip": true },
+    { "id": 3, "name": "后会无期", "artist": "G.E.M.邓紫棋", "img": "images/covers/mine2.jpg", "plays": 3890000, "status": "上架", "vip": false },
+    { "id": 4, "name": "两难pt.2", "artist": "加木", "img": "images/covers/new3.jpg", "plays": 3012000, "status": "上架", "vip": true },
+    { "id": 5, "name": "全息恋人", "artist": "栒一鸣 Floscar", "img": "images/covers/rec2.jpg", "plays": 2314000, "status": "下架", "vip": false },
+    { "id": 6, "name": "我们的爱", "artist": "黄霄雲", "img": "images/covers/new1.jpg", "plays": 1986000, "status": "上架", "vip": false },
+    { "id": 7, "name": "我不难过", "artist": "孙燕姿", "img": "images/covers/new2.jpg", "plays": 1762000, "status": "上架", "vip": true },
+    { "id": 8, "name": "Ticking Away", "artist": "VALORANT/Grabbitz/bbno$", "img": "images/covers/rec3.jpg", "plays": 1548000, "status": "审核中", "vip": false },
+    { "id": 9, "name": "光年之外", "artist": "G.E.M.邓紫棋", "img": "images/covers/pl4.jpg", "plays": 1325000, "status": "上架", "vip": false },
+    { "id": 10, "name": "天梯回响", "artist": "说唱巅峰对决2026", "img": "images/banners/banner2.jpg", "plays": 986000, "status": "上架", "vip": true }
+  ],
+  "users": [
+    { "id": 1736023087, "nick": "银河190117", "avatar": "images/avatars/me.jpg", "level": 7, "vip": "黑胶VIP·陆", "reg": "2019-01-06", "status": "正常" },
+    { "id": 1882201345, "nick": "杨和苏乐迷", "avatar": "images/covers/rec1.jpg", "level": 5, "vip": "—", "reg": "2021-04-18", "status": "正常" },
+    { "id": 1669034872, "nick": "行走的CD本CD", "avatar": "images/covers/pl3.jpg", "level": 8, "vip": "黑胶VIP·叁", "reg": "2017-09-02", "status": "正常" },
+    { "id": 1990558210, "nick": "深夜飞行", "avatar": "images/covers/rec2.jpg", "level": 3, "vip": "—", "reg": "2023-11-27", "status": "已封禁" },
+    { "id": 1554870093, "nick": "银河北极星光", "avatar": "images/covers/rec3.jpg", "level": 6, "vip": "黑胶VIP·壹", "reg": "2018-06-15", "status": "正常" },
+    { "id": 1778442901, "nick": "耳机分你一半", "avatar": "images/covers/pl1.jpg", "level": 4, "vip": "—", "reg": "2022-03-09", "status": "正常" }
+  ],
+  "orders": [
+    { "id": "SO20261012001", "item": "黑胶VIP年卡", "user": "银河190117", "amount": "¥158.00", "time": "2026-10-12 20:14", "status": "已支付" },
+    { "id": "SO20261011018", "item": "数字专辑《两难》", "user": "行走的CD本CD", "amount": "¥30.00", "time": "2026-10-11 11:02", "status": "已支付" },
+    { "id": "SO20261010007", "item": "云村周边·黑胶模型", "user": "杨和苏乐迷", "amount": "¥89.00", "time": "2026-10-10 09:37", "status": "待发货" },
+    { "id": "SO20261009022", "item": "黑胶VIP季卡", "user": "银河北极星光", "amount": "¥45.00", "time": "2026-10-09 22:51", "status": "已退款" }
+  ]
+}

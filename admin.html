@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 后台管理页（桌面端布局）
+  学号：24001010511  姓名：张博文  编写时间：2026-12-07  高级网页设计I 期末项目
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云音乐-后台管理-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 后台页为桌面宽屏布局，覆盖手机外框限制 */
+    body { background: #f0f2f5; }
+    #zbw511_admin { max-width: 1280px; margin: 0 auto; background: #f0f2f5; box-shadow: 0 0 24px rgba(0,0,0,.08); }
+  </style>
+</head>
+<body data-page="admin">
+  <div id="zbw511_app" style="max-width:none;padding:0;box-shadow:none;background:none">
+    <div id="zbw511_admin">
+      <!-- 侧边栏 -->
+      <aside class="zbw511_admin-side" id="zbw511_admin_side">
+        <div class="zbw511_admin-logo"><svg class="zbw511-ic" style="color:#d33a31"><use href="#zh-i-disc"></use></svg>云音乐·后台</div>
+        <nav class="zbw511_admin-menu" aria-label="管理菜单">
+          <button class="is-on" data-view="dash"><svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-grid"></use></svg>数据看板</button>
+          <button data-view="song"><svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-music"></use></svg>歌曲管理</button>
+          <button data-view="user"><svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-user"></use></svg>用户管理</button>
+          <button data-view="order"><svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-note"></use></svg>订单管理</button>
+          <a href="index.html" style="margin-top:auto"><button data-view=""><svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-back"></use></svg>返回前台</button></a>
+        </nav>
+      </aside>
+
+      <!-- 主区 -->
+      <section class="zbw511_admin-main">
+        <div class="zbw511_admin-top">
+          <h2 id="zbw511_admintitle">数据看板</h2>
+          <div class="zbw511_admin-user">
+            <img src="images/avatars/me.jpg" data-ph="管理员" alt="管理员" style="width:30px;height:30px;border-radius:50%">
+            管理员：银河190117
+          </div>
+        </div>
+
+        <!-- 看板 -->
+        <div class="zbw511_admin-view is-on" id="zbw511_view-dash">
+          <div class="zbw511_stats" id="zbw511_stats"></div>
+          <div class="zbw511_panel">
+            <div class="zbw511_panel__head"><b>近 7 日播放趋势（万次）</b><span style="font-size:12px;color:#98a2ad">数据源：data/admin.json（mock 接口）</span></div>
+            <div class="zbw511_bar-chart" id="zbw511_bars"></div>
+          </div>
+        </div>
+
+        <!-- 歌曲管理 -->
+        <div class="zbw511_admin-view" id="zbw511_view-song">
+          <div class="zbw511_panel">
+            <div class="zbw511_panel__head">
+              <b>歌曲列表</b>
+              <div class="zbw511_admin-search">
+                <svg class="zbw511-ic zbw511-ic--sm" style="color:#98a2ad"><use href="#zh-i-search"></use></svg>
+                <input id="zbw511_songkw" placeholder="搜索歌曲 / 歌手" aria-label="歌曲检索">
+              </div>
+            </div>
+            <table class="zbw511_table">
+              <thead><tr><th>ID</th><th>歌曲</th><th>歌手</th><th>播放量</th><th>付费</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody id="zbw511_songbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 用户管理 -->
+        <div class="zbw511_admin-view" id="zbw511_view-user">
+          <div class="zbw511_panel">
+            <div class="zbw511_panel__head"><b>用户列表</b><span style="font-size:12px;color:#98a2ad">共 6 位演示用户</span></div>
+            <table class="zbw511_table">
+              <thead><tr><th>用户ID</th><th>昵称</th><th>等级</th><th>VIP</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody id="zbw511_userbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 订单管理 -->
+        <div class="zbw511_admin-view" id="zbw511_view-order">
+          <div class="zbw511_panel">
+            <div class="zbw511_panel__head"><b>会员/商城订单</b><span style="font-size:12px;color:#98a2ad">演示数据</span></div>
+            <table class="zbw511_table">
+              <thead><tr><th>订单号</th><th>商品</th><th>用户</th><th>金额</th><th>时间</th><th>状态</th></tr></thead>
+              <tbody id="zbw511_orderbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+</body>
+</html>

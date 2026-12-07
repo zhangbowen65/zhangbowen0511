@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 正在播放页（三级页面：黑胶唱片 + 歌词同步）
+  学号：24001010511  姓名：张博文  编写时间：2026-12-07  高级网页设计I 期末项目
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云音乐-正在播放-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="player">
+  <div id="zbw511_player_page">
+    <img id="zbw511_pbg" class="zbw511_plyr__bg" src="images/misc/mine-bg.jpg" alt="">
+    <div class="zbw511_plyr__wrap">
+      <div class="zbw511_plyr__top">
+        <button id="zbw511_pback" aria-label="收起"><svg class="zbw511-ic zbw511-ic--lg"><use href="#zh-i-down"></use></svg></button>
+        <div style="flex:1;text-align:center;font-size:15px;font-weight:600" id="zbw511_ptitle">正在播放</div>
+        <button id="zbw511_pmore" aria-label="更多"><svg class="zbw511-ic"><use href="#zh-i-more"></use></svg></button>
+      </div>
+
+      <!-- 唱片区 -->
+      <div class="zbw511_vinyl-zone">
+        <svg class="zbw511_needle" id="zbw511_needle" viewBox="0 0 60 90">
+          <circle cx="18" cy="10" r="9" fill="#c9c9cf"/>
+          <path d="M18 14 L30 66 a6 6 0 1 1-8 4 L14 16z" fill="#d8d8de"/>
+          <circle cx="27" cy="72" r="6" fill="#9a9aa2"/>
+        </svg>
+        <div class="zbw511_vinyl" id="zbw511_vinyl">
+          <div class="zbw511_vinyl__img"><img id="zbw511_vinylimg" src="images/covers/nowplaying.jpg" data-ph="封面" alt="封面"></div>
+        </div>
+      </div>
+
+      <div class="zbw511_plyr__meta">
+        <div class="zbw511_plyr__name" id="zbw511_pname">日不落</div>
+        <div class="zbw511_plyr__artist" id="zbw511_partist">蔡依林 · Love Life</div>
+        <div style="display:flex;gap:10px;margin-top:12px" id="zbw511_precommend"></div>
+      </div>
+
+      <!-- 控制区 -->
+      <div class="zbw511_plyr__ctrl">
+        <div class="zbw511_progress" id="zbw511_progress">
+          <i class="zbw511_progress__fill" id="zbw511_pfill"></i>
+          <i class="zbw511_progress__knob" id="zbw511_pknob"></i>
+        </div>
+        <div class="zbw511_time"><span id="zbw511_tcur">0:00</span><span id="zbw511_tdur">3:48</span></div>
+        <div class="zbw511_plyr__btns">
+          <button aria-label="列表" onclick="ZH.toast('播放列表（演示）')"><svg class="zbw511-ic"><use href="#zh-i-list"></use></svg></button>
+          <button aria-label="上一首" id="zbw511_pprev"><svg class="zbw511-ic zbw511-ic--lg"><use href="#zh-i-next"></use></svg></button>
+          <button class="zbw511_plyr__main" id="zbw511_pmain" aria-label="播放/暂停"><svg class="zbw511-ic zbw511-ic--lg"><use href="#zh-i-play"></use></svg></button>
+          <button aria-label="下一首" id="zbw511_pnext"><svg class="zbw511-ic zbw511-ic--lg" style="transform:scaleX(-1)"><use href="#zh-i-next"></use></svg></button>
+          <button id="zbw511_plyric" aria-label="歌词"><svg class="zbw511-ic"><use href="#zh-i-list"></use></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 歌词面板 -->
+    <div class="zbw511_lyr" id="zbw511_lyrpanel">
+      <div style="text-align:center;font-size:14px;opacity:.7;padding-bottom:10px">歌词</div>
+      <div class="zbw511_lyr__scroll" id="zbw511_lyrscroll"><div class="zbw511_lyr__pad" id="zbw511_lyr"></div></div>
+    </div>
+  </div>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+  <script>
+    /* 上一首/下一首：在推荐列表中循环切换 */
+    (function () {
+      var list = [
+        { name: '日不落', artist: '蔡依林', cover: 'images/covers/nowplaying.jpg' },
+        { name: '来自天堂的魔鬼', artist: 'G.E.M.邓紫棋', cover: 'images/covers/rec1.jpg' },
+        { name: '后会无期', artist: 'G.E.M.邓紫棋', cover: 'images/covers/mine2.jpg' },
+        { name: '我不难过', artist: '孙燕姿', cover: 'images/covers/new2.jpg' }
+      ];
+      var i = 0;
+      function step(dir) {
+        i = (i + dir + list.length) % list.length;
+        var s = list[i];
+        document.getElementById('zbw511_vinylimg').src = s.cover;
+        document.getElementById('zbw511_pname').textContent = s.name;
+        document.getElementById('zbw511_partist').textContent = s.artist + ' · 单曲';
+        ZH.pbPlay({ name: s.name, artist: s.artist, img: s.cover, dur: 228, t: 0 });
+        ZH.toast((dir > 0 ? '下一首：' : '上一首：') + s.name);
+      }
+      document.getElementById('zbw511_pnext').addEventListener('click', function () { step(1); });
+      document.getElementById('zbw511_pprev').addEventListener('click', function () { step(-1); });
+    })();
+  </script>
+</body>
+</html>

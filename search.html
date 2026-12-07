@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 搜索页 
+  
+  学号：24001010511  姓名：张博文  编写时间：2026-12-07  高级网页设计I 期末项目
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云音乐-搜索-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="search" data-tab="search" data-pb="1">
+  <div id="zbw511_app">
+    <!-- 顶部搜索栏：菜单 | [♥ 日不落 蔡依林 扫描|搜索] | 麦克风 -->
+    <div class="zbw511_searchbar" id="zbw511_searchbar">
+      <button id="zbw511_hmenu" aria-label="菜单"><svg class="zbw511-ic"><use href="#zh-i-menu"></use></svg></button>
+      <div class="zbw511_searchbar__box">
+        <svg class="zbw511-ic zbw511-ic--sm" style="color:#d33a31"><use href="#zh-i-heart"></use></svg>
+        <input id="zbw511_q" type="search" placeholder="日不落  蔡依林" autocomplete="off" aria-label="搜索关键词">
+        <button id="zbw511_scan" aria-label="扫一扫"><svg class="zbw511-ic zbw511-ic--sm" style="color:#8a8a8a"><use href="#zh-i-scan"></use></svg></button>
+        <span style="width:1px;height:16px;background:#ddd"></span>
+        <button id="zbw511_go" class="zbw511_searchbar__go">搜索</button>
+      </div>
+      <button id="zbw511_sonic" aria-label="语音搜索"><svg class="zbw511-ic" style="color:#333"><use href="#zh-i-mic"></use></svg></button>
+    </div>
+
+    <main id="zbw511_main">
+      <!-- 联想下拉（输入时出现） -->
+      <div class="zbw511_sug" id="zbw511_sug" role="listbox"></div>
+
+      <!-- 默认视图：双列频道大图（与截图一致） -->
+      <div class="zbw511_chan" id="zbw511_chan" style="margin-top:10px"></div>
+
+      <!-- 搜索结果视图（检索后显示） -->
+      <div id="zbw511_result" style="display:none"></div>
+    </main>
+  </div>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+</body>
+</html>

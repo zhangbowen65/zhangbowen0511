@@ -1,0 +1,76 @@
+{
+  "charts": [
+    {
+      "id": "hot",
+      "name": "热歌榜",
+      "desc": "站内歌曲热度排行｜每周五更新",
+      "cover": "images/covers/pl2.jpg",
+      "songs": [
+        { "name": "日不落", "artist": "蔡依林", "img": "images/covers/nowplaying.jpg", "plays": "982.4万", "mv": true },
+        { "name": "来自天堂的魔鬼", "artist": "G.E.M.邓紫棋", "img": "images/covers/rec1.jpg", "plays": "874.1万", "mv": true },
+        { "name": "后会无期", "artist": "G.E.M.邓紫棋", "img": "images/covers/mine2.jpg", "plays": "763.9万", "mv": false },
+        { "name": "两难pt.2", "artist": "加木", "img": "images/covers/new3.jpg", "plays": "620.3万", "mv": false },
+        { "name": "全息恋人", "artist": "栒一鸣 Floscar", "img": "images/covers/rec2.jpg", "plays": "534.8万", "mv": true },
+        { "name": "我们的爱", "artist": "黄霄雲", "img": "images/covers/new1.jpg", "plays": "471.2万", "mv": false },
+        { "name": "我不难过", "artist": "孙燕姿", "img": "images/covers/new2.jpg", "plays": "389.6万", "mv": false },
+        { "name": "Ticking Away", "artist": "VALORANT/Grabbitz/bbno$", "img": "images/covers/rec3.jpg", "plays": "344.0万", "mv": true },
+        { "name": "光年之外", "artist": "G.E.M.邓紫棋", "img": "images/covers/pl4.jpg", "plays": "301.7万", "mv": false },
+        { "name": "真真假假美猴王", "artist": "连麻Swimming", "img": "images/covers/mine5.jpg", "plays": "268.5万", "mv": false }
+      ]
+    },
+    {
+      "id": "cn",
+      "name": "原创榜",
+      "desc": "原创音乐人作品排行｜每周四更新",
+      "cover": "images/covers/pl1.jpg",
+      "songs": [
+        { "name": "秋天请假理由", "artist": "云村音乐人·阿YueYue", "img": "images/covers/pl1.jpg", "plays": "156.2万", "mv": false },
+        { "name": "车窗外的风", "artist": "旅行新便利", "img": "images/covers/mine5.jpg", "plays": "134.9万", "mv": true },
+        { "name": "失眠电台", "artist": "深夜飞行", "img": "images/covers/mine4.jpg", "plays": "121.4万", "mv": false },
+        { "name": "未定义世代", "artist": "UDG说唱合辑", "img": "images/banners/udg.jpg", "plays": "118.7万", "mv": true },
+        { "name": "轻舟已过", "artist": "岁月神偷乐队", "img": "images/covers/pl3.jpg", "plays": "98.3万", "mv": false },
+        { "name": "心碎英文歌", "artist": "Daya Cover", "img": "images/covers/rec3.jpg", "plays": "87.1万", "mv": false },
+        { "name": "青春纪念册", "artist": "华语偶像团体", "img": "images/channels/chan07.jpg", "plays": "76.8万", "mv": true },
+        { "name": "行走的CD", "artist": "林俊杰致敬企划", "img": "images/channels/chan04.jpg", "plays": "65.4万", "mv": false },
+        { "name": "硬核节拍", "artist": "MC小旭", "img": "images/channels/chan03.jpg", "plays": "54.9万", "mv": false },
+        { "name": "漫游指南", "artist": "多样频道", "img": "images/channels/chan01.jpg", "plays": "43.2万", "mv": false }
+      ]
+    },
+    {
+      "id": "new",
+      "name": "新歌榜",
+      "desc": "最新发行作品排行｜每日更新",
+      "cover": "images/covers/new1.jpg",
+      "songs": [
+        { "name": "我们的爱 (Live)", "artist": "黄霄雲", "img": "images/covers/new1.jpg", "plays": "89.4万", "mv": true },
+        { "name": "两难pt.2", "artist": "加木", "img": "images/covers/new3.jpg", "plays": "83.1万", "mv": false },
+        { "name": "首波作品上线", "artist": "春 × ATM Hanson", "img": "images/banners/udg.jpg", "plays": "78.6万", "mv": false },
+        { "name": "全息恋人", "artist": "栒一鸣 Floscar", "img": "images/covers/rec2.jpg", "plays": "71.2万", "mv": true },
+        { "name": "我想当海阔天空的鱼", "artist": "法老", "img": "images/channels/chan02.jpg", "plays": "66.9万", "mv": false },
+        { "name": "日落大道", "artist": "逃跑计划", "img": "images/covers/nowplaying.jpg", "plays": "58.3万", "mv": false },
+        { "name": "2026神曲精选", "artist": "歌单广场", "img": "images/covers/pl3.jpg", "plays": "49.7万", "mv": false },
+        { "name": "情歌解药", "artist": "黑胶VIP企划", "img": "images/channels/chan06.jpg", "plays": "41.5万", "mv": false },
+        { "name": "后会无期 (重制版)", "artist": "G.E.M.邓紫棋", "img": "images/covers/mine2.jpg", "plays": "36.8万", "mv": true },
+        { "name": "午夜航班", "artist": "云村DJ", "img": "images/covers/mine4.jpg", "plays": "29.4万", "mv": false }
+      ]
+    },
+    {
+      "id": "rap",
+      "name": "说唱榜",
+      "desc": "中文说唱热度排行｜每周三更新",
+      "cover": "images/channels/chan03.jpg",
+      "songs": [
+        { "name": "说唱巅峰对决2026", "artist": "天梯回响企划", "img": "images/banners/banner2.jpg", "plays": "432.7万", "mv": true },
+        { "name": "未定义世代", "artist": "UDG说唱合辑", "img": "images/banners/udg.jpg", "plays": "366.1万", "mv": false },
+        { "name": "硬核说唱革命", "artist": "颠覆耳膜", "img": "images/covers/mine4.jpg", "plays": "258.9万", "mv": false },
+        { "name": "两难pt.2 (Rap Ver.)", "artist": "加木", "img": "images/covers/new3.jpg", "plays": "199.4万", "mv": true },
+        { "name": "真真假假美猴王", "artist": "连麻Swimming", "img": "images/covers/mine5.jpg", "plays": "176.2万", "mv": false },
+        { "name": "我想当海阔天空的鱼", "artist": "法老", "img": "images/channels/chan02.jpg", "plays": "154.8万", "mv": false },
+        { "name": "街角诗人", "artist": "李汶骏 × anemptycity空城", "img": "images/covers/pl1.jpg", "plays": "132.0万", "mv": false },
+        { "name": "雪花绮罗爱", "artist": "sako · 菲尼克斯", "img": "images/covers/pl3.jpg", "plays": "118.6万", "mv": true },
+        { "name": "MoFly 飞行模式", "artist": "MoFly", "img": "images/covers/rec2.jpg", "plays": "97.3万", "mv": false },
+        { "name": "User116 信号", "artist": "User116", "img": "images/covers/rec3.jpg", "plays": "86.9万", "mv": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 榜单页（二级栏目页：热歌榜/原创榜/新歌榜/说唱榜）
+  学号：24001010511  姓名：张博文  编写时间：2026-12-07  高级网页设计I 期末项目
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云音乐-榜单-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="chart" data-tab="home" data-pb="1">
+  <div id="zbw511_app">
+    <header class="zbw511_subhead">
+      <button id="zbw511_back" aria-label="返回"><svg class="zbw511-ic"><use href="#zh-i-back"></use></svg></button>
+      <span class="zbw511_subhead__title">榜单</span>
+      <a href="search.html" aria-label="搜索"><svg class="zbw511-ic"><use href="#zh-i-search"></use></svg></a>
+    </header>
+    <main id="zbw511_main">
+      <!-- 榜单 tabs -->
+      <nav class="zbw511_tabs2" id="zbw511_ctabs" aria-label="榜单切换"></nav>
+      <!-- 榜单头（封面+简介，JS 渲染） -->
+      <div id="zbw511_chead" style="background:#fff"></div>
+      <!-- TOP 歌曲列表 -->
+      <ul id="zbw511_clist" style="background:#fff"></ul>
+      <div id="zbw511_chart_skeleton" style="padding:12px">
+        <div class="zbw511-skeleton" style="height:118px;margin-bottom:12px"></div>
+        <div class="zbw511-skeleton" style="height:56px;margin-bottom:10px"></div>
+        <div class="zbw511-skeleton" style="height:56px"></div>
+      </div>
+    </main>
+  </div>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+  <script>
+    document.getElementById('zbw511_back').addEventListener('click', function () { history.back(); });
+  </script>
+</body>
+</html>
