@@ -33,3 +33,8 @@
 - 提示词内容：t1（T1 人工验收通过确认）
 - 产出与修改：Git 独立仓库初始化并分阶段提交 T1 成果；开始 T2 Supabase 初始化
 
+
+## 2026-12-07 | 模型：GLM-5.3-Flash
+- 提示词内容：粘贴老师通用 AGENTS.md 模板（路径 A：Express+MySQL、frontend/backend 目录、端口 8511、zbw_ 前缀、记录文件），要求与现行规则结合修改全站规则。决策确认：切换路径 A / 保持 zbw511_ / 保持 511zbw_prompt.md
+- 产出与修改：agents.md 重写（模板+现行规则合并），spec.md 接口清单改为 /api/ RESTful + MySQL 三表，tasks.md T2~T5 改为 Express 方案，待编码实施
+

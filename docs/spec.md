@@ -57,39 +57,55 @@
 11. **ai.html AI 乐评（LLM 功能页）— 新建**
 12. admin.html 后台管理 — 已有，**大改**（CRUD/分页/鉴权/ECharts）
 
-## 五、数据库与接口清单（路径 B：Supabase）
+## 五、数据库与接口清单（2026-12-07 改定：路径 A：Express + MySQL）
 
-### 实体设计（≥3 个实体，Supabase PostgreSQL 建表）
+> 依据老师下发的通用 AGENTS.md 模板（用户 2026-12-07 指示"切换到路径 A"），原 Supabase 方案（路径 B）废弃。
+
+### 架构
+
+```
+music/
+├── frontend/    # 原有 10 个页面 + css/js/images/fonts/data 迁移至此
+├── backend/     # Express（端口 8511）+ MVC + MySQL（root/12345678 走 .env）
+│   ├── app.js  routes/  controllers/  models/  middleware/
+│   ├── zbw_interface.md  zbw_database.md
+└── docs/ agents.md README.md 511zbw_prompt.md
+```
+
+### 实体设计（≥3 个实体，MySQL 建表，表名 zbw511_ 前缀）
 
 | 表 | 字段（要点） | 对应前台 |
 |---|---|---|
-| songs 歌曲 | id、name、artist、album、cover、category_id、duration、lyrics、play_count、created_at | 榜单/歌单/播放页 |
-| categories 分类/歌单 | id、name、cover、description、track_count | 导航/歌单列表/详情 |
-| profiles 用户资料 | id（关联 auth.users）、nickname、avatar、gender、bio、created_at | 登录/个人中心/资料页 |
+| zbw511_songs 歌曲 | id、name、artist、cover、plays、mv、lyrics、category_id、created_at | 榜单/歌单/播放页 |
+| zbw511_categories 分类/榜单 | id、name、type、description、cover、sort | 导航/歌单列表/详情 |
+| zbw511_profiles 用户资料 | id、username、password(加密)、nickname、avatar、bio | 登录/个人中心/资料页 |
 
-### 接口（前端通过 js/api.js 统一封装，响应规范为 `{code,message,data}`）
+### 接口清单（≥5 个，统一 `{code, msg, data}`，RESTful，前缀 /api/）
 
-| 接口 | 方法 | Supabase 实现 | 说明 |
+| 接口 | 方法 | 路径 | 说明 |
 |---|---|---|---|
-| 歌单/歌曲列表 | GET | rest/v1/songs?limit&offset | 分页列表 |
-| 歌单/歌曲详情 | GET | rest/v1/songs?id=eq.x | 按 id 返回单条 |
-| 搜索 | GET | rest/v1/songs?name=ilike.*kw* | 关键词过滤 |
-| 注册 | POST | auth/v1/signup | Supabase Auth（密码自动加密存储，满足高阶功能） |
-| 登录 | POST | auth/v1/token | 返回 JWT access_token，前端保存登录态 |
-| 后台增删改 | POST/PATCH/DELETE | rest/v1/songs 等 | 请求头携带 token，RLS 策略拦截未授权请求（401/403） |
-| 统计 | GET | rest/v1/rpc/xxx 或聚合查询 | 仪表盘图表真实数据 |
+| 榜单/歌曲列表 | GET | /api/song/list?category=hot&page=1&size=10 | 分页，返回 total 与 list |
+| 歌曲详情 | GET | /api/song/detail?id=3 | 按 id 返回完整数据（含歌词） |
+| 搜索 | GET | /api/song/search?kw=xxx&page=1 | 关键词过滤并分页 |
+| 注册 | POST | /api/user/register | 用户名唯一性校验，密码加密存储（高阶功能） |
+| 登录 | POST | /api/user/login | 返回 token 与用户信息，登录态保持 |
+| 后台增删改 | POST/PUT/DELETE | /api/admin/song 等 | 请求头携带 token，未登录返回 code 401 |
+| 统计 | GET | /api/admin/stat/overview | 仪表盘图表数据（禁写死） |
 
 ### 安全说明
-- anon public key 属于 Supabase 设计上的公开密钥，配合 RLS 行级安全策略使用，不属于泄露；LLM API key 不放前端
-- 未登录访问管理接口：由 RLS 拒绝，前端统一拦截 401 跳转登录页
+- 密码加密存储（sha256 加盐，高阶功能 ≥1 项）
+- 未登录访问管理接口返回 `{code:401, msg:"未登录"}`，前端统一拦截跳转登录页
+- LLM API Key 只存 backend/.env，不暴露在前端
 
 ## 六、已确认决策（2026-12-07 用户确认）
 
 1. ✅ 同意差距分析与改造方案
-2. ❌ 不同意 localStorage 模拟登录态 → **改为 sessionStorage 存 token**（评分项 11 允许"session 或 token"），刷新页面保持登录；搜索历史/收藏用 localStorage（JS 效果"本地存储"要求）
+2. ❌ 不同意 localStorage 模拟登录态 → 登录态保持由后端 token 实现（sessionStorage 保存）；搜索历史/收藏用 localStorage（JS 效果"本地存储"要求）
 3. ✅ AI 功能页：界面设计 + 预留直连调用，密钥不暴露
-4. ✅ Git：在 music/ 内建立独立仓库，与 site 父仓库分离
-5. ✅ 后端路径改为 **B（Supabase BAAS）**，替代原路径 C 本地 JSON 方案
+4. ✅ Git：music/ 独立仓库，已推送 Gitee（发布链接见 README）
+5. ~~后端路径 B（Supabase）~~ → **改判：切换到路径 A（Express + MySQL）**，依据老师通用模板，2026-12-07 用户确认
+6. ✅ 命名前缀保持 zbw511_（模板 zbw_ 因标识符合法性调整为 zbw511_）
+7. ✅ 提示词记录文件保持 511zbw_prompt.md（模板 zhangbowen_prompt.md 除外条款）
 
 ## 七、验收方式
 
