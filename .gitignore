@@ -1,0 +1,7 @@
+# 忽略无关文件（指导书：源码包不得包含 node_modules 等无关文件）
+node_modules/
+*.log
+.trae/
+.vscode/
+Thumbs.db
+desktop.ini
