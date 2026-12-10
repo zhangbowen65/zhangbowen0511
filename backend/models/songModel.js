@@ -125,6 +125,16 @@ async function zbw511AdminSongCount(zbw511Kw) {
   return zbw511Rows[0].total;
 }
 
+/* 每日推荐：按播放量取前 N 首（默认 12） */
+async function zbw511FindDaily(zbw511Size) {
+  const zbw511Limit = zbw511Size > 0 && zbw511Size <= 30 ? zbw511Size : 12;
+  const [zbw511Rows] = await zbw511Pool.query(
+    "SELECT " + zbw511ListFields + ", s.zbw511_duration AS duration FROM zbw511_songs s " +
+    "ORDER BY s.zbw511_plays DESC LIMIT " + zbw511Limit
+  );
+  return zbw511Rows;
+}
+
 module.exports = {
   zbw511FindByCategory: zbw511FindByCategory,
   zbw511CountByCategory: zbw511CountByCategory,
@@ -132,6 +142,7 @@ module.exports = {
   zbw511Search: zbw511Search,
   zbw511CountSearch: zbw511CountSearch,
   zbw511FindCharts: zbw511FindCharts,
+  zbw511FindDaily: zbw511FindDaily,
   zbw511AdminSongList: zbw511AdminSongList,
   zbw511AdminSongCount: zbw511AdminSongCount
 };

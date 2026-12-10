@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 每日推荐页（按原型 1:1 还原，歌曲来自接口 /api/song/daily）
+  姓名：张博文 | 学号：24001010511
+  时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>每日推荐-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="daily">
+  <div id="zbw511_app" class="zbw511_daily">
+    <!-- 顶部渐变区：返回 / 推荐切换 / 更多 · 日期 · 历史日推 -->
+    <section class="zbw511_daily__hero">
+      <header class="zbw511_daily__nav">
+        <button class="zbw511_daily__iconbtn" id="zbw511_daily_back" aria-label="返回">
+          <svg class="zbw511-ic zbw511-ic--lg"><use href="#zh-i-back"></use></svg>
+        </button>
+        <div class="zbw511_daily__seg" id="zbw511_daily_seg">
+          <button class="is-on" data-seg="default">默认推荐</button>
+          <button data-seg="style">风格推荐</button>
+        </div>
+        <button class="zbw511_daily__iconbtn" id="zbw511_daily_more" aria-label="更多">
+          <svg class="zbw511-ic"><use href="#zh-i-more"></use></svg>
+        </button>
+      </header>
+      <div class="zbw511_daily__meta">
+        <div>
+          <div class="zbw511_daily__date"><b id="zbw511_daily_day">10</b><span>/ <i id="zbw511_daily_month">12</i></span></div>
+          <div class="zbw511_daily__fortune">查看今日运势
+            <svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-right"></use></svg>
+          </div>
+        </div>
+        <button class="zbw511_daily__historybtn" id="zbw511_daily_historybtn">历史日推 <i>VIP</i></button>
+      </div>
+    </section>
+
+    <!-- 歌单操作 + 歌曲列表（接口渲染） -->
+    <main class="zbw511_daily__main">
+      <div class="zbw511_daily__acts">
+        <button class="zbw511_daily__playall" id="zbw511_daily_playall">
+          <span class="zbw511_daily__disc"><svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-play"></use></svg></span>
+          播放全部
+        </button>
+        <div class="zbw511_daily__tools">
+          <button id="zbw511_daily_history" aria-label="收听历史"><svg class="zbw511-ic"><use href="#zh-i-clock"></use></svg></button>
+          <button id="zbw511_daily_filter" aria-label="筛选"><svg class="zbw511-ic"><use href="#zh-i-list"></use></svg></button>
+        </div>
+      </div>
+      <p class="zbw511_daily__tip">
+        <i class="zbw511_daily__info">i</i>
+        根据你的音乐口味生成，每日6:00更新
+      </p>
+      <ul class="zbw511_daily__list" id="zbw511_daily_list">
+        <li class="zbw511_daily__loading">歌曲加载中…</li>
+      </ul>
+      <div class="zbw511_daily__morebar">
+        <svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-right"></use></svg>
+        继续上滑，双人歌单推荐更多内容
+      </div>
+    </main>
+
+    <!-- 底部迷你播放条 -->
+    <div class="zbw511_daily__pbar" id="zbw511_daily_pbar">
+      <a class="zbw511_daily__pcover" id="zbw511_daily_pcover" href="player.html?id=1">
+        <img src="images/covers/nowplaying.jpg" alt="封面">
+      </a>
+      <a class="zbw511_daily__pinfo" id="zbw511_daily_pinfo" href="player.html?id=1">
+        <span class="zbw511_daily__pname" id="zbw511_daily_pname">日不落</span>
+        <span class="zbw511_daily__partist" id="zbw511_daily_partist">蔡依林</span>
+      </a>
+      <button class="zbw511_daily__ptoggle is-playing" id="zbw511_daily_ptoggle" aria-label="播放/暂停">
+        <svg class="zbw511-ic"><use href="#zh-i-pause"></use></svg>
+      </button>
+      <button class="zbw511_daily__plist" id="zbw511_daily_plistbtn" aria-label="播放列表">
+        <svg class="zbw511-ic"><use href="#zh-i-list"></use></svg>
+      </button>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+</body>
+</html>

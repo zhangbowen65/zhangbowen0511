@@ -134,3 +134,21 @@
 
 ## GET /api/song/detail 补充说明（T3）
 - 时间：2026-12-10 | 变更：`lyrics` 字段返回 JSON 字符串（如 `"[{\"t\":0,\"text\":\"…\"}]"`），前端 JSON.parse 后渲染歌词；`duration` 为 "mm:ss" 字符串
+
+## GET /api/song/daily — 每日推荐（每日推荐页数据源）
+- 时间：2026-12-10 | 方法：GET | 路径：`/api/song/daily`
+- 请求参数：无（固定返回当日 12 首，按播放量倒序）
+- 响应示例：
+```json
+{ "code": 0, "msg": "ok", "data": {
+  "day": 10, "month": 12, "total": 12,
+  "list": [
+    { "id": 1, "name": "日不落", "artist": "蔡依林", "album": "Love Life",
+      "img": "images/covers/nowplaying.jpg", "plays": 9824000, "mv": 1,
+      "tag": "超79%人播放", "tagType": "heart", "duration": "03:48" }
+  ] } }
+```
+- 说明：day/month 由服务器当前日期计算，前端用于渐变区日期大字展示
+
+## GET /api/song/detail 补充（歌词字段）
+- 时间：2026-12-10 | `lyrics` 返回 JSON 字符串（`[{"t":秒,"text":"歌词行"}]`），`duration` 为 "mm:ss"

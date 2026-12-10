@@ -81,7 +81,9 @@
       /* 三张竖版大卡：整卡截图 1:1（文字与渐变已含在图内）；链接带歌单 id */
       var zbw511VcardIds = ['pl2026cn', 'plradar', 'pljazz'];
       $('#zbw511_vcards').innerHTML = d.vcards.map(function (c, i) {
-        return '<a class="zbw511_vcard" href="playlist.html?id=' + zbw511VcardIds[i] + '"><img src="' + ZH.esc(c.img) + '" data-ph="' + ZH.esc(c.title) + '" alt="' + ZH.esc(c.title) + '"></a>';
+        /* 第一张「每日推荐」进入每日推荐页，其余进入对应歌单 */
+        var zbw511Href = i === 0 ? 'daily.html' : 'playlist.html?id=' + zbw511VcardIds[i];
+        return '<a class="zbw511_vcard" href="' + zbw511Href + '"><img src="' + ZH.esc(c.img) + '" data-ph="' + ZH.esc(c.title) + '" alt="' + ZH.esc(c.title) + '"></a>';
       }).join('');
       /* 根据你喜爱的歌曲推荐：3 行 */
       var rec = $('#zbw511_recs');
@@ -734,9 +736,105 @@
   }
 
   /* ---------- 分发 ---------- */
+  /* ================= 每日推荐页 daily：歌曲来自接口 /api/song/daily ================= */
+  function pageDaily() {
+    /* 角标配色：VIP 金色 / heart、red 粉色 / gray 淡紫 */
+    function zbw511DailyTag(s) {
+      if (!s.tag) return '';
+      var zbw511Cls = s.tagType === 'vip' ? 'vip' : s.tagType === 'gray' ? 'gray' : s.tagType === 'red' ? 'red' : 'heart';
+      return '<span class="zbw511_daily__tag zbw511_daily__tag--' + zbw511Cls + '">' + ZH.esc(s.tag) + '</span>';
+    }
+
+    zbw511API.getData('/song/daily', 'data/daily.json').then(function (res) {
+      var d = res.data || {};
+      var zbw511List = d.list || [];
+      /* 日期：优先接口返回，其次当天 */
+      var zbw511Now = new Date();
+      $('#zbw511_daily_day').textContent = d.day || zbw511Now.getDate();
+      $('#zbw511_daily_month').textContent = d.month || (zbw511Now.getMonth() + 1);
+
+      var zbw511Ul = $('#zbw511_daily_list');
+      zbw511Ul.innerHTML = zbw511List.map(function (s, i) {
+        return '<li class="zbw511_daily__row zbw511-fadein" data-id="' + s.id + '" style="animation-delay:' + Math.min(i * 35, 350) + 'ms">' +
+          '<a class="zbw511_daily__cover" href="' + songHref(s) + '"><img src="' + ZH.esc(s.img) + '" data-ph="' + ZH.esc(s.name) + '" alt="' + ZH.esc(s.name) + '"></a>' +
+          '<div class="zbw511_daily__body"><div class="zbw511_daily__name">' + ZH.esc(s.name) + '</div>' +
+          '<div class="zbw511_daily__sub">' + zbw511DailyTag(s) +
+          '<span>' + ZH.esc(s.artist) + (s.album ? ' - ' + ZH.esc(s.album) : '') + '</span></div></div>' +
+          (s.mv ? '<button class="zbw511_daily__rowplay" data-play aria-label="播放">' + ZH.icon('play', 'zbw511-ic--sm') + '</button>' : '') +
+          '<button class="zbw511_daily__rowmore" data-more aria-label="更多">' + ZH.icon('more', 'zbw511-ic--sm') + '</button>' +
+          '</li>';
+      }).join('');
+
+      /* 行内交互：播放（有 MV 行）/ 更多 */
+      zbw511Ul.addEventListener('click', function (e) {
+        var zbw511Row = e.target.closest('.zbw511_daily__row');
+        if (!zbw511Row) return;
+        var zbw511Id = +zbw511Row.dataset.id;
+        var zbw511Song = zbw511List.filter(function (x) { return +x.id === zbw511Id; })[0] || {};
+        if (e.target.closest('[data-play]')) {
+          ZH.pbPlay({ id: zbw511Song.id, name: zbw511Song.name, artist: zbw511Song.artist, img: zbw511Song.img, dur: 228, t: 0 });
+          ZH.toast('正在播放：' + zbw511Song.name);
+          syncBar(zbw511Song);
+          return;
+        }
+        if (e.target.closest('[data-more]')) {
+          ZH.toast('「' + zbw511Song.name + '」：收藏 / 下载 / 评论（演示）');
+        }
+      });
+
+      /* 播放全部：跳转播放页第一首 */
+      var zbw511First = zbw511List[0] || {};
+      $('#zbw511_daily_playall').addEventListener('click', function () {
+        if (zbw511First.id) location.href = 'player.html?id=' + encodeURIComponent(zbw511First.id);
+      });
+      /* 顶部分段切换 */
+      $('#zbw511_daily_seg').addEventListener('click', function (e) {
+        var zbw511Btn = e.target.closest('button'); if (!zbw511Btn) return;
+        [].forEach.call(this.querySelectorAll('button'), function (b) { b.classList.remove('is-on'); });
+        zbw511Btn.classList.add('is-on');
+        ZH.toast(zbw511Btn.dataset.seg === 'style' ? '风格推荐：敬请期待（演示）' : '已切换默认推荐');
+      });
+      $('#zbw511_daily_back').addEventListener('click', function () { history.length > 1 ? history.back() : location.href = 'index.html'; });
+      $('#zbw511_daily_more').addEventListener('click', function () { ZH.toast('更多：分享 / 设置（演示）'); });
+      $('#zbw511_daily_historybtn').addEventListener('click', function () { ZH.toast('历史日推为 VIP 功能（演示）'); });
+      $('#zbw511_daily_history').addEventListener('click', function () { ZH.toast('收听历史（演示）'); });
+      $('#zbw511_daily_filter').addEventListener('click', function () { ZH.toast('筛选：按风格 / 语种（演示）'); });
+
+      /* 底部迷你播放条：优先显示当前播放，否则第一首 */
+      var zbw511Cur = ZH.pbCurrent();
+      var zbw511Shown = zbw511Cur && zbw511Cur.name ? zbw511Cur : zbw511First;
+      syncBar(zbw511Shown);
+      $('#zbw511_daily_plistbtn').addEventListener('click', function () { ZH.toast('播放列表：共 ' + zbw511List.length + ' 首（演示）'); });
+      $('#zbw511_daily_ptoggle').addEventListener('click', function () {
+        var zbw511Bar = $('#zbw511_daily_pbar');
+        var zbw511Playing = !zbw511Bar.classList.contains('is-paused');
+        zbw511Bar.classList.toggle('is-paused', zbw511Playing);
+        this.classList.toggle('is-playing', !zbw511Playing);
+        this.innerHTML = ZH.icon(zbw511Playing ? 'play' : 'pause');
+        $('#zbw511_daily_pcover').classList.toggle('is-spin', !zbw511Playing);
+      });
+    }).catch(function (err) { ZH.toast(err.message); });
+
+    /* 同步底部播放条内容与链接 */
+    function syncBar(song) {
+      if (!song || !song.name) return;
+      $('#zbw511_daily_pname').textContent = song.name;
+      $('#zbw511_daily_partist').textContent = song.artist || '';
+      var zbw511Cover = $('#zbw511_daily_pcover img');
+      if (song.img || song.cover) zbw511Cover.src = song.img || song.cover;
+      var zbw511Href = song.id ? 'player.html?id=' + encodeURIComponent(song.id) : 'player.html';
+      $('#zbw511_daily_pcover').href = zbw511Href;
+      $('#zbw511_daily_pinfo').href = zbw511Href;
+      $('#zbw511_daily_pcover').classList.add('is-spin');
+      $('#zbw511_daily_pbar').classList.remove('is-paused');
+      $('#zbw511_daily_ptoggle').innerHTML = ZH.icon('pause');
+    }
+  }
+
   var ROUTER = {
     home: pageHome, music: pageMusic, chart: pageChart, playlist: pagePlaylist,
-    player: pagePlayer, search: pageSearch, mine: pageMine, profile: pageProfile, admin: pageAdmin
+    player: pagePlayer, search: pageSearch, mine: pageMine, profile: pageProfile, admin: pageAdmin,
+    daily: pageDaily
   };
   function boot() {
     var p = document.body.dataset.page;

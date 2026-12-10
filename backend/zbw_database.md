@@ -110,3 +110,27 @@ UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"说唱巅峰对决2026 
 ```
 
 说明：新建库直接执行 backend/sql/zbw511_init.sql 即可得到最新结构（已含上述字段与歌词）；已有库执行 backend/tools/migrate_t3.js 增量升级。
+
+---
+
+## 2026-12-10 第 3 次执行：每日推荐页角标数据（migrate_daily.js）
+
+```sql
+-- 为每日推荐页（按播放量前 12 首）补充业务化角标；含纠正误标歌曲
+UPDATE zbw511_songs SET zbw511_tag='超79%人播放',  zbw511_tag_type='heart' WHERE zbw511_id=1;
+UPDATE zbw511_songs SET zbw511_tag='超76%人播放',  zbw511_tag_type='heart' WHERE zbw511_id=2;
+UPDATE zbw511_songs SET zbw511_tag='万人评论',     zbw511_tag_type='red'   WHERE zbw511_id=3;
+UPDATE zbw511_songs SET zbw511_tag='超清母带',     zbw511_tag_type='gray'  WHERE zbw511_id=4;
+UPDATE zbw511_songs SET zbw511_tag='NO.23 热歌榜', zbw511_tag_type='red'   WHERE zbw511_id=5;
+UPDATE zbw511_songs SET zbw511_tag='昨日上万播放', zbw511_tag_type='red'   WHERE zbw511_id=6;
+UPDATE zbw511_songs SET zbw511_tag='超清母带',     zbw511_tag_type='gray'  WHERE zbw511_id=27;
+UPDATE zbw511_songs SET zbw511_tag='VIP',          zbw511_tag_type='vip'   WHERE zbw511_id=7;
+UPDATE zbw511_songs SET zbw511_tag='VIP',          zbw511_tag_type='vip'   WHERE zbw511_id=8;
+UPDATE zbw511_songs SET zbw511_tag='千万红心',     zbw511_tag_type='heart' WHERE zbw511_id=9;
+UPDATE zbw511_songs SET zbw511_tag='超清母带',     zbw511_tag_type='gray'  WHERE zbw511_id=10;
+UPDATE zbw511_songs SET zbw511_tag='你关注的艺人', zbw511_tag_type='heart' WHERE zbw511_id=28;
+
+-- 纠正：说唱巅峰对决2026 实际 id=27，歌词与角标归属修正
+UPDATE zbw511_songs SET zbw511_lyrics = NULL WHERE zbw511_id = 21;
+-- 27 号歌词 UPDATE 语句见 backend/sql/zbw511_init.sql「T3 追加」区块
+```

@@ -92,9 +92,32 @@ async function zbw511ChartList(zbw511Req, zbw511Res) {
   }
 }
 
+/* GET /api/song/daily 每日推荐（12 首，按热度） */
+async function zbw511Daily(zbw511Req, zbw511Res) {
+  try {
+    const zbw511List = await zbw511SongModel.zbw511FindDaily(12);
+    const zbw511Today = new Date();
+    console.log("[zbw511] /api/song/daily → " + zbw511List.length + " 首");
+    zbw511Res.json({
+      code: 0,
+      msg: "ok",
+      data: {
+        day: zbw511Today.getDate(),
+        month: zbw511Today.getMonth() + 1,
+        list: zbw511List,
+        total: zbw511List.length
+      }
+    });
+  } catch (zbw511Err) {
+    console.error("[zbw511] /api/song/daily 异常:", zbw511Err.message);
+    zbw511Res.json({ code: 500, msg: "服务器异常", data: null });
+  }
+}
+
 module.exports = {
   zbw511List: zbw511List,
   zbw511Detail: zbw511Detail,
   zbw511Search: zbw511Search,
-  zbw511ChartList: zbw511ChartList
+  zbw511ChartList: zbw511ChartList,
+  zbw511Daily: zbw511Daily
 };

@@ -145,4 +145,20 @@ UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"后会无期 - G.E.M.�
 UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"全息恋人 - 栒一鸣 Floscar"},{"t":8,"text":"词：栒一鸣 曲：Floscar"},{"t":16,"text":"透明的光 落在你脸上"},{"t":26,"text":"我在全息投影里 寻找你的模样"},{"t":38,"text":"伸出手 却触不到你的温度"},{"t":52,"text":"虚拟的拥抱 也很温柔"},{"t":68,"text":"如果科技能复制爱情"},{"t":86,"text":"我愿意 一万次重启"},{"t":108,"text":"全息恋人 别消失在人海"}]' WHERE zbw511_id = 5;
 UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"我们的爱 - 黄霄雲"},{"t":8,"text":"词：F.I.R. 曲：F.I.R."},{"t":16,"text":"回忆里想起 模糊的小时候"},{"t":28,"text":"云朵漂浮在 蓝蓝的太空"},{"t":40,"text":"你说有一天 我们都会老去"},{"t":54,"text":"我们的爱 还在"},{"t":68,"text":"我们的爱 过了就不再回来"},{"t":86,"text":"直到现在 我还默默的等待"},{"t":108,"text":"我们的爱 我明白 已变成你的负担"}]' WHERE zbw511_id = 7;
 UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"秋天请假理由 - 阿YueYue"},{"t":8,"text":"词：阿YueYue 曲：阿YueYue"},{"t":16,"text":"窗外的梧桐叶 落了一地"},{"t":28,"text":"想给秋天 请一天假"},{"t":40,"text":"去把没说完的话 写完"},{"t":54,"text":"去看没看成的海"},{"t":70,"text":"秋天到了 人得到场"},{"t":90,"text":"把思念 晒成标本"}]' WHERE zbw511_id = 11;
-UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"说唱巅峰对决2026 - 天梯回响企划"},{"t":8,"text":"词：天梯回响 曲：天梯回响"},{"t":16,"text":"灯光亮起 舞台在燃烧"},{"t":28,"text":"每一个韵脚 都是我的名片"},{"t":42,"text":"从天梯的底部 一路往上爬"},{"t":58,"text":"把质疑声 统统踩在脚下"},{"t":76,"text":"这一场对决 我不留退路"},{"t":98,"text":"巅峰之上 只有回声"}]' WHERE zbw511_id = 21;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"说唱巅峰对决2026 - 天梯回响企划"},{"t":8,"text":"词：天梯回响 曲：天梯回响"},{"t":16,"text":"灯光亮起 舞台在燃烧"},{"t":28,"text":"每一个韵脚 都是我的名片"},{"t":42,"text":"从天梯的底部 一路往上爬"},{"t":58,"text":"把质疑声 统统踩在脚下"},{"t":76,"text":"这一场对决 我不留退路"},{"t":98,"text":"巅峰之上 只有回声"}]' WHERE zbw511_id = 27;
+
+-- ============================================================
+-- T3 追加：每日推荐页角标（与 backend/tools/migrate_daily.js 一致）
+-- ============================================================
+UPDATE zbw511_songs SET zbw511_tag='超79%人播放', zbw511_tag_type='heart' WHERE zbw511_id=1;
+UPDATE zbw511_songs SET zbw511_tag='超76%人播放', zbw511_tag_type='heart' WHERE zbw511_id=2;
+UPDATE zbw511_songs SET zbw511_tag='万人评论',    zbw511_tag_type='red'   WHERE zbw511_id=3;
+UPDATE zbw511_songs SET zbw511_tag='超清母带',    zbw511_tag_type='gray'  WHERE zbw511_id=4;
+UPDATE zbw511_songs SET zbw511_tag='NO.23 热歌榜', zbw511_tag_type='red'  WHERE zbw511_id=5;
+UPDATE zbw511_songs SET zbw511_tag='昨日上万播放', zbw511_tag_type='red'  WHERE zbw511_id=6;
+UPDATE zbw511_songs SET zbw511_tag='超清母带',    zbw511_tag_type='gray'  WHERE zbw511_id=27;
+UPDATE zbw511_songs SET zbw511_tag='VIP',         zbw511_tag_type='vip'   WHERE zbw511_id=7;
+UPDATE zbw511_songs SET zbw511_tag='VIP',         zbw511_tag_type='vip'   WHERE zbw511_id=8;
+UPDATE zbw511_songs SET zbw511_tag='千万红心',    zbw511_tag_type='heart' WHERE zbw511_id=9;
+UPDATE zbw511_songs SET zbw511_tag='超清母带',    zbw511_tag_type='gray'  WHERE zbw511_id=10;
+UPDATE zbw511_songs SET zbw511_tag='你关注的艺人', zbw511_tag_type='heart' WHERE zbw511_id=28;

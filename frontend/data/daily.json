@@ -1,0 +1,18 @@
+{
+  "day": 10,
+  "month": 12,
+  "list": [
+    { "id": 1, "name": "日不落", "artist": "蔡依林", "album": "Love Life", "img": "images/covers/nowplaying.jpg", "tag": "超79%人播放", "tagType": "heart", "mv": 1, "duration": "03:48" },
+    { "id": 2, "name": "来自天堂的魔鬼", "artist": "G.E.M.邓紫棋", "album": "新的心跳", "img": "images/covers/rec1.jpg", "tag": "超76%人播放", "tagType": "heart", "mv": 1, "duration": "04:13" },
+    { "id": 3, "name": "后会无期", "artist": "G.E.M.邓紫棋", "album": "新的心跳", "img": "images/covers/mine2.jpg", "tag": "万人评论", "tagType": "red", "mv": 0, "duration": "03:53" },
+    { "id": 4, "name": "两难pt.2", "artist": "加木", "album": "两难", "img": "images/covers/new3.jpg", "tag": "超清母带", "tagType": "gray", "mv": 0, "duration": "03:12" },
+    { "id": 5, "name": "全息恋人", "artist": "栒一鸣 Floscar", "album": "全息恋人", "img": "images/covers/rec2.jpg", "tag": "NO.23 热歌榜", "tagType": "red", "mv": 1, "duration": "03:36" },
+    { "id": 6, "name": "我不难过", "artist": "孙燕姿", "album": "未完成", "img": "images/covers/new2.jpg", "tag": "昨日上万播放", "tagType": "red", "mv": 0, "duration": "04:21" },
+    { "id": 27, "name": "说唱巅峰对决2026", "artist": "天梯回响企划", "album": "巅峰对决", "img": "images/banners/banner2.jpg", "tag": "超清母带", "tagType": "gray", "mv": 1, "duration": "03:29" },
+    { "id": 7, "name": "我们的爱", "artist": "黄霄雲", "album": "Live 现场", "img": "images/covers/new1.jpg", "tag": "VIP", "tagType": "vip", "mv": 0, "duration": "04:47" },
+    { "id": 8, "name": "Ticking Away", "artist": "VALORANT/Grabbitz/bbno$", "album": "TICKING AWAY", "img": "images/covers/rec3.jpg", "tag": "VIP", "tagType": "vip", "mv": 1, "duration": "03:08" },
+    { "id": 9, "name": "光年之外", "artist": "G.E.M.邓紫棋", "album": "光年之外", "img": "images/covers/pl4.jpg", "tag": "千万红心", "tagType": "heart", "mv": 0, "duration": "03:55" },
+    { "id": 10, "name": "真真假假美猴王", "artist": "连麻Swimming", "album": "美猴王", "img": "images/covers/mine5.jpg", "tag": "超清母带", "tagType": "gray", "mv": 0, "duration": "03:21" },
+    { "id": 28, "name": "硬核说唱革命", "artist": "颠覆耳膜", "album": "硬核革命", "img": "images/covers/mine4.jpg", "tag": "你关注的艺人", "tagType": "heart", "mv": 0, "duration": "03:05" }
+  ]
+}
