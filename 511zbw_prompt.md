@@ -181,3 +181,14 @@
   6. 修复统计接口 only_full_group_by 报错，last7days.day 改为 YYYY-MM-DD 字符串
   7. 接口自测通过：401 拦截、三实体列表/搜索/新增/编辑/删除、分类删除保护、admin 账号保护；浏览器验证看板图表、歌曲列表/搜索/分页
   8. 追加 backend/zbw_interface.md 的 T5 接口说明；输出 docs/review-T5.md
+
+## 2026-12-10（补充 15）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：开始做t6
+- 产出与修改：
+  1. 验收先行：新建 docs/acceptance-T6.md（搜索历史、红心收藏、AI 乐评页、通用回归四组清单）
+  2. 搜索历史：page.js 新增 zbw511HistAdd / zbw511HistClear（localStorage 键 zbw511_search_history，去重置顶、最多 10 条）；search.html 增加历史容器；无历史时整块隐藏，搜索结果页隐藏、清空输入或刷新后恢复；历史标签点击回填并搜索，支持一键清空
+  3. 红心收藏：新增 zbw511FavHas / zbw511FavToggle（localStorage 键 zbw511_favorites）；歌单列表红心与播放页红心共用同一份数据，刷新后自动恢复实心/空心状态；data-likes 始终保存基数，避免计数漂移
+  4. 新建 frontend/ai.html + pageAI()：渐变 Hero、歌名输入、示例标签、加载态、AI 乐评卡片（评分/风格/情绪/主题/三段乐评/免责声明）；本地模板 + 歌名哈希稳定生成；源码预留 POST /api/ai/review 后端代理注释，前端不出现任何密钥
+  5. style.css 追加搜索历史与 AI 页样式（全部 zbw511_ 前缀）
+  6. 自测通过：搜索→刷新保留→清空；歌单红心点击→刷新保持→取消刷新恢复；AI 页示例回填、生成卡片、控制台无报错
+  7. 输出 docs/review-T6.md

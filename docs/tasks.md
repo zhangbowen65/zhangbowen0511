@@ -55,7 +55,7 @@
 - 仪表盘：本地引入 js/lib/echarts.min.js（禁 CDN），柱状图（分类数量）+ 折线图（近 7 天新增），数据来自 /api/admin/stat/overview 统计接口
 - 验收要点：清除登录态后进后台被拦截；每实体增删改查搜索分页全部可用（MySQL 数据真实变化）；图表数据与数据库一致
 
-### T5 本地存储 + AI 功能页
+### T6 本地存储效果 + AI 功能页（✅ 已完成并通过验收）
 - search.html：搜索历史写入/读取 localStorage，可清空
 - playlist/player：收藏（红心）状态持久化 localStorage
 - 新建 ai.html：AI 乐评生成界面（输入歌名 → 展示 AI 生成的乐评卡片），预留直连调用注释（密钥不暴露），仅界面可演示
