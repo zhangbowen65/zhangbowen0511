@@ -591,3 +591,120 @@ input { font-family: inherit; border: 0; outline: none; }
   .zbw511_plyr__ctrl { padding: 14px 2px 16px; }
   .zbw511_plyr__extras { margin-top: 14px; }
 }
+.zbw511_vcards { cursor: grab; -webkit-user-select: none; user-select: none; }
+.zbw511_vcards.is-drag { cursor: grabbing; }
+.zbw511_vcards img { -webkit-user-drag: none; pointer-events: none; }
+
+/* ---------- 登录 / 注册页 ---------- */
+.zbw511_auth { background: #fff; padding-bottom: 40px; min-height: 100vh; }
+.zbw511_auth__head {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 52px; padding: 0 12px;
+}
+.zbw511_auth__back { width: 34px; height: 34px; display: grid; place-items: center; color: #3d3d3d; }
+.zbw511_auth__brand { font-size: 16px; font-weight: 700; letter-spacing: 1px; }
+.zbw511_auth__main { padding: 18px 26px 0; }
+.zbw511_auth__logo {
+  width: 84px; height: 84px; margin: 8px auto 14px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(145deg, #ef6a5f, #d33a31);
+  box-shadow: 0 12px 26px rgba(211,58,49,.28);
+}
+.zbw511_auth__title { text-align: center; font-size: 21px; font-weight: 800; color: #222; }
+.zbw511_auth__sub { text-align: center; font-size: 12px; color: #9a9a9a; margin-top: 7px; line-height: 1.6; }
+.zbw511_auth__form { margin-top: 24px; }
+.zbw511_field {
+  display: flex; align-items: center; gap: 10px;
+  background: #f5f6f8; border: 1px solid transparent; border-radius: 10px;
+  padding: 0 12px; height: 48px; margin-bottom: 12px;
+  transition: border-color .2s, background .2s;
+}
+.zbw511_field:focus-within { background: #fff; border-color: rgba(211,58,49,.55); }
+.zbw511_field__ic { color: #b0b4bb; display: grid; place-items: center; }
+.zbw511_field input { flex: 1; background: none; font-size: 14px; color: #2b2b2b; height: 100%; }
+.zbw511_field input::placeholder { color: #b5b8be; }
+.zbw511_field__err {
+  min-height: 18px; line-height: 18px; margin: 2px 2px 8px;
+  font-size: 12px; color: #d33a31;
+}
+.zbw511_auth__submit {
+  width: 100%; height: 46px; border-radius: 23px;
+  background: linear-gradient(135deg, #e8554a, #d33a31); color: #fff;
+  font-size: 16px; font-weight: 700; letter-spacing: 4px;
+  box-shadow: 0 10px 20px rgba(211,58,49,.26);
+  transition: transform .15s, opacity .2s;
+}
+.zbw511_auth__submit:active { transform: scale(.98); }
+.zbw511_auth__submit:disabled { opacity: .55; box-shadow: none; }
+.zbw511_auth__links {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  margin-top: 22px; font-size: 13px; color: #8a8a8a;
+}
+.zbw511_auth__link { color: #d33a31; }
+.zbw511_auth__tip {
+  margin-top: 30px; text-align: center; font-size: 11px; color: #b5b8be;
+  background: #fafafa; border-radius: 8px; padding: 10px;
+}
+
+/* ---------- 登录页（按参考截图 1:1 还原） ---------- */
+#zbw511_app.zbw511_lg {
+  background: linear-gradient(180deg, #fbeceb 0%, #fdf0ee 12%, #fdf3f2 24%, #fef7f6 36%, #fffbfa 44%, #ffffff 50%, #ffffff 100%);
+  padding-bottom: 0;
+  display: flex; flex-direction: column; align-items: center;
+  overflow-x: hidden;
+}
+.zbw511_lg__skip {
+  position: absolute; top: 7vh; right: 5.7%;
+  font-size: 13px; color: #b9b9b9; letter-spacing: .5px;
+}
+.zbw511_lg__logo {
+  width: 18.5%; max-width: 96px; min-width: 68px;
+  aspect-ratio: 1; margin-top: 29.6vh; flex: none;
+  border-radius: 50%; overflow: hidden;
+}
+.zbw511_lg__logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.zbw511_lg__form { width: 65.2%; max-width: 330px; margin-top: 25.4vh; }
+.zbw511_lg__field {
+  display: flex; align-items: center; width: 100%;
+  aspect-ratio: 300 / 62;
+  background: #f2f3f5; border-radius: 16px; padding: 0 18px;
+}
+.zbw511_lg__cc {
+  display: flex; align-items: center; gap: 2px;
+  font-size: 16px; font-weight: 500; color: #6e6e73; white-space: nowrap;
+}
+.zbw511_lg__arrow { width: 14px; height: 14px; margin-left: 2px; color: #6e6e73; }
+.zbw511_lg__divider { width: 1px; height: 24px; background: #dcdcdc; margin: 0 16px; flex: none; }
+.zbw511_lg__input { flex: 1; min-width: 0; height: 100%; background: none; font-size: 16px; color: #333; }
+.zbw511_lg__input::placeholder { color: #c1c1c5; }
+.zbw511_lg__field--pwd { margin-top: 12px; }
+.zbw511_lg__field--pwd[hidden] { display: none; }
+.zbw511_lg__submit {
+  width: 100%; aspect-ratio: 6 / 1; margin-top: 20px;
+  border-radius: 999px; background: #e84a41; color: #fff;
+  font-size: 18px; font-weight: 500; letter-spacing: 1px;
+  box-shadow: 0 6px 14px rgba(232,74,65,.18);
+  transition: opacity .2s, transform .15s;
+}
+.zbw511_lg__submit:active { transform: scale(.99); }
+.zbw511_lg__submit:disabled { opacity: .6; box-shadow: none; }
+.zbw511_lg__agree {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 24px; font-size: 13px; color: #b9b9b9; line-height: 1.4;
+}
+.zbw511_lg__check {
+  width: 18px; height: 18px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: #5f6575; color: #fff;
+}
+.zbw511_lg__check .zbw511-ic { width: 11px; height: 11px; fill: currentColor; }
+.zbw511_lg__check:not(.is-on) { background: transparent; box-shadow: inset 0 0 0 1px #c9c9c9; color: transparent; }
+.zbw511_lg__agreetext a { color: #7180a5; }
+.zbw511_lg__bottom {
+  margin-top: auto; padding-bottom: 4.4vh;
+  display: flex; align-items: center; gap: 20px;
+  font-size: 14px; color: #a3a3a3;
+}
+.zbw511_lg__bottom a { display: flex; align-items: center; color: inherit; }
+.zbw511_lg__sep { width: 1px; height: 13px; background: #dedede; }
+.zbw511_lg__chev { width: 16px; height: 16px; margin-left: 1px; color: #b0b0b0; }

@@ -144,3 +144,28 @@
   4. 进度条浅色化，时间改 MM:SS；控件深灰，底部 5 个浅灰扩展图标；歌词面板改浅色
   5. 修复隐藏背景图被样式顶出导致全屏蓝底的问题；移除冲突的唱片宽度规则
   6. 文档：acceptance-heart 重写、review-heart v4
+
+## 2026-12-10（补充 10）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：图二是图一圈住的原图（圈选首页「听点灵感」竖版卡）
+- 产出与修改：将用户提供的原图覆盖 frontend/images/cards/inspire.jpg，作为首页第三张「听点灵感」卡片封面（1:1 还原）
+
+## 2026-12-10（补充 11）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：你确定改完了？（指出听点灵感卡片与原图不一致）
+- 排查结论：前两张卡片图片本身是带文字的截图裁切（文字已烘焙进图片），新换的 inspire.jpg 是纯原画无文字，所以卡片缺少「听点灵感 / 你喜欢的音乐风格」文案
+- 产出与修改：home.json 为第三张卡加 overlay 标记并补全副标题；page.js 对 overlay 卡渲染 zbw511_vcard__mask 标题+副标题（底部黑色渐变遮罩、白色文字），与原图效果一致
+
+## 2026-12-10（补充 12）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：上方不能左右滑动 我滑动没反应（首页竖版卡片行）
+- 产出与修改：为 .zbw511_vcards 增加鼠标拖拽横滑（mousedown/mousemove/mouseup，含拖拽阈值与 is-drag 光标）与滚轮横向滚动，图片设 pointer-events:none 防止拖拽中断；实测 scrollLeft 12→185 生效
+
+## 2026-12-10（补充 13）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：t4
+- 产出与修改：
+  1. 新建 docs/acceptance-T4.md（页面入口、注册校验、登录、登录态、鉴权五组可勾选清单）
+  2. 新建 frontend/login.html、frontend/register.html（复用 style.css，zh-i 内联 SVG 图标）
+  3. style.css 追加登录注册页样式（.zbw511_auth / .zbw511_field 等，均 zbw511_ 前缀）
+  4. page.js 新增 pageLogin / pageRegister 路由与校验（用户名 6~16 位、邮箱格式、密码 8~20 位含字母数字、两次一致）；后台页未登录跳转 login.html?redirect=admin.html；mine 页拉取登录态覆盖昵称/头像并提供退出登录
+  5. api.js 新增 getProfile()、register() 支持 email 参数
+  6. 后端 userController 增加邮箱/强密码校验与 GET /api/user/profile；userModel 增加 email 字段与写入
+  7. 数据库 zbw511_profiles 新增 zbw511_email 列与用户名唯一索引，同步 zbw511_init.sql、zbw_database.md、zbw_interface.md
+  8. index.html、mine.html 添加入口链接；输出 docs/review-T4.md

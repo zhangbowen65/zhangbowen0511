@@ -8,9 +8,9 @@ const zbw511Pool = require("./db");
 
 /* 用户公开字段（绝不含密码列） */
 const zbw511UserFields =
-  "p.zbw511_id AS id, p.zbw511_username AS username, p.zbw511_nickname AS nickname, " +
-  "p.zbw511_avatar AS avatar, p.zbw511_bio AS bio, p.zbw511_is_admin AS isAdmin, " +
-  "p.zbw511_created_at AS createdAt";
+  "p.zbw511_id AS id, p.zbw511_username AS username, p.zbw511_email AS email, " +
+  "p.zbw511_nickname AS nickname, p.zbw511_avatar AS avatar, p.zbw511_bio AS bio, " +
+  "p.zbw511_is_admin AS isAdmin, p.zbw511_created_at AS createdAt";
 
 /* 用户名查用户（含密码列，仅登录/注册内部使用） */
 async function zbw511FindByUsername(zbw511Username) {
@@ -24,10 +24,11 @@ async function zbw511FindByUsername(zbw511Username) {
 /* 创建用户（密码已在控制器加密为 hash+salt） */
 async function zbw511Create(zbw511User) {
   const [zbw511Result] = await zbw511Pool.query(
-    "INSERT INTO zbw511_profiles (zbw511_username, zbw511_password, zbw511_salt, zbw511_nickname, zbw511_avatar, zbw511_bio) " +
-    "VALUES (?, ?, ?, ?, ?, ?)",
+    "INSERT INTO zbw511_profiles (zbw511_username, zbw511_email, zbw511_password, zbw511_salt, zbw511_nickname, zbw511_avatar, zbw511_bio) " +
+    "VALUES (?, ?, ?, ?, ?, ?, ?)",
     [
       zbw511User.username,
+      zbw511User.email || "",
       zbw511User.password,
       zbw511User.salt,
       zbw511User.nickname,

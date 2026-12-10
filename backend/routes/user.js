@@ -5,8 +5,10 @@
    ============================================================ */
 const router = require("express").Router();
 const zbw511UserController = require("../controllers/userController");
+const zbw511Auth = require("../middleware/auth");
 
 router.post("/register", zbw511UserController.zbw511Register);
 router.post("/login", zbw511UserController.zbw511Login);
+router.get("/profile", zbw511Auth.zbw511RequireToken, zbw511UserController.zbw511Profile);
 
 module.exports = router;

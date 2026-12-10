@@ -70,11 +70,11 @@
   }
 
   /* ---------- 注册（T4 登录注册页使用） ---------- */
-  function register(username, password, nickname) {
+  function register(username, password, email, nickname) {
     return request("/user/register", {
       method: "POST",
       auth: false,
-      body: { username: username, password: password, nickname: nickname }
+      body: { username: username, password: password, email: email, nickname: nickname }
     });
   }
 
@@ -90,6 +90,11 @@
     });
   }
 
+  /* ---------- 当前登录用户（token 失效返回 code 401） ---------- */
+  function getProfile() {
+    return request("/user/profile");
+  }
+
   /* ---------- 对外接口 ---------- */
   window.zbw511API = {
     apiBase: zbw511ApiBase,
@@ -97,6 +102,7 @@
     getData: getData,
     register: register,
     login: login,
+    getProfile: getProfile,
     getToken: getToken,
     setToken: setToken,
     clearToken: clearToken

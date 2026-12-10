@@ -179,3 +179,19 @@ VALUES ('style_rap', '嘻哈/说唱', 'style', '定制你今日的专属好音�
 -- 3. 30 首歌曲 INSERT（顺序=原型顺序）、封面 images/style/style01.jpg … style30.jpg
 --    完整语句见 backend/sql/zbw511_init.sql「T3b 风格推荐 30 首」区块
 ```
+
+---
+
+## 2026-12-10 第 7 次执行：T4 登录注册（邮箱列 + 用户名唯一索引）
+
+```sql
+-- 1. 用户表新增邮箱列（用于注册时的邮箱格式校验与展示）
+ALTER TABLE zbw511_profiles
+  ADD COLUMN zbw511_email VARCHAR(64) DEFAULT '' COMMENT '邮箱' AFTER zbw511_username;
+
+-- 2. 用户名唯一索引（后端控制器已做存在性校验，数据库再兜底防并发重复注册）
+ALTER TABLE zbw511_profiles
+  ADD UNIQUE KEY zbw511_uniq_username (zbw511_username);
+```
+
+> 说明：`backend/sql/zbw511_init.sql` 的建表语句已同步补上 `zbw511_email` 列与唯一索引，新机器直接执行初始化脚本即可重建。

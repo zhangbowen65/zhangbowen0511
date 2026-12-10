@@ -197,3 +197,41 @@
       "reason": "你常听 · 家家", "tag": "超79%人播放", "tagType": "heart", "mv": 1 }
   ] } }
 ```
+
+## POST /api/user/register — 注册（2026-12-10 T4 扩展：邮箱 + 强密码校验）
+- 方法：POST | 路径：`/api/user/register`
+- 请求体：`{ "username": "zbw511test", "password": "abc12345", "email": "zbw511@qq.com", "nickname": "可选，默认同用户名" }`
+- 校验：用户名 6~16 位；密码 8~20 位且同时含字母和数字；邮箱需匹配 `xx@xx.xx`；用户名不可重复
+- 处理：每个用户生成独立随机盐，存 `sha256(盐 + 密码)` 密文，不存明文
+- 成功响应：
+```json
+{ "code": 0, "msg": "注册成功", "data": { "id": 9, "username": "zbw511test", "email": "zbw511@qq.com", "nickname": "zbw511test" } }
+```
+- 失败响应示例：`{ "code": 409, "msg": "用户名已存在", "data": null }`、`{ "code": 400, "msg": "邮箱格式不正确", "data": null }`、`{ "code": 400, "msg": "密码需同时包含字母和数字", "data": null }`
+
+## POST /api/user/login — 登录（2026-12-10 T4 补充返回 email）
+- 方法：POST | 路径：`/api/user/login`
+- 请求体：`{ "username": "yinhe190117", "password": "12345678" }`
+- 处理：校验密码后生成 32 位随机 token 写入 `zbw511_tokens` 表
+- 成功响应：
+```json
+{ "code": 0, "msg": "登录成功", "data": {
+  "token": "9f3c2a7b1e4d5c6f8a0b1c2d3e4f5a6b",
+  "user": { "id": 2, "username": "yinhe190117", "email": "", "nickname": "银河190117",
+            "avatar": "images/avatars/me.jpg", "bio": "歌单主理人，收藏党", "isAdmin": 0 }
+} }
+```
+- 失败响应示例：`{ "code": 404, "msg": "用户不存在", "data": null }`、`{ "code": 401, "msg": "密码错误", "data": null }`
+
+## GET /api/user/profile — 当前登录用户（2026-12-10 T4 新增，需登录）
+- 方法：GET | 路径：`/api/user/profile`
+- 请求头：`zbw511-token: <登录返回的 token>`
+- 成功响应：
+```json
+{ "code": 0, "msg": "ok", "data": {
+  "id": 2, "username": "yinhe190117", "email": "", "nickname": "银河190117",
+  "avatar": "images/avatars/me.jpg", "bio": "歌单主理人，收藏党", "isAdmin": 0,
+  "createdAt": "2026-06-13T10:20:00.000Z"
+} }
+```
+- 未登录/失效：`{ "code": 401, "msg": "未登录", "data": null }`（不含密码、盐字段）

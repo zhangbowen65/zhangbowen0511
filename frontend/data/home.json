@@ -2,7 +2,7 @@
   "vcards": [
     { "img": "images/cards/daily.jpg", "title": "每日推荐", "sub": "今日限定好歌推荐", "play": true },
     { "img": "images/cards/heart.jpg", "title": "心动模式", "sub": "红心歌曲和相似推荐" },
-    { "img": "images/cards/inspire.jpg", "title": "听点灵感", "sub": "你喜欢的音乐风" }
+    { "img": "images/cards/inspire.jpg", "title": "听点灵感", "sub": "你喜欢的音乐风格", "overlay": true }
   ],
   "recommends": [
     { "img": "images/covers/rec1.jpg", "name": "来自天堂的魔鬼", "artist": "G.E.M.邓紫棋", "tag": "超76%人播放", "tagType": "heart" },

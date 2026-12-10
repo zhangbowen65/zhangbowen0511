@@ -49,13 +49,15 @@ CREATE TABLE IF NOT EXISTS zbw511_songs (
 CREATE TABLE IF NOT EXISTS zbw511_profiles (
   zbw511_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '用户ID',
   zbw511_username VARCHAR(32) NOT NULL COMMENT '用户名（唯一）',
+  zbw511_email VARCHAR(64) DEFAULT '' COMMENT '邮箱',
   zbw511_password CHAR(64) NOT NULL COMMENT '密码密文 sha256(盐+密码)',
   zbw511_salt CHAR(16) NOT NULL COMMENT '加盐随机串',
   zbw511_nickname VARCHAR(32) DEFAULT '' COMMENT '昵称',
   zbw511_avatar VARCHAR(255) DEFAULT 'images/avatars/me.jpg' COMMENT '头像（本地路径）',
   zbw511_bio VARCHAR(255) DEFAULT '' COMMENT '个人简介',
   zbw511_is_admin TINYINT(1) DEFAULT 0 COMMENT '是否管理员 1是0否',
-  zbw511_created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间'
+  zbw511_created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间',
+  UNIQUE KEY zbw511_uniq_username (zbw511_username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户资料表';
 
 -- ---------- 4. 登录令牌表 ----------

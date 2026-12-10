@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+  云音乐 · 登录页（按参考截图 1:1 还原）
+  姓名：张博文 | 学号：24001010511
+  时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+  说明：默认展示「手机号 + 验证码登录」；「其他登录方式」可切换账号密码登录（对接 /api/user/login）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云音乐-登录-24001010511-张博文</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="login">
+  <div id="zbw511_app" class="zbw511_lg">
+    <!-- 跳过登录，进入首页 -->
+    <a class="zbw511_lg__skip" href="index.html">立即体验</a>
+
+    <!-- 云音乐 Logo（按参考图裁切为圆形透明底） -->
+    <div class="zbw511_lg__logo"><img src="images/misc/login-logo.png" alt="云音乐"></div>
+
+    <!-- 登录表单：默认验证码登录，可切换账号密码 -->
+    <form class="zbw511_lg__form" id="zbw511_loginform" novalidate>
+      <div class="zbw511_lg__field" id="zbw511_lgfield">
+        <span class="zbw511_lg__cc" id="zbw511_lgcc">+86<svg class="zbw511-ic zbw511_lg__arrow"><use href="#zh-i-down"></use></svg></span>
+        <i class="zbw511_lg__divider"></i>
+        <input class="zbw511_lg__input" id="zbw511_loginuser" type="tel" maxlength="16" autocomplete="username" placeholder="输入手机号">
+      </div>
+      <div class="zbw511_lg__field zbw511_lg__field--pwd" id="zbw511_lgpwdrow" hidden>
+        <input class="zbw511_lg__input" id="zbw511_loginpwd" type="password" maxlength="20" autocomplete="current-password" placeholder="输入密码">
+      </div>
+      <button class="zbw511_lg__submit" id="zbw511_loginsubmit" type="submit">验证码登录</button>
+    </form>
+
+    <!-- 服务条款与隐私政策 -->
+    <div class="zbw511_lg__agree">
+      <button type="button" class="zbw511_lg__check is-on" id="zbw511_lgcheck" aria-label="同意服务条款与隐私政策">
+        <svg class="zbw511-ic"><use href="#zh-i-check"></use></svg>
+      </button>
+      <span class="zbw511_lg__agreetext">我已阅读并同意 <a href="javascript:;" data-tip="《服务条款》">《服务条款》</a>、<a href="javascript:;" data-tip="《隐私政策》">《隐私政策》</a></span>
+    </div>
+
+    <!-- 底部帮助与其他登录方式 -->
+    <div class="zbw511_lg__bottom">
+      <a href="javascript:;" data-tip="登录遇到问题">登录遇到问题</a>
+      <i class="zbw511_lg__sep"></i>
+      <a href="javascript:;" id="zbw511_lgother">其他登录方式<svg class="zbw511-ic zbw511_lg__chev"><use href="#zh-i-right"></use></svg></a>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/page.js"></script>
+</body>
+</html>

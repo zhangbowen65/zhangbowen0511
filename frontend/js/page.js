@@ -77,13 +77,48 @@
       });
     }).catch(function (err) { ZH.toast(err.message + '（请用本地服务器打开）'); });
   }
+  /* 横向卡片行：鼠标拖拽 + 纵向滚轮左右滑动（触屏走原生惯性滚动） */
+  function zbw511DragScroll(zbw511El) {
+    if (!zbw511El) return;
+    var zbw511Down = false, zbw511StartX = 0, zbw511StartLeft = 0, zbw511Moved = false;
+    zbw511El.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      zbw511Down = true; zbw511Moved = false;
+      zbw511StartX = e.clientX; zbw511StartLeft = zbw511El.scrollLeft;
+      zbw511El.classList.add('is-drag');
+    });
+    document.addEventListener('mousemove', function (e) {
+      if (!zbw511Down) return;
+      var zbw511Delta = e.clientX - zbw511StartX;
+      if (Math.abs(zbw511Delta) > 5) zbw511Moved = true;
+      zbw511El.scrollLeft = zbw511StartLeft - zbw511Delta;
+    });
+    document.addEventListener('mouseup', function () {
+      zbw511Down = false; zbw511El.classList.remove('is-drag');
+    });
+    /* 拖拽结束误触发链接时拦截 */
+    zbw511El.addEventListener('click', function (e) {
+      if (!zbw511Moved) return;
+      e.preventDefault(); e.stopPropagation(); zbw511Moved = false;
+    }, true);
+    zbw511El.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      zbw511El.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }, { passive: false });
+  }
+
   function renderHome(d) {
       /* 三张竖版大卡：整卡截图 1:1（文字与渐变已含在图内）；链接带歌单 id */
       var zbw511VcardIds = ['pl2026cn', 'plradar', 'pljazz'];
       $('#zbw511_vcards').innerHTML = d.vcards.map(function (c, i) {
         /* 第一张进入每日推荐；第二张为心动模式（按喜好直接播放）；第三张进入歌单 */
         var zbw511Href = i === 0 ? 'daily.html' : (i === 1 ? 'player.html?heart=1' : 'playlist.html?id=' + zbw511VcardIds[i]);
-        return '<a class="zbw511_vcard"' + (i === 1 ? ' data-heart="1"' : '') + ' href="' + zbw511Href + '"><img src="' + ZH.esc(c.img) + '" data-ph="' + ZH.esc(c.title) + '" alt="' + ZH.esc(c.title) + '"></a>';
+        /* 原图不含文字的卡片（如听点灵感）用 overlay 标记，由页面叠加标题与副标题 */
+        var zbw511Mask = c.overlay
+          ? '<div class="zbw511_vcard__mask"><div class="zbw511_vcard__title">' + ZH.esc(c.title) + '</div><div class="zbw511_vcard__sub">' + ZH.esc(c.sub) + '</div></div>'
+          : '';
+        return '<a class="zbw511_vcard"' + (i === 1 ? ' data-heart="1"' : '') + ' href="' + zbw511Href + '"><img src="' + ZH.esc(c.img) + '" data-ph="' + ZH.esc(c.title) + '" alt="' + ZH.esc(c.title) + '">' + zbw511Mask + '</a>';
       }).join('');
       /* 心动模式：按喜好直接播放（不新增页面） */
       $('#zbw511_vcards').addEventListener('click', function (e) {
@@ -92,6 +127,7 @@
         e.preventDefault();
         zbw511HeartPlay();
       });
+      zbw511DragScroll($('#zbw511_vcards'));
       /* 根据你喜爱的歌曲推荐：3 行 */
       var rec = $('#zbw511_recs');
       rec.innerHTML = d.recommends.map(function (s, i) { return songRowHTML(s, i, {}); }).join('');
@@ -513,7 +549,7 @@
         '<span class="zbw511_hero__add">＋ 添加状态</span>' +
         '<div style="display:flex;gap:14px"><a href="search.html">' + ZH.icon('search') + '</a><button id="zbw511_hmore">' + ZH.icon('more') + '</button></div></div>' +
         '<div class="zbw511_hero__id"><a class="zbw511_avatar" href="profile.html"><img src="' + ZH.esc(u.avatar) + '" data-ph="头像" alt="头像"></a>' +
-        '<div class="zbw511_hero__nick">' + ZH.esc(u.nickname) + '<span class="zbw511_viptag"><i style="width:8px;height:8px;border-radius:50%;background:#d33a31;display:inline-block"></i>' + ZH.esc(u.vip) + '</span></div>' +
+        '<div class="zbw511_hero__nick"><span id="zbw511_heronick">' + ZH.esc(u.nickname) + '</span><span class="zbw511_viptag"><i style="width:8px;height:8px;border-radius:50%;background:#d33a31;display:inline-block"></i>' + ZH.esc(u.vip) + '</span></div>' +
         '<div class="zbw511_hero__tags">♂ <span>·</span> ' + ZH.icon('medal', 'zbw511-ic--sm') + u.medals + '枚徽章 <span>·</span> ' + ZH.icon('heartLine', 'zbw511-ic--sm') + ZH.esc(u.fanClub) + '</div></div>' +
         '<div class="zbw511_hero__stats"><span><b>' + u.following + '</b>关注</span><span><b>' + u.followers + '</b>粉丝</span><span><b>Lv.' + u.level + '</b></span><span><b>' + u.listenHours + '</b>小时</span></div>' +
         '<div class="zbw511_hero__acts">' +
@@ -592,7 +628,41 @@
       });
       renderPane('music');
       $('#zbw511_mine_skeleton').remove();
+      zbw511BindMineAuth();
     }).catch(function (err) { ZH.toast(err.message); });
+  }
+
+  /* 我的页登录态：已登录则拉取真实用户信息并覆盖演示昵称/头像，底部入口切换为退出登录 */
+  function zbw511BindMineAuth() {
+    var link = $('#zbw511_authlink');
+    function guest() {
+      if (link) { link.textContent = '登录 / 注册'; link.href = 'login.html'; link.onclick = null; }
+    }
+    if (!zbw511API.getToken()) {
+      console.log('[zbw511] 我的页：未登录，展示演示数据');
+      guest();
+      return;
+    }
+    zbw511API.getProfile().then(function (res) {
+      console.log('[zbw511] 我的页登录态：', res);
+      if (res.code !== 0 || !res.data) { zbw511API.clearToken(); guest(); return; }
+      var me = res.data;
+      var nick = $('#zbw511_heronick');
+      if (nick) nick.textContent = me.nickname || me.username;
+      var avatar = $('.zbw511_hero__id .zbw511_avatar img');
+      if (avatar && me.avatar) avatar.src = me.avatar;
+      if (link) {
+        link.textContent = '退出登录（' + (me.nickname || me.username) + '）';
+        link.href = 'javascript:;';
+        link.onclick = function (ev) {
+          ev.preventDefault();
+          zbw511API.clearToken();
+          console.log('[zbw511] 已退出登录，token 已清除');
+          ZH.toast('已退出登录');
+          setTimeout(function () { location.reload(); }, 600);
+        };
+      }
+    });
   }
 
   /* ================= 资料页 profile：我的资料界面 1:1 ================= */
@@ -992,13 +1062,154 @@
     return String(zbw511N);
   }
 
+  /* ================= 登录 / 注册 ================= */
+  function zbw511IsEmail(zbw511Str) {
+    return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(zbw511Str);
+  }
+  function zbw511FormError(zbw511El, zbw511Msg) {
+    if (zbw511El) zbw511El.textContent = zbw511Msg || "";
+  }
+
+  /* 登录页：默认手机号验证码登录外观（1:1），「其他登录方式」切换账号密码并调用 /api/user/login */
+  function pageLogin() {
+    var form = $('#zbw511_loginform');
+    if (!form) return;
+    var cc = $('#zbw511_lgcc');
+    var userInput = $('#zbw511_loginuser');
+    var pwdRow = $('#zbw511_lgpwdrow');
+    var pwdInput = $('#zbw511_loginpwd');
+    var submit = $('#zbw511_loginsubmit');
+    var check = $('#zbw511_lgcheck');
+    var other = $('#zbw511_lgother');
+    var params = new URLSearchParams(location.search);
+    var redirect = params.get('redirect') || 'mine.html';
+    /* 只允许站内相对页面，避免被构造成外部跳转 */
+    if (!/^[A-Za-z0-9_-]+\.html(\?[^#]*)?$/.test(redirect)) redirect = 'mine.html';
+    var mode = 'code';
+
+    /* 两种模式共用同一套视觉：验证码登录 / 账号密码登录 */
+    function setMode(next) {
+      mode = next;
+      if (mode === 'account') {
+        cc.textContent = '账号';
+        userInput.type = 'text';
+        userInput.placeholder = '输入用户名';
+        pwdRow.removeAttribute('hidden');
+        submit.textContent = '账号密码登录';
+        other.innerHTML = '验证码登录' + ZH.icon('right', 'zbw511_lg__chev');
+      } else {
+        cc.innerHTML = '+86' + ZH.icon('down', 'zbw511_lg__arrow');
+        userInput.type = 'tel';
+        userInput.placeholder = '输入手机号';
+        pwdRow.setAttribute('hidden', '');
+        pwdInput.value = '';
+        submit.textContent = '验证码登录';
+        other.innerHTML = '其他登录方式' + ZH.icon('right', 'zbw511_lg__chev');
+      }
+      userInput.value = '';
+    }
+
+    /* 从后台拦截或注册成功跳来时的回填 */
+    if (params.get('redirect') || params.get('username')) setMode('account');
+    if (params.get('username')) userInput.value = params.get('username');
+
+    other.addEventListener('click', function () { setMode(mode === 'code' ? 'account' : 'code'); });
+    check.addEventListener('click', function () { check.classList.toggle('is-on'); });
+    $$('.zbw511_lg__agreetext a, .zbw511_lg__bottom a[data-tip]').forEach(function (a) {
+      a.addEventListener('click', function () { ZH.toast(a.dataset.tip + '为演示入口'); });
+    });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var account = userInput.value.trim();
+      if (mode === 'code') {
+        if (!account) { ZH.toast('请输入手机号'); return; }
+        if (!/^1\d{10}$/.test(account)) { ZH.toast('请输入正确的手机号'); return; }
+        ZH.toast('验证码登录为演示功能，已切换到账号密码登录');
+        setMode('account');
+        return;
+      }
+      var password = pwdInput.value;
+      if (!account || !password) { ZH.toast('请输入用户名和密码'); return; }
+      if (!check.classList.contains('is-on')) { ZH.toast('请先阅读并同意服务条款和隐私政策'); return; }
+      submit.disabled = true;
+      submit.textContent = '登录中…';
+      zbw511API.login(account, password).then(function (res) {
+        console.log('[zbw511] /api/user/login 返回：', res);
+        if (res.code === 0) {
+          ZH.toast('登录成功');
+          setTimeout(function () { location.replace(redirect); }, 600);
+          return;
+        }
+        ZH.toast(res.msg || '登录失败');
+      }).catch(function (zbw511E) {
+        console.error('[zbw511] 登录异常：', zbw511E);
+        ZH.toast('网络异常，请确认 backend 已启动');
+      }).then(function () {
+        submit.disabled = false;
+        submit.textContent = '账号密码登录';
+      });
+    });
+  }
+
+  /* 注册页：用户名 6~16 位、邮箱格式、密码 8~20 位且含字母数字、两次一致 */
+  function pageRegister() {
+    var form = $('#zbw511_regform');
+    if (!form) return;
+    var err = $('#zbw511_regerr');
+    var submit = $('#zbw511_regsubmit');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var username = $('#zbw511_reguser').value.trim();
+      var email = $('#zbw511_regemail').value.trim();
+      var pwd = $('#zbw511_regpwd').value;
+      var pwd2 = $('#zbw511_regpwd2').value;
+      zbw511FormError(err, "");
+      var msg = "";
+      if (username.length < 6 || username.length > 16) msg = '用户名长度需为 6~16 位';
+      else if (!zbw511IsEmail(email)) msg = '邮箱格式不正确';
+      else if (pwd.length < 8 || pwd.length > 20) msg = '密码长度需为 8~20 位';
+      else if (!/[A-Za-z]/.test(pwd) || !/\d/.test(pwd)) msg = '密码需同时包含字母和数字';
+      else if (pwd !== pwd2) msg = '两次输入的密码不一致';
+      if (msg) { zbw511FormError(err, msg); ZH.toast(msg); return; }
+
+      submit.disabled = true;
+      submit.textContent = '注册中…';
+      zbw511API.register(username, pwd, email, username).then(function (res) {
+        console.log('[zbw511] /api/user/register 返回：', res);
+        if (res.code === 0) {
+          ZH.toast('注册成功，即将跳转登录');
+          setTimeout(function () {
+            location.replace('login.html?username=' + encodeURIComponent(username));
+          }, 1200);
+          return;
+        }
+        zbw511FormError(err, res.msg || '注册失败');
+        ZH.toast(res.msg || '注册失败');
+      }).catch(function (zbw511E) {
+        console.error('[zbw511] 注册异常：', zbw511E);
+        zbw511FormError(err, '网络异常，请确认 backend 已启动');
+      }).then(function () {
+        submit.disabled = false;
+        submit.textContent = '注 册';
+      });
+    });
+  }
+
   var ROUTER = {
     home: pageHome, music: pageMusic, chart: pageChart, playlist: pagePlaylist,
     player: pagePlayer, search: pageSearch, mine: pageMine, profile: pageProfile, admin: pageAdmin,
-    daily: pageDaily
+    daily: pageDaily, login: pageLogin, register: pageRegister
   };
   function boot() {
     var p = document.body.dataset.page;
+    /* 后台管理页未登录拦截：跳转登录页并携带回跳地址 */
+    if (p === 'admin' && !zbw511API.getToken()) {
+      console.log('[zbw511] 未登录访问后台，跳转登录页');
+      ZH.toast('请先登录后再进入后台');
+      location.replace('login.html?redirect=admin.html');
+      return;
+    }
     if (ROUTER[p]) ROUTER[p]();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
