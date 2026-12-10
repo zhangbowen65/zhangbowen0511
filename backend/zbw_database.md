@@ -151,3 +151,15 @@ VALUES ('daily', '每日推荐', 'daily', '每日6:00更新，为你私人定制
 -- 3. 写入 32 首（顺序与原型一致，完整 INSERT 见 backend/sql/zbw511_init.sql「T3b 每日推荐 32 首」区块，逐字一致）
 -- 4. 幂等：重复执行脚本会先 DELETE 该分类下歌曲再重写
 ```
+
+---
+
+## 2026-12-10 第 5 次执行：每日推荐 32 首封面（从原型截图裁切）
+
+```sql
+-- 封面文件：frontend/images/daily/daily01.jpg … daily32.jpg（102×102 裁切后放大 240×240）
+-- 按歌曲名映射，完整 32 条见 backend/sql/zbw511_init.sql「T3b 每日推荐封面」区块
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily01.jpg' WHERE zbw511_name='命运' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily02.jpg' WHERE zbw511_name='潇洒' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+-- ……（共 32 条，顺序与列表一致）
+```

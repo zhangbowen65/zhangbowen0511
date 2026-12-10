@@ -204,3 +204,40 @@ INSERT INTO zbw511_songs (zbw511_name, zbw511_artist, zbw511_album, zbw511_cover
 INSERT INTO zbw511_songs (zbw511_name, zbw511_artist, zbw511_album, zbw511_cover, zbw511_plays, zbw511_mv, zbw511_duration, zbw511_tag, zbw511_tag_type, zbw511_tag2, zbw511_tag2_type, zbw511_category_id) VALUES ('Know My Name (名扬四海)', 'Vinz-T/MacDiego迪椰果', 'Know My Name', 'images/covers/pl3.jpg', 2463000, 0, '03:19', '超清母带', 'gray', '', 'gray', (SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code = 'daily'));
 INSERT INTO zbw511_songs (zbw511_name, zbw511_artist, zbw511_album, zbw511_cover, zbw511_plays, zbw511_mv, zbw511_duration, zbw511_tag, zbw511_tag_type, zbw511_tag2, zbw511_tag2_type, zbw511_category_id) VALUES ('茉莱（在吗 我家门口新开了一朵茉莉）', 'Nzwin 黄跃成', '茉莱', 'images/covers/pl2.jpg', 2210000, 0, '04:01', '昨日百万播放', 'red', '', 'gray', (SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code = 'daily'));
 INSERT INTO zbw511_songs (zbw511_name, zbw511_artist, zbw511_album, zbw511_cover, zbw511_plays, zbw511_mv, zbw511_duration, zbw511_tag, zbw511_tag_type, zbw511_tag2, zbw511_tag2_type, zbw511_category_id) VALUES ('街上的宝剑', 'FAC-D12', '街上的宝剑 (Single Version)', 'images/covers/mine1.jpg', 1957000, 1, '03:31', '超清母带', 'gray', '', 'gray', (SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code = 'daily'));
+
+
+-- ============================================================
+-- T3b 每日推荐封面（截图裁切，与 frontend/images/daily/ 对应）
+-- ============================================================
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily01.jpg' WHERE zbw511_name='命运' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily02.jpg' WHERE zbw511_name='潇洒' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily03.jpg' WHERE zbw511_name='Good Time' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily04.jpg' WHERE zbw511_name='如果呢' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily05.jpg' WHERE zbw511_name='座位' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily06.jpg' WHERE zbw511_name='破茧 (running to the top) (钢琴版)' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily07.jpg' WHERE zbw511_name='溯 (Reverse)' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily08.jpg' WHERE zbw511_name='Rumors' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily09.jpg' WHERE zbw511_name='如果的事' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily10.jpg' WHERE zbw511_name='如果爱忘了 (live)' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily11.jpg' WHERE zbw511_name='十里' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily12.jpg' WHERE zbw511_name='小孩' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily13.jpg' WHERE zbw511_name='The King' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily14.jpg' WHERE zbw511_name='罗曼蒂克' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily15.jpg' WHERE zbw511_name='世界上的另一个我' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily16.jpg' WHERE zbw511_name='I Want You' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily17.jpg' WHERE zbw511_name='Girl(遗憾)' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily18.jpg' WHERE zbw511_name='Fire' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily19.jpg' WHERE zbw511_name='My job (本老行) (Live)' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily20.jpg' WHERE zbw511_name='夏天' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily21.jpg' WHERE zbw511_name='卑鄙 LilBaby' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily22.jpg' WHERE zbw511_name='少一点天分' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily23.jpg' WHERE zbw511_name='GODS (英雄联盟 2023 全球总决赛主题曲)' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily24.jpg' WHERE zbw511_name='烟火里的尘埃' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily25.jpg' WHERE zbw511_name='洗牌' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily26.jpg' WHERE zbw511_name='小镇爱 (Thug Love)' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily27.jpg' WHERE zbw511_name='淘汰' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily28.jpg' WHERE zbw511_name='不凡' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily29.jpg' WHERE zbw511_name='King of underground+神龙+炬 cypher' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily30.jpg' WHERE zbw511_name='Know My Name (名扬四海)' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily31.jpg' WHERE zbw511_name='茉莱（在吗 我家门口新开了一朵茉莉）' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
+UPDATE zbw511_songs SET zbw511_cover='images/daily/daily32.jpg' WHERE zbw511_name='街上的宝剑' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
