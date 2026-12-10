@@ -92,10 +92,10 @@ async function zbw511ChartList(zbw511Req, zbw511Res) {
   }
 }
 
-/* GET /api/song/daily 每日推荐（12 首，按热度） */
+/* GET /api/song/daily 每日推荐（daily 分类全部歌曲，顺序固定） */
 async function zbw511Daily(zbw511Req, zbw511Res) {
   try {
-    const zbw511List = await zbw511SongModel.zbw511FindDaily(12);
+    const zbw511List = await zbw511SongModel.zbw511FindDaily();
     const zbw511Today = new Date();
     console.log("[zbw511] /api/song/daily → " + zbw511List.length + " 首");
     zbw511Res.json({

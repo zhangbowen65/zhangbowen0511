@@ -71,3 +71,13 @@
   5. 兜底：新增 frontend/data/daily.json（与接口结构一致）
   6. 数据修正：说唱巅峰对决2026 歌词/角标归属 id 27，硬核说唱革命 id 28，误标歌曲 21/22/25 恢复
   7. 文档：zbw_interface.md、zbw_database.md、README 页面清单更新；新建 docs/review-T3b.md
+
+## 2026-12-10（补充）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：跟我图片一比一还原 歌也一样而且歌的数量也不对
+- 产出与修改：
+  1. 逐张截图核对，确定原型共 32 首；按截图顺序重建歌曲清单（命运/潇洒/Good Time … 街上的宝剑）
+  2. songs 表新增 zbw511_tag2 / zbw511_tag2_type，支持"VIP + 超清母带"双角标
+  3. 新增 daily 分类并写入 32 首（migrate_daily_list.js 幂等，等价 SQL 自动追加到 init 文件）
+  4. /api/song/daily 改为返回 daily 分类全部 32 首（按录入顺序）
+  5. 前端列表支持双角标渲染；data/daily.json 由接口输出生成，保持兜底一致
+  6. 文档：接口/数据库记录、验收清单（12 行 → 32 行）同步

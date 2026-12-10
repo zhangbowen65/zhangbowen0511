@@ -152,3 +152,20 @@
 
 ## GET /api/song/detail 补充（歌词字段）
 - 时间：2026-12-10 | `lyrics` 返回 JSON 字符串（`[{"t":秒,"text":"歌词行"}]`），`duration` 为 "mm:ss"
+
+## GET /api/song/daily（2026-12-10 修订：32 首，与原型截图逐首一致）
+- 方法：GET | 路径：`/api/song/daily` | 请求参数：无
+- 数据来源：zbw511_categories 中 code='daily' 的分类下全部歌曲，按 zbw511_id 升序（即录入顺序 = 原型顺序）
+- 响应示例：
+```json
+{ "code": 0, "msg": "ok", "data": {
+  "day": 10, "month": 12, "total": 32,
+  "list": [
+    { "id": 36, "name": "命运", "artist": "家家", "album": "为你的寂寞唱歌",
+      "img": "images/covers/nowplaying.jpg", "mv": 1, "duration": "03:48",
+      "tag": "超79%人播放", "tagType": "heart", "tag2": "", "tag2Type": "gray" },
+    { "id": 38, "name": "Good Time", "artist": "Owl City/Carly Rae Jepsen", "album": "Good Time",
+      "tag": "VIP", "tagType": "vip", "tag2": "超清母带", "tag2Type": "gray" }
+  ] } }
+```
+- 说明：`tag/tag2` 为两枚角标（可为空），前端按 vip 金 / gray 淡紫 / heart、red 粉色渲染

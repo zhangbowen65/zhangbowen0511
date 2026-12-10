@@ -125,14 +125,26 @@ async function zbw511AdminSongCount(zbw511Kw) {
   return zbw511Rows[0].total;
 }
 
-/* 每日推荐：按播放量取前 N 首（默认 12） */
-async function zbw511FindDaily(zbw511Size) {
-  const zbw511Limit = zbw511Size > 0 && zbw511Size <= 30 ? zbw511Size : 12;
-  const [zbw511Rows] = await zbw511Pool.query(
-    "SELECT " + zbw511ListFields + ", s.zbw511_duration AS duration FROM zbw511_songs s " +
-    "ORDER BY s.zbw511_plays DESC LIMIT " + zbw511Limit
+/* 每日推荐：优先取 daily 分类（顺序即录入顺序），无数据时按播放量兜底 */
+async function zbw511FindDaily() {
+  const [zbw511Cats] = await zbw511Pool.query(
+    "SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code = 'daily' LIMIT 1"
   );
-  return zbw511Rows;
+  if (zbw511Cats.length) {
+    const [zbw511Rows] = await zbw511Pool.query(
+      "SELECT " + zbw511ListFields + ", s.zbw511_duration AS duration, " +
+      "s.zbw511_tag2 AS tag2, s.zbw511_tag2_type AS tag2Type FROM zbw511_songs s " +
+      "WHERE s.zbw511_category_id = ? ORDER BY s.zbw511_id ASC",
+      [zbw511Cats[0].zbw511_id]
+    );
+    if (zbw511Rows.length) return zbw511Rows;
+  }
+  const [zbw511Fallback] = await zbw511Pool.query(
+    "SELECT " + zbw511ListFields + ", s.zbw511_duration AS duration, " +
+    "s.zbw511_tag2 AS tag2, s.zbw511_tag2_type AS tag2Type FROM zbw511_songs s " +
+    "ORDER BY s.zbw511_plays DESC LIMIT 32"
+  );
+  return zbw511Fallback;
 }
 
 module.exports = {

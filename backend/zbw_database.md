@@ -134,3 +134,20 @@ UPDATE zbw511_songs SET zbw511_tag='你关注的艺人', zbw511_tag_type='heart'
 UPDATE zbw511_songs SET zbw511_lyrics = NULL WHERE zbw511_id = 21;
 -- 27 号歌词 UPDATE 语句见 backend/sql/zbw511_init.sql「T3 追加」区块
 ```
+
+---
+
+## 2026-12-10 第 4 次执行：每日推荐 32 首（migrate_daily_list.js）
+
+```sql
+-- 1. 歌曲表增加第二角标字段（支持 VIP + 超清母带 双角标）
+ALTER TABLE zbw511_songs ADD COLUMN zbw511_tag2 VARCHAR(32) DEFAULT '' COMMENT '第二角标文案' AFTER zbw511_tag_type;
+ALTER TABLE zbw511_songs ADD COLUMN zbw511_tag2_type VARCHAR(16) DEFAULT 'gray' COMMENT '第二角标类型' AFTER zbw511_tag2;
+
+-- 2. 新增 daily 分类
+INSERT INTO zbw511_categories (zbw511_code, zbw511_name, zbw511_type, zbw511_desc, zbw511_cover, zbw511_plays, zbw511_like_count, zbw511_tags, zbw511_author, zbw511_sort)
+VALUES ('daily', '每日推荐', 'daily', '每日6:00更新，为你私人定制', 'images/covers/pl2.jpg', '0', 0, '个性化推荐,每日更新', '云音乐官方', 0);
+
+-- 3. 写入 32 首（顺序与原型一致，完整 INSERT 见 backend/sql/zbw511_init.sql「T3b 每日推荐 32 首」区块，逐字一致）
+-- 4. 幂等：重复执行脚本会先 DELETE 该分类下歌曲再重写
+```

@@ -738,11 +738,11 @@
   /* ---------- 分发 ---------- */
   /* ================= 每日推荐页 daily：歌曲来自接口 /api/song/daily ================= */
   function pageDaily() {
-    /* 角标配色：VIP 金色 / heart、red 粉色 / gray 淡紫 */
-    function zbw511DailyTag(s) {
-      if (!s.tag) return '';
-      var zbw511Cls = s.tagType === 'vip' ? 'vip' : s.tagType === 'gray' ? 'gray' : s.tagType === 'red' ? 'red' : 'heart';
-      return '<span class="zbw511_daily__tag zbw511_daily__tag--' + zbw511Cls + '">' + ZH.esc(s.tag) + '</span>';
+    /* 角标配色：VIP 金色 / heart、red 粉色 / gray 淡紫；支持双角标（如 VIP + 超清母带） */
+    function zbw511DailyChip(zbw511Text, zbw511Type) {
+      if (!zbw511Text) return '';
+      var zbw511Cls = zbw511Type === 'vip' ? 'vip' : zbw511Type === 'gray' ? 'gray' : zbw511Type === 'red' ? 'red' : 'heart';
+      return '<span class="zbw511_daily__tag zbw511_daily__tag--' + zbw511Cls + '">' + ZH.esc(zbw511Text) + '</span>';
     }
 
     zbw511API.getData('/song/daily', 'data/daily.json').then(function (res) {
@@ -758,7 +758,7 @@
         return '<li class="zbw511_daily__row zbw511-fadein" data-id="' + s.id + '" style="animation-delay:' + Math.min(i * 35, 350) + 'ms">' +
           '<a class="zbw511_daily__cover" href="' + songHref(s) + '"><img src="' + ZH.esc(s.img) + '" data-ph="' + ZH.esc(s.name) + '" alt="' + ZH.esc(s.name) + '"></a>' +
           '<div class="zbw511_daily__body"><div class="zbw511_daily__name">' + ZH.esc(s.name) + '</div>' +
-          '<div class="zbw511_daily__sub">' + zbw511DailyTag(s) +
+          '<div class="zbw511_daily__sub">' + zbw511DailyChip(s.tag, s.tagType) + zbw511DailyChip(s.tag2, s.tag2Type) +
           '<span>' + ZH.esc(s.artist) + (s.album ? ' - ' + ZH.esc(s.album) : '') + '</span></div></div>' +
           (s.mv ? '<button class="zbw511_daily__rowplay" data-play aria-label="播放">' + ZH.icon('play', 'zbw511-ic--sm') + '</button>' : '') +
           '<button class="zbw511_daily__rowmore" data-more aria-label="更多">' + ZH.icon('more', 'zbw511-ic--sm') + '</button>' +
