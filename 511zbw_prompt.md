@@ -38,3 +38,14 @@
 - 提示词内容：粘贴老师通用 AGENTS.md 模板（路径 A：Express+MySQL、frontend/backend 目录、端口 8511、zbw_ 前缀、记录文件），要求与现行规则结合修改全站规则。决策确认：切换路径 A / 保持 zbw511_ / 保持 511zbw_prompt.md
 - 产出与修改：agents.md 重写（模板+现行规则合并），spec.md 接口清单改为 /api/ RESTful + MySQL 三表，tasks.md T2~T5 改为 Express 方案，待编码实施
 
+
+## 2026-12-10 | 模型：DeepSeek-V4.1-Flash
+- 提示词内容：t2（确认开始 T2 路径 A 后端搭建）；「继续给我完成」
+- 产出与修改：
+  1. 目录迁移：10 个页面 + css/js/images/data 全部 git mv 至 frontend/，Express static 托管
+  2. 新建 backend/：app.js（8511、cors、express.static、统一错误处理）+ routes/controllers/models/middleware 四层 + package.json + .env（凭据入库外）
+  3. MySQL 建库 zbw511_music 及 4 表：zbw511_categories(8) / zbw511_songs(35) / zbw511_profiles(8) / zbw511_tokens；SQL 落 backend/sql/zbw511_init.sql 与 backend/zbw_database.md
+  4. 接口 9 个：/api/song/list、/api/song/detail、/api/song/search、/api/chart/list、/api/user/register、/api/user/login、/api/admin/song/list、/api/admin/stat/overview（+ /api 404 兜底），统一 {code,msg,data}
+  5. 前端 js/config.js、js/api.js 重写为 Express 版（token 存 sessionStorage，接口不可用回退本地 JSON）；js/page.js 首页/榜单/搜索页接入接口
+  6. 修复 3 个缺陷：JOIN 列名歧义、only_full_group_by 分组报错、搜索页变量作用域导致 d is not defined、兜底 undefined
+  7. 文档：docs/acceptance-T2.md 改写为路径 A 版本，新建 backend/zbw_interface.md、docs/review-T2.md

@@ -21,7 +21,7 @@
 ### T1 全局命名改造（✅ 已完成并提交）
 - 已按用户决策改为 `zbw511_` 前缀，文件头补编写时间；详见 docs/review-T1.md
 
-### T2 路径 A 后端搭建（2026-12-07 改定，替代原 Supabase 方案）
+### T2 路径 A 后端搭建（2026-12-07 改定，替代原 Supabase 方案）— ✅ 编码完成，待人工验收
 - 目录迁移：现有 10 个页面 + css/js/images/data 移入 `frontend/`（Express static 托管）
 - 新建 `backend/`：app.js（端口 8511、cors、express.static、/api 路由）+ MVC 分层 + .env（DB_USER/DB_PASSWORD/DB_HOST/DB_NAME）
 - MySQL 建表：zbw511_songs / zbw511_categories / zbw511_profiles 三表 + ≥8 条测试数据/表（SQL 按顺序记录到 backend/zbw_database.md）
