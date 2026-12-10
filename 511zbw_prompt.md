@@ -49,3 +49,14 @@
   5. 前端 js/config.js、js/api.js 重写为 Express 版（token 存 sessionStorage，接口不可用回退本地 JSON）；js/page.js 首页/榜单/搜索页接入接口
   6. 修复 3 个缺陷：JOIN 列名歧义、only_full_group_by 分组报错、搜索页变量作用域导致 d is not defined、兜底 undefined
   7. 文档：docs/acceptance-T2.md 改写为路径 A 版本，新建 backend/zbw_interface.md、docs/review-T2.md
+
+## 2026-12-10 | 模型：DeepSeek-V4.1-Flash
+- 提示词内容：t3（T2 验收通过，开始 T3）
+- 产出与修改：
+  1. 验收清单先行：新建 docs/acceptance-T3.md（17 条人工验收 + 4 条机器自查）
+  2. 数据库：zbw511_categories 增加 plays/like_count/tags/author 字段并写入 8 条展示数据；8 首歌曲写入歌词（migrate_t3.js 可重复执行，init SQL 同步更新）
+  3. 接口：新增 GET /api/playlist/list、GET /api/playlist/detail?id=；榜单接口补充 plays/likeCount
+  4. 前端：playlist.html/player.html 改为 URLSearchParams 传参并按 id 调接口；无 id 或非法 id 回退本地数据
+  5. 全站入口带 id：首页（竖卡/推荐/签名照）、音乐页（轮播/甄选歌单/新歌）、榜单（封面/全部播放）、我的页歌单行、搜索页（结果/相关歌单）；player.html 上一首/下一首改为按 id 跳转
+  6. 修复：首页推荐丢 id、音乐页歌单无 id、搜索映射丢 id
+  7. 文档：zbw_interface.md、zbw_database.md 追加记录；新建 docs/review-T3.md

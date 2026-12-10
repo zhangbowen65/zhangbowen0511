@@ -30,7 +30,7 @@
 - 前端运行方式变为 `npm start`（backend 启动后 http://localhost:8511/）
 - 验收要点：`npm start` 后页面数据来自 /api 接口（Network 可见）；MySQL 表有测试数据；接口响应格式统一
 
-### T3 详情页 URL 传参
+### T3 详情页 URL 传参 — ✅ 编码完成，待人工验收
 - playlist.html 改为 `playlist.html?id=xx`，URLSearchParams 解析后调详情接口（Supabase 按主键查询）
 - player.html 改为 `player.html?id=xx`，按 id 加载歌曲信息与歌词
 - 歌单/歌曲入口（首页、榜单、音乐页、我的页）链接全部带上 id
