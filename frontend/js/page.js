@@ -559,7 +559,7 @@
         var list = zbw511ReadLS(ZBW511_HIS_KEY);
         if (!list.length || result.style.display === 'block') { histBox.hidden = true; histBox.innerHTML = ''; return; }
         histBox.hidden = false;
-        histBox.innerHTML = '<div class="zbw511_hist__head"><span>搜索历史</span>' +
+        histBox.innerHTML = '<div class="zbw511_hist__head"><span><i class="zbw511-ifont zbw511-ifont-clock zbw511-ifont--sm" style="margin-right:4px;color:#9a9a9a" aria-hidden="true"></i>搜索历史</span>' +
           '<button type="button" id="zbw511_histclear">' + ZH.icon('trash', 'zbw511-ic--sm') + '清空</button></div>' +
           '<div class="zbw511_hist__list">' + list.map(function (k) {
             return '<button type="button" class="zbw511_hist__tag" data-hkw="' + ZH.esc(k) + '">' + ZH.esc(k) + '</button>';
@@ -728,7 +728,7 @@
   function zbw511BindMineAuth() {
     var link = $('#zbw511_authlink');
     function guest() {
-      if (link) { link.textContent = '登录 / 注册'; link.href = 'login.html'; link.onclick = null; }
+      if (link) { link.innerHTML = '<i class="zbw511-ifont zbw511-ifont-lock" aria-hidden="true"></i>登录 / 注册'; link.href = 'login.html'; link.onclick = null; }
     }
     if (!zbw511API.getToken()) {
       console.log('[zbw511] 我的页：未登录，展示演示数据');
@@ -744,7 +744,7 @@
       var avatar = $('.zbw511_hero__id .zbw511_avatar img');
       if (avatar && me.avatar) avatar.src = me.avatar;
       if (link) {
-        link.textContent = '退出登录（' + (me.nickname || me.username) + '）';
+        link.innerHTML = '<i class="zbw511-ifont zbw511-ifont-lock" aria-hidden="true"></i>退出登录（' + ZH.esc(me.nickname || me.username) + '）';
         link.href = 'javascript:;';
         link.onclick = function (ev) {
           ev.preventDefault();

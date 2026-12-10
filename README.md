@@ -10,6 +10,7 @@
 music/
 ├── frontend/          # 前端（原生 HTML/CSS/JS，express.static 托管）
 │   ├── css/  js/  images/  data/
+│   ├── fonts/         # 本地 iconfont 字体（iconfont.ttf/woff/woff2/css，禁 CDN）
 │   └── *.html         # 页面
 ├── backend/           # 后端（Node.js + Express + MySQL）
 │   ├── app.js  routes/  controllers/  models/  middleware/
@@ -45,6 +46,7 @@ music/
 | 我的资料（头像上传/昵称编辑） | profile.html | 用户信息接口 |
 | 登录 / 注册（/api/user 接口，密码 sha256 加盐存储） | login.html / register.html（T4） | /api/user/register、/api/user/login |
 | AI 乐评（LLM 功能页） | ai.html | LLM 接口（预留） |
+| 图标集合展示（本地字体 + 内联 SVG 双方案） | iconfont-demo.html | 无（纯静态资源） |
 | 后台管理（3 实体 CRUD/搜索/分页/仪表盘） | admin.html | 管理接口 + 统计接口 |
 
 ## 技术栈
@@ -52,6 +54,7 @@ music/
 - 前端：原生 HTML / CSS / JavaScript，无第三方框架与 CDN；允许的本地库仅 ECharts（本地引入）
 - 布局：Flex + Grid + 横向 scroll-snap，移动端视口 375~430px 适配
 - 图标：内联 SVG + 本地 iconfont 字体文件
+- 本地字体：`frontend/fonts/` 下 `iconfont.ttf / iconfont.woff / iconfont.woff2 / iconfont.css`，由项目图标转换生成，页面通过 `<link rel="stylesheet" href="fonts/iconfont.css">` 引入；首页标题、我的页入口、播放页音质行、搜索历史等 ≥3 处使用 `zbw511-ifont-*` 字体图标，与 SVG 雪碧图标并存，全程不加载任何 CDN 字体
 - 后端：Node.js + Express（RESTful + MVC）+ MySQL8，接口前缀 `/api`，统一响应 `{code, msg, data}`（code=0 成功）
 - 数据兜底：接口不可用或 file:// 打开时，前端自动回退 frontend/data/*.json（file:// 下走 js/mock.js）
 
@@ -88,7 +91,7 @@ npm start
 - 各任务验收清单：docs/acceptance-T*.md
 - 代码审查报告：docs/review-T*.md
 - 提示词记录：511zbw_prompt.md（只追加、不覆盖）
-- 接口文档：backend/zbw_interface.md（每接口请求/响应示例，随接口变更追加）
+- 接口文档：docs/interface.md（汇总版，全部接口请求/响应示例）；backend/zbw_interface.md（按时间追加的原始记录）
 - 数据库文档：backend/zbw_database.md（建表 SQL + 测试数据，可重建数据库）
 - 项目复盘（规划）：docs/retrospective.md
 - 发布链接：https://gitee.com/zhang--bowen/music-511zbw （公开仓库，可 clone）

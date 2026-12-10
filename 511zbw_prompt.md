@@ -192,3 +192,14 @@
   5. style.css 追加搜索历史与 AI 页样式（全部 zbw511_ 前缀）
   6. 自测通过：搜索→刷新保留→清空；歌单红心点击→刷新保持→取消刷新恢复；AI 页示例回填、生成卡片、控制台无报错
   7. 输出 docs/review-T6.md
+
+## 2026-12-10（补充 16）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：T6 通过（进入 T7：iconfont 本地字体 + 项目文档补齐）
+- 产出与修改：
+  1. 本地字体：用 fontTools 将项目内联 SVG 图标轮廓转换为 frontend/fonts/iconfont.ttf / .woff / .woff2，并输出 iconfont-map.json 映射表与 iconfont.css（@font-face + zbw511-ifont-* 类，私有区 \e001~\e025），全程离线、无 CDN
+  2. 页面使用（5 处，与 SVG 并存）：首页两个区块标题（心形/奖牌）、我的页 7 个页尾入口按钮（锁/编辑/榜单/歌单/播放/网格/首页）、播放页「极高音质」行（耳机）、搜索页历史区标题（时钟，page.js 渲染）、iconfont-demo.html 双方案展示页重写
+  3. 修复：page.js 登录/退出时用 textContent 覆盖 #zbw511_authlink 导致字体图标丢失，改为 innerHTML 注入
+  4. 文档：新建 docs/interface.md（24 个接口的请求参数/请求示例/成功与错误响应）；核对 backend/zbw_database.md 与 backend/sql/zbw511_init.sql 可重建；README 补 fonts/ 目录、iconfont 字体说明、iconfont-demo 页面与 docs/interface.md 入口
+  5. 验收先行：新建 docs/acceptance-T7.md（字体加载、≥3 处使用、文档、回归四组清单）
+  6. 自测：三个字体文件与 5 个页面 HTTP 200；document.fonts 状态 loaded；首页/我的页/展示页浏览器验证图标正常、375px 无横向溢出、控制台无报错；page.js 语法检查通过、全站无 CDN 字体引用
+  7. 输出 docs/review-T7.md

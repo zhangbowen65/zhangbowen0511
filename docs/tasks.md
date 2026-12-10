@@ -61,7 +61,7 @@
 - 新建 ai.html：AI 乐评生成界面（输入歌名 → 展示 AI 生成的乐评卡片），预留直连调用注释（密钥不暴露），仅界面可演示
 - 验收要点：刷新后历史/收藏仍在；AI 页交互完整可演示
 
-### T7 iconfont + 文档补齐
+### T7 iconfont + 文档补齐（✅ 已完成并通过验收）
 - 下载 iconfont 字体文件（iconfont.ttf/woff/css）到 fonts/，≥3 处页面使用
 - docs 补齐：interface.md（每接口请求/响应示例）、backend/zbw_database.md（建表 SQL 按执行顺序 + 测试数据，可重建数据库）
 - README 更新（新增页面、运行步骤、发布链接占位）

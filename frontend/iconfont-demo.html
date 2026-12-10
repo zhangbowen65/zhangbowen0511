@@ -1,8 +1,14 @@
 <!DOCTYPE html>
+<!--
+  iconfont 图标集合展示页（本地字体 + 内联 SVG 双方案）
+  姓名：张博文 | 学号：24001010511 | 时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+-->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>iconfont 获得的图标集合 - 24001010511 张博文</title>
+<link rel="stylesheet" href="fonts/iconfont.css">
 <style>
   body { margin:0; font:14px/1.5 "Microsoft YaHei",sans-serif; background:#f5f5f5; }
   header { background:#fff; padding:14px 20px; border-bottom:1px solid #eee; }
@@ -11,41 +17,68 @@
   .zbw511-gallery { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; padding:16px; background:#fff; }
   .zbw511-cell { border:1px solid #eee; border-radius:8px; padding:14px 4px 8px; text-align:center; background:#fff; }
   .zbw511-cell svg { width:28px; height:28px; fill:#333; }
+  .zbw511-cell .zbw511-ifont { font-size:28px; color:#333; }
   .zbw511-cell .nm { font-size:12px; color:#666; margin-top:6px; word-break:break-all; }
   .zbw511-demo { margin:16px; background:#fff; border:1px solid #eee; border-radius:8px; padding:16px; }
   .zbw511-demo h2 { font-size:15px; margin:0 0 10px; }
   .zbw511-sizes svg { fill:#c20c0c; }
   .zbw511-sizes .s1 { width:16px; height:16px; } .zbw511-sizes .s2 { width:24px; height:24px; }
   .zbw511-sizes .s3 { width:32px; height:32px; } .zbw511-sizes .s4 { width:48px; height:48px; }
+  .zbw511-sizes .zbw511-ifont { color:#c20c0c; margin-right:14px; }
+  @media (max-width:520px) { .zbw511-gallery { grid-template-columns:repeat(4,1fr); } .zbw511-demo { margin:12px; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>iconfont.cn 图标集合（网易云音乐项目 · 下导航及配套图标）</h1>
-  <p>学号 24001010511 姓名 张博文 ｜ 以 <code>&lt;symbol&gt;</code> + <code>&lt;use&gt;</code> SVG 雪碧方式集成于 js/common.js</p>
+  <h1>iconfont 图标集合（网易云音乐项目 · 本地字体 + 内联 SVG 双方案）</h1>
+  <p>学号 24001010511 姓名 张博文 ｜ 字体方案：frontend/fonts/iconfont.ttf｜woff｜woff2 + iconfont.css；SVG 方案：js/common.js 的 &lt;symbol&gt; + &lt;use&gt; 雪碧图</p>
 </header>
-<div class="zbw511-gallery" id="g"></div>
-<div class="zbw511-demo zbw511-sizes">
-  <h2>CSS 修饰：同一 SVG 图标改变 font-size/width 与 color</h2>
-  <span id="d1"></span>
+
+<div class="zbw511-demo">
+  <h2>一、本地 iconfont 字体图标（&lt;i class="zbw511-ifont zbw511-ifont-xxx"&gt;）</h2>
+  <div class="zbw511-gallery" id="zbw511_fontgallery" style="padding:0"></div>
 </div>
+
+<div class="zbw511-demo zbw511-sizes">
+  <h2>二、字体图标尺寸与颜色控制（font-size / color）</h2>
+  <span id="zbw511_fontsizes"></span>
+</div>
+
+<div class="zbw511-demo">
+  <h2>三、内联 SVG 图标对照（原有方式，保留并存）</h2>
+  <div class="zbw511-gallery" id="zbw511_svggallery" style="padding:0"></div>
+</div>
+
+<div class="zbw511-demo zbw511-sizes">
+  <h2>四、SVG 尺寸与颜色控制（width、height / fill）</h2>
+  <span id="zbw511_svgsizes"></span>
+</div>
+
 <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/common.js"></script>
+<script src="js/api.js"></script>
+<script src="js/common.js"></script>
 <script>
   (function () {
-    var g = document.getElementById('g');
-    var h = '';
-    var list = ['logo','search','msg','user','fm','play','pause','next','list','heart','heartLine','chart','music','disc','home','clock','download','cloud','menu','right','left','down','more','back','scan','mic','share','grid','vip','cn','west','rap','love','en','dress','lock','qr','medal','head','plus','note','check','edit','trash'];
-    list.forEach(function (k) {
-      h += '<div class="zbw511-cell"><svg aria-hidden="true"><use href="#zh-i-' + k + '"></use></svg><div class="nm">' + k + '</div></div>';
-    });
-    g.innerHTML = h;
-    var d = '';
-    ['s1','s2','s3','s4'].forEach(function (c) {
-      d += '<svg class="' + c + '" style="margin-right:14px"><use href="#zh-i-logo"></use></svg>';
-    });
-    document.getElementById('d1').innerHTML = d;
+    var list = ['search','play','pause','next','list','heart','chart','music','home','user','msg','fm','disc','clock','download','grid','share','lock','edit','trash','check','plus','right','left','down','more','back','medal','mic','head','note','vip','camera','scan','west','cloud','heart-line'];
+
+    var fg = document.getElementById('zbw511_fontgallery');
+    fg.innerHTML = list.map(function (k) {
+      return '<div class="zbw511-cell"><i class="zbw511-ifont zbw511-ifont--lg zbw511-ifont-' + k + '" aria-hidden="true"></i><div class="nm">' + k + '</div></div>';
+    }).join('');
+
+    document.getElementById('zbw511_fontsizes').innerHTML = ['s1','s2','s3','s4'].map(function (c) {
+      return '<i class="zbw511-ifont zbw511-ifont-heart" style="font-size:' + ({s1:16,s2:24,s3:32,s4:48}[c]) + 'px"></i>';
+    }).join('');
+
+    var svgKeys = ['logo','search','msg','user','fm','play','pause','next','list','heart','heartLine','chart','music','disc','home','clock','download','cloud','menu','right','left','down','more','back','scan','mic','share','grid','vip','cn','west','rap','love','en','dress','lock','qr','medal','head','plus','note','check','edit','trash'];
+    var sg = document.getElementById('zbw511_svggallery');
+    sg.innerHTML = svgKeys.map(function (k) {
+      return '<div class="zbw511-cell"><svg aria-hidden="true"><use href="#zh-i-' + k + '"></use></svg><div class="nm">' + k + '</div></div>';
+    }).join('');
+
+    document.getElementById('zbw511_svgsizes').innerHTML = ['s1','s2','s3','s4'].map(function (c) {
+      return '<svg class="' + c + '" style="margin-right:14px"><use href="#zh-i-logo"></use></svg>';
+    }).join('');
   })();
 </script>
 </body>

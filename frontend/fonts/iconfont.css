@@ -1,0 +1,71 @@
+/* ============================================================
+   云音乐 · 本地 iconfont 字体图标（离线可用，禁止 CDN）
+   姓名：张博文 | 学号：24001010511 | 班级：计算机24005
+   时间：2026-12-10 | 大模型：DeepSeek-V4.1-Flash
+   说明：字体由项目内联 SVG 图标转换为 TTF/WOFF/WOFF2，
+        与 js/common.js 的 SVG 雪碧图标并存，不互相替代。
+   用法：<i class="zbw511-ifont zbw511-ifont-search"></i>
+   ============================================================ */
+
+@font-face {
+  font-family: "zbw511-iconfont";
+  src: url("iconfont.woff2") format("woff2"),
+       url("iconfont.woff") format("woff"),
+       url("iconfont.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+.zbw511-ifont {
+  font-family: "zbw511-iconfont" !important;
+  font-style: normal;
+  font-weight: normal;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-block;
+  vertical-align: -0.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.zbw511-ifont--sm { font-size: 13px; }
+.zbw511-ifont--lg { font-size: 20px; }
+.zbw511-ifont--title { font-size: 18px; color: #d33a31; margin-right: 6px; }
+
+.zbw511-ifont-search:before { content: "\e001"; }
+.zbw511-ifont-play:before { content: "\e002"; }
+.zbw511-ifont-pause:before { content: "\e003"; }
+.zbw511-ifont-next:before { content: "\e004"; }
+.zbw511-ifont-list:before { content: "\e005"; }
+.zbw511-ifont-heart:before { content: "\e006"; }
+.zbw511-ifont-chart:before { content: "\e007"; }
+.zbw511-ifont-music:before { content: "\e008"; }
+.zbw511-ifont-home:before { content: "\e009"; }
+.zbw511-ifont-user:before { content: "\e00a"; }
+.zbw511-ifont-msg:before { content: "\e00b"; }
+.zbw511-ifont-fm:before { content: "\e00c"; }
+.zbw511-ifont-disc:before { content: "\e00d"; }
+.zbw511-ifont-clock:before { content: "\e00e"; }
+.zbw511-ifont-download:before { content: "\e00f"; }
+.zbw511-ifont-grid:before { content: "\e010"; }
+.zbw511-ifont-share:before { content: "\e011"; }
+.zbw511-ifont-lock:before { content: "\e012"; }
+.zbw511-ifont-edit:before { content: "\e013"; }
+.zbw511-ifont-trash:before { content: "\e014"; }
+.zbw511-ifont-check:before { content: "\e015"; }
+.zbw511-ifont-plus:before { content: "\e016"; }
+.zbw511-ifont-right:before { content: "\e017"; }
+.zbw511-ifont-left:before { content: "\e018"; }
+.zbw511-ifont-down:before { content: "\e019"; }
+.zbw511-ifont-more:before { content: "\e01a"; }
+.zbw511-ifont-back:before { content: "\e01b"; }
+.zbw511-ifont-medal:before { content: "\e01c"; }
+.zbw511-ifont-mic:before { content: "\e01d"; }
+.zbw511-ifont-head:before { content: "\e01e"; }
+.zbw511-ifont-note:before { content: "\e01f"; }
+.zbw511-ifont-vip:before { content: "\e020"; }
+.zbw511-ifont-camera:before { content: "\e021"; }
+.zbw511-ifont-scan:before { content: "\e022"; }
+.zbw511-ifont-west:before { content: "\e023"; }
+.zbw511-ifont-cloud:before { content: "\e024"; }
+.zbw511-ifont-heart-line:before { content: "\e025"; }
