@@ -66,7 +66,7 @@
 ```
 music/
 ├── frontend/    # 原有 10 个页面 + css/js/images/fonts/data 迁移至此
-├── backend/     # Express（端口 8511）+ MVC + MySQL（root/12345678 走 .env）
+├── backend/     # Express（端口 8511）+ MVC + MySQL（凭据见 backend/.env）
 │   ├── app.js  routes/  controllers/  models/  middleware/
 │   ├── zbw_interface.md  zbw_database.md
 └── docs/ agents.md README.md 511zbw_prompt.md

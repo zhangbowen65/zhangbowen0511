@@ -29,7 +29,7 @@
   npm config set registry https://registry.npmmirror.com
   ```
   依赖安装命令：`npm i 包名`
-- **数据库**：MySQL（用户名 root、密码 12345678）
+- **数据库**：MySQL（账号/密码见 `backend/.env`，不写入仓库与文档）
   - 数据库凭据写入 `backend/.env`（变量名：`DB_USER`、`DB_PASSWORD`、`DB_HOST`、`DB_NAME`）
   - 凭据不得出现在代码或本文件中；`.env` 加入 `.gitignore`
   - 根据后端要求自行建立和修改数据库表，每张表建立后插入至少 8 条有真实业务意义的测试数据
