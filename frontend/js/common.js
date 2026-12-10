@@ -171,6 +171,7 @@
     var s = pbGet();
     s.name = song.name; s.artist = song.artist; s.cover = song.img || song.cover;
     s.playing = true; s.t = song.t || 0; s.dur = song.dur || 228; s.at = Date.now();
+    if (song.id) s.id = song.id;
     pbSet(s);
     return s;
   }

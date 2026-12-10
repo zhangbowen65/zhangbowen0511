@@ -16,6 +16,10 @@ CREATE TABLE IF NOT EXISTS zbw511_categories (
   zbw511_type VARCHAR(16) NOT NULL COMMENT '类型：chart榜单/playlist歌单',
   zbw511_desc VARCHAR(255) DEFAULT '' COMMENT '简介',
   zbw511_cover VARCHAR(255) DEFAULT '' COMMENT '封面图（本地相对路径）',
+  zbw511_plays VARCHAR(16) DEFAULT '0' COMMENT '播放量展示',
+  zbw511_like_count INT DEFAULT 0 COMMENT '收藏数',
+  zbw511_tags VARCHAR(64) DEFAULT '' COMMENT '标签，逗号分隔',
+  zbw511_author VARCHAR(32) DEFAULT '' COMMENT '创建者',
   zbw511_sort INT DEFAULT 0 COMMENT '排序权重（越小越靠前）'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='歌曲分类/榜单表';
 
@@ -65,15 +69,15 @@ CREATE TABLE IF NOT EXISTS zbw511_tokens (
 -- 测试数据（每表 ≥8 条，均有真实业务意义）
 -- ============================================================
 
-INSERT INTO zbw511_categories (zbw511_code, zbw511_name, zbw511_type, zbw511_desc, zbw511_cover, zbw511_sort) VALUES
-('hot',      '热歌榜',             'chart',    '站内歌曲热度排行｜每周五更新', 'images/covers/pl2.jpg', 1),
-('cn',       '原创榜',             'chart',    '原创音乐人作品排行｜每周四更新', 'images/covers/pl1.jpg', 2),
-('new',      '新歌榜',             'chart',    '最新发行作品排行｜每日更新',   'images/covers/new1.jpg', 3),
-('rap',      '说唱榜',             'chart',    '中文说唱热度排行｜每周三更新', 'images/channels/chan03.jpg', 4),
-('pl2026cn', '华语经典顶流作品合集', 'playlist', '首首经典无损音质，一代人的青春前奏', 'images/covers/pl2.jpg', 5),
-('plradar',  '私人雷达歌单',        'playlist', '根据听歌口味实时生成的专属推荐', 'images/covers/mine1.jpg', 6),
-('pljazz',   '咖啡馆爵士精选',      'playlist', '适合工作学习的轻快爵士歌单',   'images/covers/mine3.jpg', 7),
-('plrap2026','说唱巅峰对决合辑',    'playlist', '2026说唱巅峰对决现场收录',    'images/banners/banner2.jpg', 8);
+INSERT INTO zbw511_categories (zbw511_code, zbw511_name, zbw511_type, zbw511_desc, zbw511_cover, zbw511_plays, zbw511_like_count, zbw511_tags, zbw511_author, zbw511_sort) VALUES
+('hot',      '热歌榜',             'chart',    '站内歌曲热度排行｜每周五更新', 'images/covers/pl2.jpg', '982.4万', 128900, '华语,流行', '云音乐官方', 1),
+('cn',       '原创榜',             'chart',    '原创音乐人作品排行｜每周四更新', 'images/covers/pl1.jpg', '156.2万', 34210, '原创,独立', '云村音乐人', 2),
+('new',      '新歌榜',             'chart',    '最新发行作品排行｜每日更新',   'images/covers/new1.jpg', '89.4万', 18600, '新歌,首发', '云音乐官方', 3),
+('rap',      '说唱榜',             'chart',    '中文说唱热度排行｜每周三更新', 'images/channels/chan03.jpg', '432.7万', 56200, '说唱,中文', '云音乐官方', 4),
+('pl2026cn', '华语经典顶流作品合集', 'playlist', '首首经典无损音质，一代人的青春前奏', 'images/covers/pl2.jpg', '2023.0万', 45210, '华语,经典,无损', '银河190117', 5),
+('plradar',  '私人雷达歌单',        'playlist', '根据听歌口味实时生成的专属推荐', 'images/covers/mine1.jpg', '860.5万', 23180, '个性推荐,每日更新', '私人雷达', 6),
+('pljazz',   '咖啡馆爵士精选',      'playlist', '适合工作学习的轻快爵士歌单',   'images/covers/mine3.jpg', '312.6万', 9870, '爵士,轻音乐', '咖啡馆主理人', 7),
+('plrap2026','说唱巅峰对决合辑',    'playlist', '2026说唱巅峰对决现场收录',    'images/banners/banner2.jpg', '1508.2万', 31450, '说唱,现场', '天梯回响企划', 8);
 
 INSERT INTO zbw511_songs
 (zbw511_name, zbw511_artist, zbw511_album, zbw511_cover, zbw511_plays, zbw511_mv, zbw511_duration, zbw511_lyrics, zbw511_tag, zbw511_tag_type, zbw511_category_id, zbw511_created_at) VALUES
@@ -130,3 +134,15 @@ INSERT INTO zbw511_profiles
 ('suanzhiyu01', '0e37080163d8222afd027bedeb4d6b6ed7da5c36cb7f4f10a7bd8102e76f3b3c', '1234abcd5678ef90', '酸汁鱼Yuki',     'images/covers/new2.jpg', '民谣与CityPop 双修',   0, DATE_SUB(NOW(), INTERVAL 60 DAY)),
 ('lisichen01',  '76953c2678d0306ae5e27ff5a89a675840d0c78f0792cdb2bbcdb130e0d56af6', 'f0e1d2c3b4a59687', '李十橙',         'images/covers/mine5.jpg', '乐评区常驻嘉宾',       0, DATE_SUB(NOW(), INTERVAL 30 DAY)),
 ('wuqingfeng1', '2c771a76d95cad1c76eba8633044c9f4dfc89b4d0532e3443cdece898c17afc2', '5a6b7c8d9e0f1223', '无糖气泡水',     'images/covers/new1.jpg', '听歌碎碎念记录者',     0, DATE_SUB(NOW(), INTERVAL 7 DAY));
+
+-- ============================================================
+-- T3 追加：为 8 首代表性歌曲写入歌词（JSON 数组 [{t:秒,text:行}]）
+-- 与 backend/tools/migrate_t3.js 完全一致
+-- ============================================================
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"日不落 - 蔡依林"},{"t":6,"text":"词：崔惟楷 曲：Bodies Without Organs"},{"t":14,"text":"我的天空 今日突然下起雨"},{"t":22,"text":"无法躲入有你的地方 淋雨"},{"t":30,"text":"不切实际的 相信了爱情"},{"t":40,"text":"空气 再也找不到爱情的甜腻"},{"t":50,"text":"我要 周游世界 月球和太阳"},{"t":60,"text":"我的爱 不落"},{"t":74,"text":"我陪你 看日落 你却说 世界末日到了"},{"t":90,"text":"雨过天晴 彩虹挂在天边"},{"t":108,"text":"因为 有你在的地方 就是晴天"},{"t":140,"text":"日不落 的爱 永远不熄灭"}]' WHERE zbw511_id = 1;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"来自天堂的魔鬼 - G.E.M.邓紫棋"},{"t":8,"text":"词：邓紫棋 曲：邓紫棋"},{"t":16,"text":"夜空中最亮的星 请指引我靠近你"},{"t":26,"text":"我听见 天使在唱歌"},{"t":36,"text":"你来自天堂 却带着魔鬼的微笑"},{"t":48,"text":"我的心 被你一点点偷走"},{"t":62,"text":"如果爱是场冒险 我愿意为你冒险"},{"t":80,"text":"哪怕全世界 都与我为敌"},{"t":100,"text":"你的名字 是我最深的秘密"},{"t":130,"text":"来自天堂的魔鬼 住进我心里"}]' WHERE zbw511_id = 2;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"后会无期 - G.E.M.邓紫棋"},{"t":7,"text":"词：韩寒 曲：邓紫棋"},{"t":15,"text":"当一艘船沉入海底"},{"t":24,"text":"当一个人成了谜"},{"t":33,"text":"你不知道 他们为何离去"},{"t":44,"text":"那声再见竟是他最后一句"},{"t":58,"text":"当一辆车消失天际"},{"t":70,"text":"当一个人成了谜"},{"t":82,"text":"你不知道 他们为何离去"},{"t":96,"text":"就像你永远不知道 我有多爱你"},{"t":120,"text":"后会无期 后会无期"}]' WHERE zbw511_id = 3;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"全息恋人 - 栒一鸣 Floscar"},{"t":8,"text":"词：栒一鸣 曲：Floscar"},{"t":16,"text":"透明的光 落在你脸上"},{"t":26,"text":"我在全息投影里 寻找你的模样"},{"t":38,"text":"伸出手 却触不到你的温度"},{"t":52,"text":"虚拟的拥抱 也很温柔"},{"t":68,"text":"如果科技能复制爱情"},{"t":86,"text":"我愿意 一万次重启"},{"t":108,"text":"全息恋人 别消失在人海"}]' WHERE zbw511_id = 5;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"我们的爱 - 黄霄雲"},{"t":8,"text":"词：F.I.R. 曲：F.I.R."},{"t":16,"text":"回忆里想起 模糊的小时候"},{"t":28,"text":"云朵漂浮在 蓝蓝的太空"},{"t":40,"text":"你说有一天 我们都会老去"},{"t":54,"text":"我们的爱 还在"},{"t":68,"text":"我们的爱 过了就不再回来"},{"t":86,"text":"直到现在 我还默默的等待"},{"t":108,"text":"我们的爱 我明白 已变成你的负担"}]' WHERE zbw511_id = 7;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"秋天请假理由 - 阿YueYue"},{"t":8,"text":"词：阿YueYue 曲：阿YueYue"},{"t":16,"text":"窗外的梧桐叶 落了一地"},{"t":28,"text":"想给秋天 请一天假"},{"t":40,"text":"去把没说完的话 写完"},{"t":54,"text":"去看没看成的海"},{"t":70,"text":"秋天到了 人得到场"},{"t":90,"text":"把思念 晒成标本"}]' WHERE zbw511_id = 11;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"说唱巅峰对决2026 - 天梯回响企划"},{"t":8,"text":"词：天梯回响 曲：天梯回响"},{"t":16,"text":"灯光亮起 舞台在燃烧"},{"t":28,"text":"每一个韵脚 都是我的名片"},{"t":42,"text":"从天梯的底部 一路往上爬"},{"t":58,"text":"把质疑声 统统踩在脚下"},{"t":76,"text":"这一场对决 我不留退路"},{"t":98,"text":"巅峰之上 只有回声"}]' WHERE zbw511_id = 21;

@@ -81,7 +81,8 @@ async function zbw511CountSearch(zbw511Kw) {
 async function zbw511FindCharts() {
   const [zbw511Charts] = await zbw511Pool.query(
     "SELECT zbw511_id, zbw511_code AS code, zbw511_name AS name, zbw511_desc AS `desc`, " +
-    "zbw511_cover AS cover, zbw511_sort AS sort FROM zbw511_categories " +
+    "zbw511_cover AS cover, zbw511_plays AS plays, zbw511_like_count AS likeCount, " +
+    "zbw511_sort AS sort FROM zbw511_categories " +
     "WHERE zbw511_type = 'chart' ORDER BY zbw511_sort ASC"
   );
   const [zbw511Songs] = await zbw511Pool.query(
@@ -94,6 +95,8 @@ async function zbw511FindCharts() {
       name: zbw511Chart.name,
       desc: zbw511Chart.desc,
       cover: zbw511Chart.cover,
+      plays: zbw511Chart.plays,
+      likeCount: zbw511Chart.likeCount,
       songs: zbw511Songs.filter(function (zbw511Song) {
         return zbw511Song.categoryId === zbw511Chart.zbw511_id;
       }).slice(0, 10)

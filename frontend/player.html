@@ -66,23 +66,20 @@
   <script src="js/common.js"></script>
   <script src="js/page.js"></script>
   <script>
-    /* 上一首/下一首：在推荐列表中循环切换 */
+    /* 上一首/下一首：在推荐队列中按 id 切换（URL 传参重新加载播放页） */
     (function () {
       var list = [
-        { name: '日不落', artist: '蔡依林', cover: 'images/covers/nowplaying.jpg' },
-        { name: '来自天堂的魔鬼', artist: 'G.E.M.邓紫棋', cover: 'images/covers/rec1.jpg' },
-        { name: '后会无期', artist: 'G.E.M.邓紫棋', cover: 'images/covers/mine2.jpg' },
-        { name: '我不难过', artist: '孙燕姿', cover: 'images/covers/new2.jpg' }
+        { id: 1, name: '日不落' },
+        { id: 2, name: '来自天堂的魔鬼' },
+        { id: 3, name: '后会无期' },
+        { id: 6, name: '我不难过' }
       ];
-      var i = 0;
+      var zbw511Cur = new URLSearchParams(location.search).get('id');
       function step(dir) {
+        var i = 0;
+        for (var k = 0; k < list.length; k++) { if (String(list[k].id) === zbw511Cur) i = k; }
         i = (i + dir + list.length) % list.length;
-        var s = list[i];
-        document.getElementById('zbw511_vinylimg').src = s.cover;
-        document.getElementById('zbw511_pname').textContent = s.name;
-        document.getElementById('zbw511_partist').textContent = s.artist + ' · 单曲';
-        ZH.pbPlay({ name: s.name, artist: s.artist, img: s.cover, dur: 228, t: 0 });
-        ZH.toast((dir > 0 ? '下一首：' : '上一首：') + s.name);
+        location.href = 'player.html?id=' + list[i].id;
       }
       document.getElementById('zbw511_pnext').addEventListener('click', function () { step(1); });
       document.getElementById('zbw511_pprev').addEventListener('click', function () { step(-1); });

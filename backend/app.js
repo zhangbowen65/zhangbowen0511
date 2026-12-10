@@ -14,6 +14,7 @@ const path = require("path");
 
 const zbw511SongRoutes = require("./routes/song");
 const zbw511ChartRoutes = require("./routes/chart");
+const zbw511PlaylistRoutes = require("./routes/playlist");
 const zbw511UserRoutes = require("./routes/user");
 const zbw511AdminRoutes = require("./routes/admin");
 
@@ -31,6 +32,7 @@ zbw511App.use(express.static(path.join(__dirname, "..", "frontend")));
 /* 业务路由：统一 /api 前缀 */
 zbw511App.use("/api/song", zbw511SongRoutes);
 zbw511App.use("/api/chart", zbw511ChartRoutes);
+zbw511App.use("/api/playlist", zbw511PlaylistRoutes);
 zbw511App.use("/api/user", zbw511UserRoutes);
 zbw511App.use("/api/admin", zbw511AdminRoutes);
 

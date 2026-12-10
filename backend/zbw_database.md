@@ -76,3 +76,37 @@ CREATE TABLE IF NOT EXISTS zbw511_tokens (
 - zbw511_songs：热歌榜 10 首（日不落/来自天堂的魔鬼/后会无期/两难pt.2/全息恋人/我不难过/我们的爱/Ticking Away/光年之外/真真假假美猴王）、原创榜 8 首、新歌榜 8 首、说唱榜 6 首、华语经典歌单 3 首，共 35 首，含真实播放量、专辑、时长、角标
 - zbw511_profiles：admin(管理员)/admin511，yinhe190117、yanghesu01、cdwalker01、polarstar11、suanzhiyu01、lisichen01、wuqingfeng1（测试密码均为 12345678），密码列存 sha256(盐+明文) 密文
 - zbw511_tokens：登录时自动写入，无预置数据
+
+---
+
+## 2026-12-10 第 2 次执行：T3 歌单展示字段 + 歌词数据（migrate_t3.js）
+
+```sql
+-- 1. zbw511_categories 增加歌单展示字段（逐个执行；已存在则跳过）
+ALTER TABLE zbw511_categories ADD COLUMN zbw511_plays VARCHAR(16) DEFAULT '0' COMMENT '播放量展示' AFTER zbw511_cover;
+ALTER TABLE zbw511_categories ADD COLUMN zbw511_like_count INT DEFAULT 0 COMMENT '收藏数' AFTER zbw511_plays;
+ALTER TABLE zbw511_categories ADD COLUMN zbw511_tags VARCHAR(64) DEFAULT '' COMMENT '标签，逗号分隔' AFTER zbw511_like_count;
+ALTER TABLE zbw511_categories ADD COLUMN zbw511_author VARCHAR(32) DEFAULT '' COMMENT '创建者' AFTER zbw511_tags;
+
+-- 2. 写入分类展示数据（8 条更新）
+UPDATE zbw511_categories SET zbw511_plays='982.4万', zbw511_like_count=128900, zbw511_tags='华语,流行',     zbw511_author='云音乐官方'   WHERE zbw511_code='hot';
+UPDATE zbw511_categories SET zbw511_plays='156.2万', zbw511_like_count=34210,  zbw511_tags='原创,独立',     zbw511_author='云村音乐人'   WHERE zbw511_code='cn';
+UPDATE zbw511_categories SET zbw511_plays='89.4万',  zbw511_like_count=18600,  zbw511_tags='新歌,首发',     zbw511_author='云音乐官方'   WHERE zbw511_code='new';
+UPDATE zbw511_categories SET zbw511_plays='432.7万', zbw511_like_count=56200,  zbw511_tags='说唱,中文',     zbw511_author='云音乐官方'   WHERE zbw511_code='rap';
+UPDATE zbw511_categories SET zbw511_plays='2023.0万',zbw511_like_count=45210,  zbw511_tags='华语,经典,无损', zbw511_author='银河190117'  WHERE zbw511_code='pl2026cn';
+UPDATE zbw511_categories SET zbw511_plays='860.5万', zbw511_like_count=23180,  zbw511_tags='个性推荐,每日更新', zbw511_author='私人雷达'  WHERE zbw511_code='plradar';
+UPDATE zbw511_categories SET zbw511_plays='312.6万', zbw511_like_count=9870,   zbw511_tags='爵士,轻音乐',   zbw511_author='咖啡馆主理人' WHERE zbw511_code='pljazz';
+UPDATE zbw511_categories SET zbw511_plays='1508.2万',zbw511_like_count=31450,  zbw511_tags='说唱,现场',     zbw511_author='天梯回响企划' WHERE zbw511_code='plrap2026';
+
+-- 3. 为 8 首代表性歌曲写入歌词（JSON 数组 [{t:秒,text:行}]）
+-- 完整 8 条 UPDATE 语句见 backend/sql/zbw511_init.sql 末尾「T3 追加」区块，逐字一致
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"日不落 - 蔡依林"}, ...]' WHERE zbw511_id = 1;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"来自天堂的魔鬼 - G.E.M.邓紫棋"}, ...]' WHERE zbw511_id = 2;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"后会无期 - G.E.M.邓紫棋"}, ...]' WHERE zbw511_id = 3;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"全息恋人 - 栒一鸣 Floscar"}, ...]' WHERE zbw511_id = 5;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"我们的爱 - 黄霄雲"}, ...]' WHERE zbw511_id = 7;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"秋天请假理由 - 阿YueYue"}, ...]' WHERE zbw511_id = 11;
+UPDATE zbw511_songs SET zbw511_lyrics = '[{"t":0,"text":"说唱巅峰对决2026 - 天梯回响企划"}, ...]' WHERE zbw511_id = 21;
+```
+
+说明：新建库直接执行 backend/sql/zbw511_init.sql 即可得到最新结构（已含上述字段与歌词）；已有库执行 backend/tools/migrate_t3.js 增量升级。

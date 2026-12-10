@@ -103,3 +103,34 @@
     "categoryDist": [ { "name": "热歌榜", "value": 10 } ] } }
 ```
 - 错误：未登录/失效 → `{ "code": 401, "msg": "未登录", "data": null }`
+
+## GET /api/playlist/list — 歌单列表
+- 时间：2026-12-10 | 方法：GET | 路径：`/api/playlist/list`
+- 请求参数：无
+- 响应示例：
+```json
+{ "code": 0, "msg": "ok", "data": { "list": [
+  { "dbId": 5, "id": "pl2026cn", "name": "华语经典顶流作品合集", "desc": "首首经典无损音质，一代人的青春前奏",
+    "cover": "images/covers/pl2.jpg", "plays": "2023.0万", "likeCount": 45210,
+    "tags": ["华语","经典","无损"], "author": "银河190117", "type": "playlist" }
+], "total": 4 } }
+```
+
+## GET /api/playlist/detail — 歌单详情（URL 传参 ?id=）
+- 时间：2026-12-10 | 方法：GET | 路径：`/api/playlist/detail`
+- 请求参数：`id`（歌单编码，如 pl2026cn）
+  - 示例：`GET /api/playlist/detail?id=pl2026cn`
+- 响应示例：
+```json
+{ "code": 0, "msg": "ok", "data": {
+  "playlist": { "dbId": 5, "id": "pl2026cn", "name": "华语经典顶流作品合集", "desc": "…",
+    "cover": "images/covers/pl2.jpg", "plays": "2023.0万", "likeCount": 45210,
+    "tags": ["华语","经典","无损"], "author": "银河190117", "type": "playlist" },
+  "songs": [ { "id": 25, "name": "行走的CD", "artist": "林俊杰", "album": "伟大的渺小",
+    "img": "images/channels/chan04.jpg", "plays": 2213000, "mv": 0, "duration": "04:02",
+    "tag": "", "tagType": "gray" } ] } }
+```
+- 错误：缺少 id → `{code:400}`；编码不存在 → `{code:404,"msg":"歌单不存在"}`
+
+## GET /api/song/detail 补充说明（T3）
+- 时间：2026-12-10 | 变更：`lyrics` 字段返回 JSON 字符串（如 `"[{\"t\":0,\"text\":\"…\"}]"`），前端 JSON.parse 后渲染歌词；`duration` 为 "mm:ss" 字符串
