@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  云音乐 · 正在播放页（按原型：半透明黑胶 + 沉浸背景 + 极简控制条）
+  云音乐 · 播放页（浅色黑胶唱机，按参考图 1:1）
   学号：24001010511  姓名：张博文  编写时间：2026-12-10  大模型：DeepSeek-V4.1-Flash
 -->
 <html lang="zh-CN">
@@ -12,44 +12,76 @@
 </head>
 <body data-page="player">
   <div id="zbw511_player_page">
-    <img id="zbw511_pbg" class="zbw511_plyr__bg" src="images/misc/mine-bg.jpg" alt="">
     <div class="zbw511_plyr__wrap">
       <!-- 顶栏：收起 / 标题 / 分享 -->
       <div class="zbw511_plyr__top">
         <button id="zbw511_pback" aria-label="收起"><svg class="zbw511-ic zbw511-ic--lg"><use href="#zh-i-down"></use></svg></button>
-        <div class="zbw511_plyr__title" id="zbw511_ptitle">正在播放</div>
+        <div class="zbw511_plyr__title" id="zbw511_ptitle">我喜欢的音乐</div>
         <button id="zbw511_pshare" aria-label="分享">
-          <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/><path d="M14 4h6v6"/><path d="M20 4l-8 8"/></svg>
+          <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 11a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>
         </button>
       </div>
 
-      <!-- 半透明黑胶唱片 -->
-      <div class="zbw511_vinyl-zone">
+      <!-- 黑胶唱机 -->
+      <div class="zbw511_tt">
+        <div class="zbw511_tt__plate"></div>
+        <div class="zbw511_tt__knob"><i></i></div>
         <div class="zbw511_vinyl" id="zbw511_vinyl">
           <div class="zbw511_vinyl__img"><img id="zbw511_vinylimg" src="images/covers/nowplaying.jpg" data-ph="封面" alt="封面"></div>
         </div>
+        <svg class="zbw511_tt__arm" viewBox="0 0 336 343" aria-hidden="true">
+          <defs>
+            <linearGradient id="zbw511_arm_metal" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#cbd3da"/><stop offset=".45" stop-color="#fafcfd"/><stop offset="1" stop-color="#c9d1d8"/>
+            </linearGradient>
+            <linearGradient id="zbw511_arm_weight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fdfefe"/><stop offset=".55" stop-color="#d7dde3"/><stop offset="1" stop-color="#edf0f3"/>
+            </linearGradient>
+          </defs>
+          <rect x="280" y="54" width="36" height="72" rx="18" fill="#eef1f4" stroke="#ffffff" stroke-width="1.5"/>
+          <rect x="286" y="8" width="46" height="27" rx="13.5" fill="url(#zbw511_arm_weight)" stroke="#e8ecf0"/>
+          <circle cx="323" cy="21" r="3.5" fill="#c3cbd2"/>
+          <rect x="298" y="33" width="15" height="18" rx="7" fill="#e6ebef"/>
+          <line x1="300" y1="52" x2="272" y2="254" stroke="url(#zbw511_arm_metal)" stroke-width="7" stroke-linecap="round"/>
+          <g transform="translate(246 250) rotate(-13)">
+            <rect x="0" y="0" width="32" height="14" rx="3" fill="#f9fbfc" stroke="#eef2f5"/>
+            <rect x="0" y="0" width="32" height="6.5" rx="3" fill="#e08a5a"/>
+            <circle cx="9" cy="10" r="1.8" fill="#b9c2ca"/>
+            <circle cx="17" cy="10" r="1.8" fill="#b9c2ca"/>
+            <rect x="31" y="8" width="16" height="3" rx="1.5" fill="#e8ecef"/>
+          </g>
+        </svg>
       </div>
 
       <!-- 歌曲信息 -->
       <div class="zbw511_plyr__meta">
-        <div class="zbw511_plyr__listeners"><i></i><span id="zbw511_plisteners">698人</span></div>
-        <div class="zbw511_plyr__titlerow">
-          <div class="zbw511_plyr__name" id="zbw511_pname">日不落</div>
-          <span class="zbw511_plyr__vip" id="zbw511_pvip" hidden>VIP</span>
+        <div class="zbw511_plyr__tags">
+          <span class="zbw511_plyr__listeners"><i></i><span id="zbw511_plisteners">571人</span></span>
+          <button class="zbw511_plyr__video">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>
+            视频
+          </button>
         </div>
-        <div class="zbw511_plyr__subrow">
-          <div class="zbw511_plyr__artist">
-            <span id="zbw511_partist">蔡依林 · Love Life</span>
-            <svg class="zbw511-ic zbw511-ic--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+        <div class="zbw511_plyr__songrow">
+          <div class="zbw511_plyr__leftcol">
+            <div class="zbw511_plyr__titlerow">
+              <div class="zbw511_plyr__name" id="zbw511_pname">给你一瓶魔法药水</div>
+              <span class="zbw511_plyr__vip" id="zbw511_pvip">VIP</span>
+            </div>
+            <div class="zbw511_plyr__artistrow">
+              <span class="zbw511_plyr__artist" id="zbw511_partist">告五人</span>
+              <button class="zbw511_plyr__follow">关注</button>
+            </div>
           </div>
           <div class="zbw511_plyr__social">
             <button id="zbw511_plike" aria-label="收藏">
               <svg class="zbw511-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-9.5-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.5 6c-2 4.3-9.5 9-9.5 9z"/></svg>
-              <span id="zbw511_plikecount">650w+</span>
+              <span id="zbw511_plikecount">999w+</span>
             </button>
-            <button id="zbw511_pcomment" aria-label="评论">
-              <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 4H4v12h10l6 4V4z"/></svg>
-              <span id="zbw511_pcmtcount">3w+</span>
+            <button class="zbw511_plyr__avatar" id="zbw511_pcomment" aria-label="歌手评论">
+              <img id="zbw511_pavatar" src="images/covers/nowplaying.jpg" alt="">
+              <span>歌手评论</span>
+              <b hidden id="zbw511_pcmtcount">3w+</b>
             </button>
           </div>
         </div>
@@ -62,13 +94,13 @@
           <i class="zbw511_progress__knob" id="zbw511_pknob"></i>
         </div>
         <div class="zbw511_time">
-          <span id="zbw511_tcur">0:00</span>
+          <span id="zbw511_tcur">00:04</span>
           <span class="zbw511_time__quality">极高音质 · 智能音效</span>
-          <span id="zbw511_tdur">3:48</span>
+          <span id="zbw511_tdur">04:18</span>
         </div>
         <div class="zbw511_plyr__btns">
           <button id="zbw511_pshuffle" aria-label="随机播放">
-            <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4l3 3-3 3"/><path d="M17 14l3 3-3 3"/><path d="M4 7h3c2 0 3 1 4 2.5l4 5c1 1.5 2 2.5 4 2.5"/><path d="M4 17h3c2 0 3-1 4-2.5"/></svg>
+            <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l3 3-3 3"/><path d="M16 14l3 3-3 3"/><path d="M4 7h2.8c1.8 0 2.8 1 3.8 2.4l3.2 5.2c1 1.4 2 2.4 3.8 2.4H19"/><path d="M4 17h2.8c1.8 0 2.8-1 3.8-2.4"/></svg>
           </button>
           <button id="zbw511_pprev" aria-label="上一首">
             <svg class="zbw511-ic zbw511-ic--lg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.2v14H6z"/><path d="M20 5v14L9.2 12z"/></svg>
@@ -78,13 +110,13 @@
             <svg class="zbw511-ic zbw511-ic--lg" viewBox="0 0 24 24" fill="currentColor"><path d="M15.8 5H18v14h-2.2z"/><path d="M4 5v14l10.8-7z"/></svg>
           </button>
           <button id="zbw511_plist2" aria-label="播放列表">
-            <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h12M4 12h12M4 17h8"/><path d="M18 18.5a2 2 0 1 1-2-2V11"/></svg>
+            <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h11M4 12h11M4 17h7"/><circle cx="18" cy="17" r="1.6" fill="currentColor" stroke="none"/><path d="M19.6 17V9.5l-4 1"/></svg>
           </button>
         </div>
         <div class="zbw511_plyr__extras">
           <button aria-label="设备"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></button>
-          <button aria-label="评论"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 4H4v12h10l6 4V4z"/></svg></button>
-          <button id="zbw511_plyric" aria-label="歌词"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 14v-4M8 17V7M12 19V5M16 16V8M20 13v-2"/></svg></button>
+          <button aria-label="反馈"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c2.2 2 3.4 4.2 3.4 6.4 0 2-1.5 3.6-3.4 3.6s-3.4-1.6-3.4-3.6C8.6 7.2 9.8 5 12 3z"/><path d="M10.6 13l-1 3.4M13.4 13l1 3.4M8.8 19.8h6.4"/></svg></button>
+          <button id="zbw511_plyric" aria-label="歌词"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M20 12c0 4-3.6 6.5-8 6.5-1 0-2-.1-2.9-.4L5 20l1.2-3.2C4.8 15.6 4 13.9 4 12c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z"/></svg></button>
           <button id="zbw511_pinfo" aria-label="歌曲信息"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>
           <button id="zbw511_pmore" aria-label="更多"><svg class="zbw511-ic"><use href="#zh-i-more"></use></svg></button>
         </div>

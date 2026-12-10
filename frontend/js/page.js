@@ -339,8 +339,8 @@
       if (zbw511Prev.name === s.name) t = zbw511Prev.t || 0;
       document.title = s.name + ' - ' + s.artist + '-24001010511-张博文';
       $('#zbw511_ptitle').textContent = zbw511HeartMode ? '心动模式' : '正在播放';
-      $('#zbw511_pbg').src = d.song.bg; $('#zbw511_pbg').addEventListener('error', function () { this.style.display = 'none'; });
       $('#zbw511_vinylimg').src = s.cover;
+      $('#zbw511_pavatar').src = s.cover;
       $('#zbw511_pname').textContent = s.name;
       $('#zbw511_partist').textContent = s.artist + ' · ' + (s.album || '单曲');
       /* 收听人数 / 红心 / 评论数：由播放量推算（保证每首歌数值不同） */
@@ -354,7 +354,7 @@
       }).join('') : '<div class="zbw511_lyr__line is-cur" data-t="0" data-i="0">暂无歌词</div>';
       /* --- 唱片旋转 + 播放/暂停 --- */
       var vinyl = $('#zbw511_vinyl'), main = $('#zbw511_pmain');
-      function fmtT(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+      function fmtT(sec) { sec = Math.max(0, Math.round(sec)); return ('0' + Math.floor(sec / 60)).slice(-2) + ':' + ('0' + (sec % 60)).slice(-2); }
       var fill = $('#zbw511_pfill'), knob = $('#zbw511_pknob'), cur = $('#zbw511_tcur'), dur = $('#zbw511_tdur');
       dur.textContent = fmtT(s.dur || d.song.duration);
       function tick() {
