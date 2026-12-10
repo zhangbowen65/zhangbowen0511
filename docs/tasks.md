@@ -30,6 +30,11 @@
 - 前端运行方式变为 `npm start`（backend 启动后 http://localhost:8511/）
 - 验收要点：`npm start` 后页面数据来自 /api 接口（Network 可见）；MySQL 表有测试数据；接口响应格式统一
 
+### T3b 每日推荐页（新增，2026-12-10）— ✅ 编码完成，待人工验收
+- 新建 frontend/daily.html，按用户提供的网易云「每日推荐」截图 1:1 还原
+- 歌曲来自接口 GET /api/song/daily（12 首 + 角标），无接口时回退 data/daily.json
+- 首页第一张竖版卡入口；验收清单一：docs/acceptance-T3b.md，审查：docs/review-T3b.md
+
 ### T3 详情页 URL 传参 — ✅ 编码完成，待人工验收
 - playlist.html 改为 `playlist.html?id=xx`，URLSearchParams 解析后调详情接口（Supabase 按主键查询）
 - player.html 改为 `player.html?id=xx`，按 id 加载歌曲信息与歌词

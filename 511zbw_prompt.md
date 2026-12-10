@@ -60,3 +60,14 @@
   5. 全站入口带 id：首页（竖卡/推荐/签名照）、音乐页（轮播/甄选歌单/新歌）、榜单（封面/全部播放）、我的页歌单行、搜索页（结果/相关歌单）；player.html 上一首/下一首改为按 id 跳转
   6. 修复：首页推荐丢 id、音乐页歌单无 id、搜索映射丢 id
   7. 文档：zbw_interface.md、zbw_database.md 追加记录；新建 docs/review-T3.md
+
+## 2026-12-10 | 模型：DeepSeek-V4.1-Flash
+- 提示词内容：这是每日推荐里面的样子 要一比一还原 歌是从接口输出的（附 4 张网易云每日推荐截图）
+- 产出与修改：
+  1. 验收清单先行：新建 docs/acceptance-T3b.md（16 条人工验收 + 3 条机器自查）
+  2. 后端：新增 GET /api/song/daily（返回当天日期 day/month + 按热度 12 首 + 角标），migrate_daily.js 补充 12 首角标并纠正 id 错位
+  3. 前端：新建 frontend/daily.html（渐变头部、日期大字、分段切换、历史日推 VIP、播放全部、12 行角标列表、底部提示条、悬浮迷你播放条），style.css 新增每日推荐样式段
+  4. page.js 新增 pageDaily：接口渲染、标签配色、行内播放/更多、播放全部、迷你播放条状态同步；首页第一张竖卡改为进入 daily.html
+  5. 兜底：新增 frontend/data/daily.json（与接口结构一致）
+  6. 数据修正：说唱巅峰对决2026 歌词/角标归属 id 27，硬核说唱革命 id 28，误标歌曲 21/22/25 恢复
+  7. 文档：zbw_interface.md、zbw_database.md、README 页面清单更新；新建 docs/review-T3b.md
