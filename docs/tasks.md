@@ -67,10 +67,10 @@
 - README 更新（新增页面、运行步骤、发布链接占位）
 - 验收要点：图标正常显示且 ≥3 处；文档与代码一致
 
-### T8 自查 + Git + 发布
-- 按指导书 20 项评分标准逐项自查，输出自查清单
+### T8 自查 + Git + 发布（自查与复盘完成，待视频/报告/在线发布）
+- 按指导书 20 项评分标准逐项自查，输出自查清单（docs/acceptance-T8.md）
 - 指导用户 Git：music/ 内 `git init`，按 feat/docs/fix 分 ≥5 次提交，推送 GitHub/Gitee 公开仓库
-- 发布：前端可发布至 GitHub Pages / Vercel（数据在 Supabase 在线，满足"数据库、后台、前端均在线"）
+- 发布：完整功能部署 Node 主机 + 云 MySQL（Railway/Render 等）；仅静态预览可发布 GitHub Pages / Vercel 的 frontend/（接口自动回退本地 JSON）
 - 输出 docs/retrospective.md 复盘文档
 - 提醒用户录制演示视频（MP4，1~3 分钟）与撰写报告
 

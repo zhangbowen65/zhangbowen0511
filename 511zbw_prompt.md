@@ -203,3 +203,13 @@
   5. 验收先行：新建 docs/acceptance-T7.md（字体加载、≥3 处使用、文档、回归四组清单）
   6. 自测：三个字体文件与 5 个页面 HTTP 200；document.fonts 状态 loaded；首页/我的页/展示页浏览器验证图标正常、375px 无横向溢出、控制台无报错；page.js 语法检查通过、全站无 CDN 字体引用
   7. 输出 docs/review-T7.md
+
+## 2026-12-10（补充 17）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：好的，提交 T7 并继续 T8
+- 产出与修改：
+  1. Git 提交 T7：c612864 feat(iconfont)，17 个文件（字体 5 个 + 页面 5 个 + 文档 7 个）
+  2. T8 自查先行：新建 docs/acceptance-T8.md，按 20 项评分标准逐项核对并附证据（命名/页面/适配/CSS3/JS/本地存储/URL 传参/登录注册/加密/后台 CRUD/鉴权/图表/LLM/数据库/接口/静态资源/iconfont/文档与 Git）
+  3. 机器自查：14 页与字体 HTTP 200；7 个前台接口 code=0；无 token 管理接口 401、admin 登录后统计 songs=97/cats=10/users=9；文件头全部含学号与时间；全站无外链资源；URLSearchParams 6 处；localStorage 键 2 个；sha256/token/ECharts 本地引用均命中；提示词 27 条；提交 29 次
+  4. 新建 docs/retrospective.md 复盘（计划执行/关键决策/难点/质量保障/不足/后续）
+  5. README 增加「演示脚本建议」「在线部署说明」，工程文档补充 acceptance-T8 与 retrospective
+  6. 待用户完成：演示视频、课程报告、在线部署平台确认

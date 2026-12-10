@@ -83,15 +83,30 @@ npm start
 - API_BASE：接口基地址，留空则同源走 `/api`；file:// 打开时自动指向 `http://127.0.0.1:8511/api`
 - 任何 LLM 私密密钥不写入前端，仅可存于 backend/.env 由后端转发
 
+## 演示脚本建议（录制 1~3 分钟）
+
+1. 首页：竖卡横滑 → 点「每日推荐」进入 32 首列表 → 切换风格/筛选。
+2. 搜索：输入关键词 → 结果列表 → 清空输入展示搜索历史（时钟字体图标）→ 清空历史。
+3. 歌单/播放：进入 `playlist.html?id=pl2026cn` → 点红心并刷新（localStorage 持久化）→ 进入播放页看黑胶与歌词。
+4. 登录：注册校验 → 登录 → 我的页显示用户信息 → 退出。
+5. 后台：未登录访问 admin.html 被拦截 → 登录后看仪表盘图表 → 歌曲新增/编辑/删除/搜索/分页。
+6. iconfont：打开 iconfont-demo.html 展示字体与 SVG 双方案。
+
+## 在线部署说明
+
+- 完整功能需 Node.js + MySQL：可部署 Railway / Render（Node 服务）+ 云 MySQL，设置环境变量 DB_HOST/DB_USER/DB_PASSWORD/DB_NAME 与 PORT。
+- 仅静态预览：可部署 GitHub Pages / Vercel 的 `frontend/`，接口不可用时页面自动回退 `data/*.json`（后台管理与真实增删改查不可用）。
+- 部署完成后把访问地址补充到本节下方。
+
 ## 工程文档
 
 - 项目规则：agents.md（命名约定/目录约定/代码风格，所有类名、id、JS 变量以 zbw511_ 开头）
 - 需求规格：docs/spec.md（含差距分析与已确认决策）
 - 任务清单：docs/tasks.md（T1~T8）
-- 各任务验收清单：docs/acceptance-T*.md
+- 各任务验收清单：docs/acceptance-T*.md（T8 为 20 项评分自查清单）
 - 代码审查报告：docs/review-T*.md
 - 提示词记录：511zbw_prompt.md（只追加、不覆盖）
 - 接口文档：docs/interface.md（汇总版，全部接口请求/响应示例）；backend/zbw_interface.md（按时间追加的原始记录）
 - 数据库文档：backend/zbw_database.md（建表 SQL + 测试数据，可重建数据库）
-- 项目复盘（规划）：docs/retrospective.md
+- 项目复盘：docs/retrospective.md
 - 发布链接：https://gitee.com/zhang--bowen/music-511zbw （公开仓库，可 clone）
