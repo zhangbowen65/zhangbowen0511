@@ -345,7 +345,7 @@
       $('#zbw511_partist').textContent = s.artist + ' · ' + (s.album || '单曲');
       /* 收听人数 / 红心 / 评论数：由播放量推算（保证每首歌数值不同） */
       var zbw511Plays = d.song.plays || 6980000;
-      $('#zbw511_plisteners').textContent = zbw511FmtNum(zbw511Plays) + '人';
+      $('#zbw511_plisteners').textContent = Math.max(1, Math.round(zbw511Plays / 10000)) + '人';
       $('#zbw511_plikecount').textContent = zbw511FmtNum(Math.round(zbw511Plays * 0.65)) + '+';
       $('#zbw511_pcmtcount').textContent = zbw511FmtNum(Math.round(zbw511Plays * 0.03)) + '+';
       $('#zbw511_pvip').hidden = !(d.song.tag === 'VIP');

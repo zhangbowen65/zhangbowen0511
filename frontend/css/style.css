@@ -235,8 +235,13 @@ input { font-family: inherit; border: 0; outline: none; }
 @keyframes zbw511-beat { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 70% { transform: scale(.85); } 100% { transform: scale(1); } }
 
 /* ---------- 播放页（沉浸式半透明黑胶，按原型 1:1） ---------- */
-#zbw511_player_page { position: fixed; inset: 0; z-index: 90; background: #243441; overflow: hidden; }
-.zbw511_plyr__bg { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(34px) brightness(.5) saturate(1.15); transform: scale(1.12); }
+#zbw511_player_page { position: fixed; inset: 0; z-index: 90; overflow: hidden;
+  background:
+    radial-gradient(240px 180px at 84% 10%, rgba(237,159,110,.9), transparent 70%),
+    radial-gradient(300px 240px at 8% 26%, rgba(206,198,210,.55), transparent 72%),
+    radial-gradient(280px 230px at 90% 76%, rgba(214,194,186,.55), transparent 72%),
+    linear-gradient(180deg, #e6bda7 0%, #b9ced8 40%, #7fa6bd 64%, #3c6076 100%); }
+.zbw511_plyr__bg { display: none; }
 .zbw511_plyr__wrap { position: relative; height: 100%; max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; color: #fff; padding: 0 16px; }
 .zbw511_plyr__top { display: flex; align-items: center; justify-content: space-between; padding: 14px 0 0; height: 44px; }
 .zbw511_plyr__title { flex: 1; text-align: center; font-size: 14.5px; font-weight: 500; color: rgba(255,255,255,.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -245,17 +250,17 @@ input { font-family: inherit; border: 0; outline: none; }
 .zbw511_vinyl {
   width: min(76vw, 320px); aspect-ratio: 1; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; position: relative;
-  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.30) 0 30%, rgba(255,255,255,.10) 30.5% 31%, rgba(255,255,255,.22) 31.5% 32%, rgba(255,255,255,.08) 32.5% 33%, rgba(255,255,255,.20) 33.5% 34%, rgba(255,255,255,.06) 34.5% 100%);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.22), 0 14px 44px rgba(0,0,0,.35);
+  background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.20) 0 38%, rgba(255,255,255,.16) 38.5% 39%, rgba(255,255,255,.10) 39.5% 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 16px 46px rgba(30,50,70,.28);
 }
 .zbw511_vinyl::before {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
-  background: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.20) 0 1px, rgba(255,255,255,.05) 1px 5px, rgba(255,255,255,.14) 5px 6px, rgba(255,255,255,.02) 6px 11px);
-  -webkit-mask: radial-gradient(circle, transparent 0 31%, #000 32% 100%);
-  mask: radial-gradient(circle, transparent 0 31%, #000 32% 100%);
+  background: repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.30) 0 1px, rgba(255,255,255,.06) 1px 5px, rgba(255,255,255,.20) 5px 6px, rgba(255,255,255,.02) 6px 11px);
+  -webkit-mask: radial-gradient(circle, transparent 0 38%, #000 39% 100%);
+  mask: radial-gradient(circle, transparent 0 38%, #000 39% 100%);
 }
 .zbw511_vinyl.is-spin { animation: zbw511-spin 16s linear infinite; }
-.zbw511_vinyl__img { width: 42%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 3px solid rgba(255,255,255,.45); position: relative; z-index: 1; }
+.zbw511_vinyl__img { width: 39%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 3px solid rgba(255,255,255,.45); position: relative; z-index: 1; }
 .zbw511_vinyl__img img { width: 100%; height: 100%; object-fit: cover; }
 .zbw511_plyr__meta { padding: 4px 2px 0; }
 .zbw511_plyr__listeners { font-size: 11.5px; color: rgba(255,255,255,.6); display: flex; align-items: center; gap: 5px; }
@@ -547,4 +552,11 @@ input { font-family: inherit; border: 0; outline: none; }
 .zbw511_daily__sheetacts svg { width: 22px; height: 22px; color: #7c7c7c; }
 
 .zbw511_plyr__extras button { color: rgba(255,255,255,.62); }
-.zbw511_plyr__extras .zbw511-ic { fill: none; stroke: currentColor; }
+
+
+.zbw511-ic--line { fill: none; stroke: currentColor; }
+.zbw511_plyr__artist svg { fill: none; stroke: currentColor; opacity: .6; width: 14px; height: 14px; }
+.zbw511_plyr__ctrl { text-shadow: 0 1px 6px rgba(20,40,60,.35); }
+#zbw511_player_page svg[fill="none"] { fill: none; stroke: currentColor; }
+.zbw511_vinyl { width: min(71vw, 318px); }
+.zbw511_plyr__artist #zbw511_partist { overflow: hidden; text-overflow: ellipsis; }
