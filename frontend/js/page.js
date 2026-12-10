@@ -56,7 +56,23 @@
 
   /* ================= 首页 index：推荐界面 1:1 ================= */
   function pageHome() {
-    ZH.fetchJSON('data/home.json').then(function (d) {
+    /* 本地 home.json 提供静态结构（竖版卡/签名照）；推荐歌曲走接口 /api/song/list */
+    ZH.fetchJSON('data/home.json').then(function (base) {
+      var d = base;
+      zbw511API.getData('/song/list?category=hot&size=3').then(function (res) {
+        if (res.code === 0 && res.data && res.data.list && res.data.list.length) {
+          d.recommends = res.data.list.map(function (s) {
+            return { img: s.img, name: s.name, artist: s.artist, tag: s.tag, tagType: s.tagType };
+          });
+          console.log('[zbw511] 首页推荐歌曲来自接口 /api/song/list，共 ' + res.data.total + ' 首可选');
+        } else {
+          console.log('[zbw511] 首页推荐歌曲使用本地兜底数据');
+        }
+        renderHome(d);
+      });
+    }).catch(function (err) { ZH.toast(err.message + '（请用本地服务器打开）'); });
+  }
+  function renderHome(d) {
       /* 三张竖版大卡：整卡截图 1:1（文字与渐变已含在图内） */
       $('#zbw511_vcards').innerHTML = d.vcards.map(function (c) {
         return '<a class="zbw511_vcard" href="playlist.html"><img src="' + ZH.esc(c.img) + '" data-ph="' + ZH.esc(c.title) + '" alt="' + ZH.esc(c.title) + '"></a>';
@@ -68,7 +84,6 @@
       /* 赢说唱巅峰 Rapper 签名照：大图 */
       $('#zbw511_poster').innerHTML = '<a href="playlist.html"><img src="' + ZH.esc(d.poster.img) + '" data-ph="签名照" alt="' + ZH.esc(d.poster.title) + '"></a>';
       $('#zbw511_home_skeleton').remove();
-    }).catch(function (err) { ZH.toast(err.message + '（请用本地服务器打开）'); });
   }
 
   /* ================= 音乐频道页 music：音乐界面 1:1 ================= */
@@ -130,7 +145,9 @@
   /* ================= 榜单页 chart ================= */
   function pageChart() {
     var data, curId = 'hot';
-    ZH.fetchJSON('data/chart.json').then(function (d) {
+    /* 榜单数据走接口 /api/chart/list，接口不可用时回退本地 JSON */
+    zbw511API.getData('/chart/list', 'data/chart.json').then(function (res) {
+      var d = res.data;
       data = d.charts;
       /* --- 榜单 tab 切换 + 列表重渲染 --- */
       var tabs = $('#zbw511_ctabs');
@@ -301,8 +318,24 @@
   /* ================= 搜索页 search：搜索音乐界面 1:1 ================= */
   function pageSearch() {
     var d;
-    ZH.fetchJSON('data/search.json').then(function (data) {
-      d = data;
+    ZH.fetchJSON('data/search.json').then(function (base) {
+      d = base;
+      /* 曲库走真实接口 /api/song/list，接口不可用时自动回退本地 JSON */
+      zbw511API.getData('/song/list?size=30').then(function (res) {
+        if (res.code === 0 && res.data && res.data.list && res.data.list.length) {
+          d.songs = res.data.list.map(function (s) {
+            return { name: s.name, artist: s.artist, album: s.album, img: s.img };
+          });
+          console.log('[zbw511] 搜索页曲库来自接口 /api/song/list，共 ' + res.data.total + ' 首');
+        } else {
+          console.log('[zbw511] 搜索页曲库使用本地兜底数据');
+        }
+        initSearchUI(d);
+      });
+    }).catch(function (err) { ZH.toast(err.message); });
+  }
+  /* 搜索页 UI 初始化（曲库就绪后调用） */
+  function initSearchUI(d) {
       var input = $('#zbw511_q'), sug = $('#zbw511_sug'), result = $('#zbw511_result'), chan = $('#zbw511_chan');
       /* 默认视图：双列频道大图 1:1（整卡截图，文字渐变已含在图内） */
       chan.innerHTML = d.channels.map(function (c, i) {
@@ -355,7 +388,6 @@
       }
       $('#zbw511_go').addEventListener('click', doSearch);
       input.addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
-    }).catch(function (err) { ZH.toast(err.message); });
   }
 
   /* ================= 我的 mine：我的界面 1:1 ================= */

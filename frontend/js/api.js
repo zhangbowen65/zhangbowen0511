@@ -1,150 +1,104 @@
 /* ============================================================
-   云音乐 · 数据接口封装 api.js
-   姓名：张博文  编写时间：2026-12-07
-   职责：统一封装 Supabase REST (PostgREST) 调用，
-        对外输出 zbw511API.query() / zbw511API.isOnline()，
-        响应统一为 { code: 0, message: "ok", data: ... }；
-        未配置或请求失败时返回 code 非 0，由调用方回退本地 JSON。
+   云音乐 · 数据接口封装 api.js（Express 版）
+   姓名：张博文 | 学号：24001010511
+   时间：2026-12-07 | 大模型：GLM-5.3-Flash
+   职责：统一封装后端 /api 接口（Express + MySQL），
+        响应统一为 { code: 0, msg: "ok", data: ... }（code=0 成功）；
+        接口不可用或 file:// 打开时由调用方回退本地 JSON 兜底；
+        登录 token 存 sessionStorage，受限接口自动携带请求头。
    纯原生 JavaScript，未使用任何第三方库
    ============================================================ */
 (function () {
   "use strict";
 
-  var cfg = window.zbw511_CONFIG || { SUPABASE_URL: "", SUPABASE_ANON_KEY: "" };
+  var cfg = window.zbw511_CONFIG || { API_BASE: "", SERVER_PORT: 8511 };
+  var TOKEN_KEY = "zbw511_token";
 
-  /* 是否已配置 Supabase（决定走在线接口还是本地兜底） */
-  function isOnline() {
-    return !!(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY);
+  /* 接口基地址：http(s) 页面同源走 /api；file:// 打开直连本地后端 */
+  function zbw511ApiBase() {
+    if (cfg.API_BASE) return cfg.API_BASE;
+    if (location.protocol === "http:" || location.protocol === "https:") return "/api";
+    return "http://127.0.0.1:" + (cfg.SERVER_PORT || 8511) + "/api";
   }
 
-  /* 统一响应包装 */
-  function envelope(code, message, data) {
-    return { code: code, message: message, data: data };
-  }
+  /* ---------- 登录态 token（sessionStorage，关闭标签页即失效） ---------- */
+  function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ""; }
+  function setToken(t) { sessionStorage.setItem(TOKEN_KEY, t); }
+  function clearToken() { sessionStorage.removeItem(TOKEN_KEY); }
 
-  /* 统一头部：apikey 必带；写操作由调用方追加 Authorization（登录 token） */
-  function baseHeaders(token) {
-    var h = {
-      "apikey": cfg.SUPABASE_ANON_KEY,
-      "Content-Type": "application/json"
-    };
-    h["Authorization"] = "Bearer " + (token || cfg.SUPABASE_ANON_KEY);
-    return h;
-  }
-
-  /* PostgREST 查询参数序列化：{ select:"*", limit:10, offset:0, name:"ilike.*x*" } */
-  function buildQuery(params) {
-    if (!params) return "";
-    var parts = [];
-    Object.keys(params).forEach(function (k) {
-      if (params[k] !== undefined && params[k] !== null && params[k] !== "") {
-        parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k]));
-      }
-    });
-    return parts.length ? "?" + parts.join("&") : "";
-  }
-
-  /* 解析 Content-Range 中的总数（配合 Prefer: count=exact） */
-  function parseTotal(xhr) {
-    var range = xhr.getResponseHeader("content-range"); // 形如 0-9/35
-    if (range && range.indexOf("/") > -1) {
-      var n = parseInt(range.split("/")[1], 10);
-      if (!isNaN(n)) return n;
-    }
-    return null;
-  }
-
-  /* 通用 REST 查询：GET {url}/rest/v1/{table}{query}
-     返回 envelope；data = { list: [...], total: n } */
-  function query(table, params, token) {
-    if (!isOnline()) {
-      return Promise.resolve(envelope(-1, "未配置 Supabase", null));
-    }
-    var url = cfg.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + table + buildQuery(params);
-    var headers = baseHeaders(token);
-    headers["Prefer"] = "count=exact";
-    return fetch(url, { headers: headers }).then(function (res) {
-      if (res.status === 401 || res.status === 403) {
-        return envelope(401, "未登录或无权限", null);
-      }
-      if (!res.ok) {
-        return envelope(res.status, "接口请求失败 " + res.status, null);
-      }
-      return res.json().then(function (list) {
-        var total = parseTotal(res);
-        return envelope(0, "ok", { list: list || [], total: total === null ? (list || []).length : total });
-      });
-    }).catch(function (err) {
-      console.error("[zbw511API] query failed:", err);
-      return envelope(-2, "网络错误", null);
-    });
-  }
-
-  /* 写操作：POST / PATCH / DELETE，必须携带登录 token */
-  function write(table, method, body, queryStr, token) {
-    if (!isOnline()) {
-      return Promise.resolve(envelope(-1, "未配置 Supabase", null));
-    }
-    if (!token) {
-      return Promise.resolve(envelope(401, "未登录", null));
-    }
-    var url = cfg.SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + table + (queryStr || "");
-    return fetch(url, {
-      method: method || "POST",
-      headers: baseHeaders(token),
-      body: body ? JSON.stringify(body) : undefined
+  /* ---------- 通用请求：返回统一 envelope ---------- */
+  function request(path, opts) {
+    opts = opts || {};
+    var headers = { "Content-Type": "application/json" };
+    /* 受限接口自动携带 token 请求头 zbw511-token */
+    if (opts.auth !== false && getToken()) headers["zbw511-token"] = getToken();
+    return fetch(zbw511ApiBase() + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
     }).then(function (res) {
-      if (res.status === 401 || res.status === 403) {
-        return envelope(401, "未登录或无权限", null);
-      }
-      if (!res.ok && res.status !== 204) {
-        return envelope(res.status, "写操作失败 " + res.status, null);
-      }
-      return envelope(0, "ok", null);
+      return res.json();
     }).catch(function (err) {
-      console.error("[zbw511API] write failed:", err);
-      return envelope(-2, "网络错误", null);
+      /* 无 /api 服务时（静态托管、file:// 等）不抛错，交由调用方兜底 */
+      console.log("[zbw511API] " + path + " 接口不可用：" + err.message);
+      return { code: -2, msg: "接口不可用", data: null };
     });
   }
 
-  /* Supabase Auth：注册 / 登录（T4 使用） */
-  function authSignup(email, password) {
-    if (!isOnline()) return Promise.resolve(envelope(-1, "未配置 Supabase", null));
-    return fetch(cfg.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/signup", {
+  /* ---------- 页面取数：优先接口，失败回退本地 JSON ----------
+     返回 { code, msg, data, source: 'api' | 'local' }；
+     本地兜底复用 common.js 的 ZH.fetchJSON（file:// 走 mock.js）；
+     未提供 fallbackUrl 时返回 code=-2，由调用方使用已加载的本地数据 */
+  function getData(path, fallbackUrl) {
+    return request(path).then(function (res) {
+      if (res && res.code === 0 && res.data) {
+        console.log("[zbw511API] " + path + " ← 接口返回:", res.data);
+        return { code: 0, msg: "ok", data: res.data, source: "api" };
+      }
+      if (!fallbackUrl) {
+        console.log("[zbw511API] " + path + " 接口不可用，使用页面本地兜底数据");
+        return { code: -2, msg: "接口不可用", data: null, source: "local" };
+      }
+      return window.ZH.fetchJSON(fallbackUrl).then(function (local) {
+        console.log("[zbw511API] " + fallbackUrl + " ← 本地兜底数据");
+        return { code: 0, msg: "ok", data: local, source: "local" };
+      }).catch(function (err) {
+        console.error("[zbw511API] 本地兜底数据加载失败 " + fallbackUrl + ":", err.message);
+        return { code: -3, msg: "兜底数据不可用", data: null, source: "local" };
+      });
+    });
+  }
+
+  /* ---------- 注册（T4 登录注册页使用） ---------- */
+  function register(username, password, nickname) {
+    return request("/user/register", {
       method: "POST",
-      headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, password: password })
-    }).then(function (res) { return res.json().then(function (j) {
-      if (j.error || j.msg) return envelope(-3, j.msg || j.error || "注册失败", null);
-      return envelope(0, "ok", j);
-    }); }).catch(function (err) {
-      console.error("[zbw511API] signup failed:", err);
-      return envelope(-2, "网络错误", null);
+      auth: false,
+      body: { username: username, password: password, nickname: nickname }
     });
   }
 
-  function authLogin(email, password) {
-    if (!isOnline()) return Promise.resolve(envelope(-1, "未配置 Supabase", null));
-    return fetch(cfg.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/token?grant_type=password", {
+  /* ---------- 登录：成功后保存 token（刷新保持登录态） ---------- */
+  function login(username, password) {
+    return request("/user/login", {
       method: "POST",
-      headers: { "apikey": cfg.SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, password: password })
-    }).then(function (res) { return res.json().then(function (j) {
-      if (!res.ok) return envelope(res.status, j.error_description || j.msg || "登录失败", null);
-      return envelope(0, "ok", j);
-    }); }).catch(function (err) {
-      console.error("[zbw511API] login failed:", err);
-      return envelope(-2, "网络错误", null);
+      auth: false,
+      body: { username: username, password: password }
+    }).then(function (res) {
+      if (res.code === 0 && res.data && res.data.token) setToken(res.data.token);
+      return res;
     });
   }
 
-  /* 对外接口 */
+  /* ---------- 对外接口 ---------- */
   window.zbw511API = {
-    isOnline: isOnline,
-    query: query,
-    write: write,
-    authSignup: authSignup,
-    authLogin: authLogin,
-    config: cfg
+    apiBase: zbw511ApiBase,
+    request: request,
+    getData: getData,
+    register: register,
+    login: login,
+    getToken: getToken,
+    setToken: setToken,
+    clearToken: clearToken
   };
 })();

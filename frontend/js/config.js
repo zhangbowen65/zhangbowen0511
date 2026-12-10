@@ -1,12 +1,14 @@
 /* ============================================================
-   云音乐 · 后端配置 config.js
-   姓名：张博文  编写时间：2026-12-07
-   用法：在 Supabase Dashboard → Project Settings → API 中获取
-        Project URL 与 anon public key，填入下面两个空字符串。
-   注意：anon key 是 Supabase 设计上可公开的密钥（配合 RLS 策略），
-        不是服务端密钥；LLM 等私密 API Key 不允许写在此文件。
+   云音乐 · 前端配置 config.js
+   姓名：张博文 | 学号：24001010511
+   时间：2026-12-07 | 大模型：GLM-5.3-Flash
+   后端为 Express + MySQL（http://localhost:8511）。
+   API_BASE 留空 = 与页面同源走 /api（npm start 后的推荐用法）；
+   通过 file:// 直接打开时由 api.js 自动降级为
+   http://127.0.0.1:8511/api，仍不可用则回退本地 JSON 兜底。
+   注意：任何私密密钥（如 LLM API Key）不允许写在本文件。
    ============================================================ */
 window.zbw511_CONFIG = {
-  SUPABASE_URL: "",      // 例如 https://xxxxxxxx.supabase.co
-  SUPABASE_ANON_KEY: ""  // anon public key
+  API_BASE: "",       // 例如 "http://127.0.0.1:8511/api"，留空自动判断
+  SERVER_PORT: 8511   // 学号后三位 511 → 固定端口
 };
