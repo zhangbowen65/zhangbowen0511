@@ -89,3 +89,7 @@
   2. 输出到 frontend/images/daily/daily01.jpg … daily32.jpg，按截图顺序对应歌曲
   3. 数据库 32 条封面 UPDATE、data/daily.json 由接口输出重建、init SQL 追加封面映射
   4. 复测：32 张封面全部加载、无 404、控制台无 error
+
+## 2026-12-10（补充 3）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：超清母带的字颜色不对
+- 产出与修改：按原型放大取色校正每日推荐角标：VIP 红字(#e23a35)+浅红描边(#f0cfcb)+透明底；超清母带 金字(#c69a4f)+浅金描边(#e9d8b4)；粉色角标红字(#e9433d)+浅粉底(#fdecea)；圆角 4px

@@ -456,3 +456,8 @@ input { font-family: inherit; border: 0; outline: none; }
   width: 13px; height: 13px; flex: none; border: 1px solid #b9b9b9; border-radius: 50%;
   font-style: normal; font-size: 9px; line-height: 11px; text-align: center; color: #9a9a9a;
 }
+/* 每日推荐角标配色校正：VIP 红字描边 / 超清母带 金字描边 / 粉色角标浅粉底 */
+.zbw511_daily__tag { border-radius: 4px; line-height: 15px; padding: 0 5px; }
+.zbw511_daily__tag--heart, .zbw511_daily__tag--red { color: #e9433d; background: #fdecea; border-color: transparent; }
+.zbw511_daily__tag--gray { color: #c69a4f; background: transparent; border-color: #e9d8b4; }
+.zbw511_daily__tag--vip { color: #e23a35; background: transparent; border-color: #f0cfcb; }
