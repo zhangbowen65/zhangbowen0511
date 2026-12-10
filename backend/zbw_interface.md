@@ -182,3 +182,18 @@
       "img": "images/style/style01.jpg", "tag": "超清母带", "tagType": "gray", "explicit": 0, "mv": 0 }
   ] } }
 ```
+
+## GET /api/song/recommend — 心动模式推荐（2026-12-10 新增）
+- 方法：GET | 路径：`/api/song/recommend?artists=家家,BABYKUSH%2F泰格西&exclude=36,37`
+- 参数：artists（逗号分隔的常听艺人，来自前端播放历史，最多 8 个）、exclude（逗号分隔的已展示歌曲 id，用于"换一批"）
+- 逻辑：取全站播放量前 150 首，同艺人 +400 万热度权重，加随机扰动，按分数取前 24
+- 响应示例：
+```json
+{ "code": 0, "msg": "ok", "data": {
+  "basis": ["家家"],
+  "total": 24,
+  "list": [
+    { "id": 36, "name": "命运", "artist": "家家", "album": "为你的寂寞唱歌", "img": "images/daily/daily01.jpg",
+      "reason": "你常听 · 家家", "tag": "超79%人播放", "tagType": "heart", "mv": 1 }
+  ] } }
+```

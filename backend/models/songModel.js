@@ -147,6 +147,17 @@ async function zbw511FindDaily() {
   return zbw511Fallback;
 }
 
+/* 心动模式候选池：全站热门歌曲（供推荐接口重排） */
+async function zbw511FindRecommendPool(zbw511Limit) {
+  const zbw511Size = zbw511Limit > 0 && zbw511Limit <= 300 ? zbw511Limit : 150;
+  const [zbw511Rows] = await zbw511Pool.query(
+    "SELECT " + zbw511ListFields + ", s.zbw511_duration AS duration, " +
+    "s.zbw511_tag2 AS tag2, s.zbw511_tag2_type AS tag2Type, s.zbw511_explicit AS explicit FROM zbw511_songs s " +
+    "ORDER BY s.zbw511_plays DESC LIMIT " + zbw511Size
+  );
+  return zbw511Rows;
+}
+
 module.exports = {
   zbw511FindByCategory: zbw511FindByCategory,
   zbw511CountByCategory: zbw511CountByCategory,
@@ -155,6 +166,7 @@ module.exports = {
   zbw511CountSearch: zbw511CountSearch,
   zbw511FindCharts: zbw511FindCharts,
   zbw511FindDaily: zbw511FindDaily,
+  zbw511FindRecommendPool: zbw511FindRecommendPool,
   zbw511AdminSongList: zbw511AdminSongList,
   zbw511AdminSongCount: zbw511AdminSongCount
 };

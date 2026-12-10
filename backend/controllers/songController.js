@@ -114,10 +114,42 @@ async function zbw511Daily(zbw511Req, zbw511Res) {
   }
 }
 
+/* GET /api/song/recommend?artists=a,b&exclude=1,2 心动模式：按喜好艺人加权推荐 24 首 */
+async function zbw511Recommend(zbw511Req, zbw511Res) {
+  try {
+    const zbw511Artists = String(zbw511Req.query.artists || "").split(",").filter(Boolean).slice(0, 8);
+    const zbw511Exclude = String(zbw511Req.query.exclude || "").split(",").map(Number).filter(Boolean);
+    const zbw511Pool = await zbw511SongModel.zbw511FindRecommendPool(150);
+    const zbw511Ranked = zbw511Pool.map(function (zbw511Song) {
+      const zbw511Hit = zbw511Artists.indexOf(zbw511Song.artist) > -1;
+      return {
+        id: zbw511Song.id, name: zbw511Song.name, artist: zbw511Song.artist, album: zbw511Song.album,
+        img: zbw511Song.img, plays: zbw511Song.plays, mv: zbw511Song.mv, duration: zbw511Song.duration,
+        tag: zbw511Song.tag, tagType: zbw511Song.tagType, tag2: zbw511Song.tag2, tag2Type: zbw511Song.tag2Type,
+        explicit: zbw511Song.explicit,
+        reason: zbw511Hit ? "你常听 · " + zbw511Song.artist : "为你推荐",
+        score: (zbw511Song.plays || 0) + (zbw511Hit ? 4000000 : 0) + Math.random() * 300000
+      };
+    }).filter(function (zbw511Song) {
+      return zbw511Exclude.indexOf(+zbw511Song.id) === -1;
+    }).sort(function (a, b) { return b.score - a.score; });
+    const zbw511List = zbw511Ranked.slice(0, 24);
+    console.log("[zbw511] /api/song/recommend 依据艺人[" + zbw511Artists.join("/") + "] → " + zbw511List.length + " 首");
+    zbw511Res.json({
+      code: 0, msg: "ok",
+      data: { list: zbw511List, basis: zbw511Artists, total: zbw511List.length }
+    });
+  } catch (zbw511Err) {
+    console.error("[zbw511] /api/song/recommend 异常:", zbw511Err.message);
+    zbw511Res.json({ code: 500, msg: "服务器异常", data: null });
+  }
+}
+
 module.exports = {
   zbw511List: zbw511List,
   zbw511Detail: zbw511Detail,
   zbw511Search: zbw511Search,
   zbw511ChartList: zbw511ChartList,
-  zbw511Daily: zbw511Daily
+  zbw511Daily: zbw511Daily,
+  zbw511Recommend: zbw511Recommend
 };

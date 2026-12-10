@@ -523,3 +523,32 @@ input { font-family: inherit; border: 0; outline: none; }
   font-size: 11px; color: #9a9a9a;
 }
 .zbw511_daily__sheetacts svg { width: 22px; height: 22px; color: #7c7c7c; }
+
+/* ---------- 心动模式（按喜好推荐） ---------- */
+.zbw511_heart { min-height: 100vh; background: #fff; padding-bottom: 30px; }
+.zbw511_heart__hero {
+  padding: 6px 14px 20px; color: #fff;
+  background:
+    radial-gradient(180px 130px at 82% 10%, rgba(255,255,255,.35), transparent 70%),
+    radial-gradient(240px 190px at 10% 95%, rgba(255,140,150,.45), transparent 72%),
+    linear-gradient(180deg, #ec6a72 0%, #f49298 52%, #fce3e0 100%);
+}
+.zbw511_heart__nav { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+.zbw511_heart__hero .zbw511_daily__iconbtn { color: #fff; }
+.zbw511_heart__title { font-size: 26px; font-weight: 700; margin: 10px 2px 6px; letter-spacing: 1px; }
+.zbw511_heart__sub { font-size: 13px; opacity: .95; margin: 0 2px 10px; }
+.zbw511_heart__basis {
+  display: inline-block; font-size: 11.5px; padding: 4px 10px; border-radius: 12px;
+  background: rgba(255,255,255,.28); margin: 0 2px;
+}
+.zbw511_heart__main { position: relative; margin-top: -10px; border-radius: 16px 16px 0 0; background: #fff; padding-top: 8px; }
+.zbw511_heart__acts { display: flex; align-items: center; padding: 10px 12px 4px; }
+.zbw511_heart__playall { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; color: #1f1f1f; }
+.zbw511_heart__refresh { font-size: 12.5px; color: #7c7c7c; border: 1px solid #e2e2e2; border-radius: 14px; padding: 5px 12px; }
+.zbw511_heart__row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; }
+.zbw511_heart__row .zbw511_daily__name { font-size: 15px; }
+.zbw511_heart__reason {
+  flex: none; font-size: 10px; line-height: 15px; padding: 0 5px; border-radius: 4px;
+  color: #e9433d; background: #fdecea;
+}
+.zbw511_heart__empty { padding: 40px 0; text-align: center; font-size: 13px; color: #9a9a9a; }
