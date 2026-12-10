@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
-  云音乐 · 正在播放页（三级页面：黑胶唱片 + 歌词同步）
-  学号：24001010511  姓名：张博文  编写时间：2026-12-07  高级网页设计I 期末项目
+  云音乐 · 正在播放页（按原型：半透明黑胶 + 沉浸背景 + 极简控制条）
+  学号：24001010511  姓名：张博文  编写时间：2026-12-10  大模型：DeepSeek-V4.1-Flash
 -->
 <html lang="zh-CN">
 <head>
@@ -14,43 +14,78 @@
   <div id="zbw511_player_page">
     <img id="zbw511_pbg" class="zbw511_plyr__bg" src="images/misc/mine-bg.jpg" alt="">
     <div class="zbw511_plyr__wrap">
+      <!-- 顶栏：收起 / 标题 / 分享 -->
       <div class="zbw511_plyr__top">
         <button id="zbw511_pback" aria-label="收起"><svg class="zbw511-ic zbw511-ic--lg"><use href="#zh-i-down"></use></svg></button>
-        <div style="flex:1;text-align:center;font-size:15px;font-weight:600" id="zbw511_ptitle">正在播放</div>
-        <button id="zbw511_pmore" aria-label="更多"><svg class="zbw511-ic"><use href="#zh-i-more"></use></svg></button>
+        <div class="zbw511_plyr__title" id="zbw511_ptitle">正在播放</div>
+        <button id="zbw511_pshare" aria-label="分享">
+          <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2"/><path d="M14 4h6v6"/><path d="M20 4l-8 8"/></svg>
+        </button>
       </div>
 
-      <!-- 唱片区 -->
+      <!-- 半透明黑胶唱片 -->
       <div class="zbw511_vinyl-zone">
-        <svg class="zbw511_needle" id="zbw511_needle" viewBox="0 0 60 90">
-          <circle cx="18" cy="10" r="9" fill="#c9c9cf"/>
-          <path d="M18 14 L30 66 a6 6 0 1 1-8 4 L14 16z" fill="#d8d8de"/>
-          <circle cx="27" cy="72" r="6" fill="#9a9aa2"/>
-        </svg>
         <div class="zbw511_vinyl" id="zbw511_vinyl">
           <div class="zbw511_vinyl__img"><img id="zbw511_vinylimg" src="images/covers/nowplaying.jpg" data-ph="封面" alt="封面"></div>
         </div>
       </div>
 
+      <!-- 歌曲信息 -->
       <div class="zbw511_plyr__meta">
-        <div class="zbw511_plyr__name" id="zbw511_pname">日不落</div>
-        <div class="zbw511_plyr__artist" id="zbw511_partist">蔡依林 · Love Life</div>
-        <div style="display:flex;gap:10px;margin-top:12px" id="zbw511_precommend"></div>
+        <div class="zbw511_plyr__listeners"><i></i><span id="zbw511_plisteners">698人</span></div>
+        <div class="zbw511_plyr__titlerow">
+          <div class="zbw511_plyr__name" id="zbw511_pname">日不落</div>
+          <span class="zbw511_plyr__vip" id="zbw511_pvip" hidden>VIP</span>
+        </div>
+        <div class="zbw511_plyr__subrow">
+          <div class="zbw511_plyr__artist" id="zbw511_partist">蔡依林 · Love Life
+            <svg class="zbw511-ic zbw511-ic--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+          </div>
+          <div class="zbw511_plyr__social">
+            <button id="zbw511_plike" aria-label="收藏">
+              <svg class="zbw511-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-9.5-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.5 6c-2 4.3-9.5 9-9.5 9z"/></svg>
+              <span id="zbw511_plikecount">650w+</span>
+            </button>
+            <button id="zbw511_pcomment" aria-label="评论">
+              <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 4H4v12h10l6 4V4z"/></svg>
+              <span id="zbw511_pcmtcount">3w+</span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <!-- 控制区 -->
+      <!-- 进度与控制 -->
       <div class="zbw511_plyr__ctrl">
         <div class="zbw511_progress" id="zbw511_progress">
           <i class="zbw511_progress__fill" id="zbw511_pfill"></i>
           <i class="zbw511_progress__knob" id="zbw511_pknob"></i>
         </div>
-        <div class="zbw511_time"><span id="zbw511_tcur">0:00</span><span id="zbw511_tdur">3:48</span></div>
+        <div class="zbw511_time">
+          <span id="zbw511_tcur">0:00</span>
+          <span class="zbw511_time__quality">极高音质 · 智能音效</span>
+          <span id="zbw511_tdur">3:48</span>
+        </div>
         <div class="zbw511_plyr__btns">
-          <button aria-label="列表" onclick="ZH.toast('播放列表（演示）')"><svg class="zbw511-ic"><use href="#zh-i-list"></use></svg></button>
-          <button aria-label="上一首" id="zbw511_pprev"><svg class="zbw511-ic zbw511-ic--lg"><use href="#zh-i-next"></use></svg></button>
-          <button class="zbw511_plyr__main" id="zbw511_pmain" aria-label="播放/暂停"><svg class="zbw511-ic zbw511-ic--lg"><use href="#zh-i-play"></use></svg></button>
-          <button aria-label="下一首" id="zbw511_pnext"><svg class="zbw511-ic zbw511-ic--lg" style="transform:scaleX(-1)"><use href="#zh-i-next"></use></svg></button>
-          <button id="zbw511_plyric" aria-label="歌词"><svg class="zbw511-ic"><use href="#zh-i-list"></use></svg></button>
+          <button id="zbw511_pshuffle" aria-label="随机播放">
+            <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 4l3 3-3 3"/><path d="M17 14l3 3-3 3"/><path d="M4 7h3c2 0 3 1 4 2.5l4 5c1 1.5 2 2.5 4 2.5"/><path d="M4 17h3c2 0 3-1 4-2.5"/></svg>
+          </button>
+          <button id="zbw511_pprev" aria-label="上一首">
+            <svg class="zbw511-ic zbw511-ic--lg" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2.2v14H6z"/><path d="M20 5v14L9.2 12z"/></svg>
+          </button>
+          <button class="zbw511_plyr__main" id="zbw511_pmain" aria-label="播放/暂停"><svg class="zbw511-ic zbw511-ic--lg"><use href="#zh-i-pause"></use></svg></button>
+          <button id="zbw511_pnext" aria-label="下一首">
+            <svg class="zbw511-ic zbw511-ic--lg" viewBox="0 0 24 24" fill="currentColor"><path d="M15.8 5H18v14h-2.2z"/><path d="M4 5v14l10.8-7z"/></svg>
+          </button>
+          <button id="zbw511_plist2" aria-label="播放列表">
+            <svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h12M4 12h12M4 17h8"/><path d="M18 18.5a2 2 0 1 1-2-2V11"/></svg>
+          </button>
+        </div>
+        <div class="zbw511_plyr__extras">
+          <button aria-label="设备"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg></button>
+          <button aria-label="评论"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 4H4v12h10l6 4V4z"/></svg></button>
+          <button id="zbw511_plyric" aria-label="歌词"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 14v-4M8 17V7M12 19V5M16 16V8M20 13v-2"/></svg></button>
+          <button id="zbw511_pinfo" aria-label="歌曲信息"><svg class="zbw511-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></button>
+          <button id="zbw511_pmore" aria-label="更多"><svg class="zbw511-ic"><use href="#zh-i-more"></use></svg></button>
         </div>
       </div>
     </div>
@@ -66,20 +101,34 @@
   <script src="js/common.js"></script>
   <script src="js/page.js"></script>
   <script>
-    /* 上一首/下一首：在推荐队列中按 id 切换（URL 传参重新加载播放页） */
+    /* 上一首/下一首：心动模式在推荐队列中切换，其余在演示队列中切换 */
     (function () {
-      var list = [
-        { id: 1, name: '日不落' },
-        { id: 2, name: '来自天堂的魔鬼' },
-        { id: 3, name: '后会无期' },
-        { id: 6, name: '我不难过' }
+      var params = new URLSearchParams(location.search);
+      var heart = params.get('heart') === '1';
+      var cur = params.get('id');
+      var fallback = [
+        { id: 36, name: '命运' }, { id: 37, name: '潇洒' },
+        { id: 38, name: 'Good Time' }, { id: 39, name: '如果呢' }
       ];
-      var zbw511Cur = new URLSearchParams(location.search).get('id');
+      var queue = null;
+      if (heart) {
+        var artists = [];
+        try {
+          JSON.parse(localStorage.getItem('zbw511_play_history') || '[]').forEach(function (h) {
+            if (h.artist && artists.indexOf(h.artist) === -1) artists.push(h.artist);
+          });
+        } catch (e) { artists = []; }
+        fetch('/api/song/recommend?artists=' + encodeURIComponent(artists.slice(0, 8).join(',')))
+          .then(function (r) { return r.json(); })
+          .then(function (j) { if (j.code === 0 && j.data && j.data.list) queue = j.data.list; })
+          .catch(function () { queue = null; });
+      }
       function step(dir) {
-        var i = 0;
-        for (var k = 0; k < list.length; k++) { if (String(list[k].id) === zbw511Cur) i = k; }
-        i = (i + dir + list.length) % list.length;
-        location.href = 'player.html?id=' + list[i].id;
+        var list = (queue && queue.length) ? queue : fallback;
+        var i = -1;
+        for (var k = 0; k < list.length; k++) { if (String(list[k].id) === String(cur)) i = k; }
+        if (i === -1) i = 0; else i = (i + dir + list.length) % list.length;
+        location.href = 'player.html?id=' + encodeURIComponent(list[i].id) + (heart ? '&heart=1' : '');
       }
       document.getElementById('zbw511_pnext').addEventListener('click', function () { step(1); });
       document.getElementById('zbw511_pprev').addEventListener('click', function () { step(-1); });
