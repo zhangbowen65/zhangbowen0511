@@ -162,10 +162,20 @@
 
   /* ---------- 全局播放状态（跨页面用 localStorage 模拟） ---------- */
   var PB_KEY = 'zbw511_pb_state';
+  var HIS_KEY = 'zbw511_play_history';
   function pbGet() {
     try { return JSON.parse(localStorage.getItem(PB_KEY)) || {}; } catch (e) { return {}; }
   }
   function pbSet(s) { localStorage.setItem(PB_KEY, JSON.stringify(s)); }
+  /* 播放历史（心动模式据此判断喜好，最多 30 条） */
+  function histAdd(song) {
+    try {
+      var list = JSON.parse(localStorage.getItem(HIS_KEY) || '[]');
+      list = list.filter(function (x) { return x.name !== song.name; });
+      list.unshift({ id: song.id || 0, name: song.name, artist: song.artist });
+      localStorage.setItem(HIS_KEY, JSON.stringify(list.slice(0, 30)));
+    } catch (e) { /* 隐私模式忽略 */ }
+  }
   /* 设置当前播放歌曲（各页面点击歌曲时调用） */
   function pbPlay(song) {
     var s = pbGet();
@@ -173,6 +183,7 @@
     s.playing = true; s.t = song.t || 0; s.dur = song.dur || 228; s.at = Date.now();
     if (song.id) s.id = song.id;
     pbSet(s);
+    histAdd(song);
     return s;
   }
   function pbCurrent() {

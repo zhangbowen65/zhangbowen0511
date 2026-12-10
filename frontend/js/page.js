@@ -77,14 +77,46 @@
       });
     }).catch(function (err) { ZH.toast(err.message + '（请用本地服务器打开）'); });
   }
+  /* 心动模式：按播放历史（喜欢/常听）从每日推荐中打分挑歌，进入播放页自动播放 */
+  function zbw511HeartPlay() {
+    zbw511API.getData('/song/daily', 'data/daily.json').then(function (res) {
+      var zbw511List = (res.data && res.data.list) || [];
+      if (!zbw511List.length) { ZH.toast('暂无可用歌曲'); return; }
+      var zbw511History = [];
+      try { zbw511History = JSON.parse(localStorage.getItem('zbw511_play_history') || '[]'); } catch (e) { zbw511History = []; }
+      var zbw511Cur = ZH.pbCurrent();
+      var zbw511Ranked = zbw511List.map(function (s, i) {
+        var zbw511Score = (s.plays || 0) / 1e7 + (zbw511List.length - i) * 0.01;
+        zbw511History.forEach(function (h, j) {
+          if (h.artist === s.artist) zbw511Score += 8 - j * 0.2;
+          if (h.name === s.name) zbw511Score += 3;
+        });
+        return { song: s, score: zbw511Score };
+      }).sort(function (a, b) { return b.score - a.score; });
+      /* 排除正在播放的歌，在前 4 名中随机，避免每次点都一样 */
+      var zbw511Top = zbw511Ranked.filter(function (x) { return x.song.name !== zbw511Cur.name; }).slice(0, 4);
+      var zbw511Pick = (zbw511Top.length ? zbw511Top : zbw511Ranked)[Math.floor(Math.random() * (zbw511Top.length || zbw511Ranked.length))].song;
+      ZH.pbPlay({ id: zbw511Pick.id, name: zbw511Pick.name, artist: zbw511Pick.artist, img: zbw511Pick.img, dur: 228, t: 0 });
+      console.log('[zbw511] 心动模式：依据 ' + zbw511History.length + ' 条播放历史，为你播放《' + zbw511Pick.name + '》');
+      location.href = 'player.html?id=' + encodeURIComponent(zbw511Pick.id) + '&heart=1';
+    }).catch(function (err) { ZH.toast(err.message); });
+  }
+
   function renderHome(d) {
       /* 三张竖版大卡：整卡截图 1:1（文字与渐变已含在图内）；链接带歌单 id */
       var zbw511VcardIds = ['pl2026cn', 'plradar', 'pljazz'];
       $('#zbw511_vcards').innerHTML = d.vcards.map(function (c, i) {
-        /* 第一张「每日推荐」进入每日推荐页，其余进入对应歌单 */
-        var zbw511Href = i === 0 ? 'daily.html' : 'playlist.html?id=' + zbw511VcardIds[i];
-        return '<a class="zbw511_vcard" href="' + zbw511Href + '"><img src="' + ZH.esc(c.img) + '" data-ph="' + ZH.esc(c.title) + '" alt="' + ZH.esc(c.title) + '"></a>';
+        /* 第一张进入每日推荐；第二张为心动模式（按喜好播放）；第三张进入歌单 */
+        var zbw511Href = i === 0 ? 'daily.html' : (i === 1 ? 'player.html?heart=1' : 'playlist.html?id=' + zbw511VcardIds[i]);
+        return '<a class="zbw511_vcard"' + (i === 1 ? ' data-heart="1"' : '') + ' href="' + zbw511Href + '"><img src="' + ZH.esc(c.img) + '" data-ph="' + ZH.esc(c.title) + '" alt="' + ZH.esc(c.title) + '"></a>';
       }).join('');
+      /* 心动模式：按播放历史偏好从每日推荐中挑歌，并进入播放页 */
+      $('#zbw511_vcards').addEventListener('click', function (e) {
+        var zbw511Heart = e.target.closest('[data-heart]');
+        if (!zbw511Heart) return;
+        e.preventDefault();
+        zbw511HeartPlay();
+      });
       /* 根据你喜爱的歌曲推荐：3 行 */
       var rec = $('#zbw511_recs');
       rec.innerHTML = d.recommends.map(function (s, i) { return songRowHTML(s, i, {}); }).join('');
@@ -280,6 +312,7 @@
     /* URLSearchParams 解析歌曲 id；无 id / 不存在时回退默认歌曲 */
     var zbw511Query = new URLSearchParams(location.search);
     var zbw511SongId = zbw511Query.get('id');
+    var zbw511HeartMode = zbw511Query.get('heart') === '1';
     var d, s, raf, playing = false, t = 0;
 
     /* "03:48" → 228 秒 */
@@ -399,6 +432,7 @@
       $('#zbw511_pback').addEventListener('click', function () { history.back(); });
       $('#zbw511_pmore').addEventListener('click', function () { ZH.toast('更多：下载 / 定时关闭 / 音效（演示）'); });
       setPlay(true);
+      if (zbw511HeartMode) setTimeout(function () { ZH.toast('心动模式：根据你的喜好为你播放'); }, 500);
       /* 相关推荐：优先接口歌曲（带 id，可跳转播放页），失败用本地 */
       var zbw511RecList = d.recommend;
       if (zbw511Rec.code === 0 && zbw511Rec.data && zbw511Rec.data.list && zbw511Rec.data.list.length) {

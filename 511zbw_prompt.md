@@ -103,3 +103,12 @@
   4. 接口：风格推荐复用 /api/playlist/detail?id=style_rap（返回 explicit），生成兜底 data/style.json
   5. 前端：pageDaily 重构为状态机（默认/风格/筛选），支持主题切换、E 标记、全选与批量操作面板
   6. 文档：验收清单、审查报告 v4、接口与数据库记录同步
+
+## 2026-12-10（补充 5）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：心动模式是 点击后 根据喜好给你播放音乐
+- 产出与修改：
+  1. 首页第二张竖卡「心动模式」点击改为按喜好播放：拦截跳转，调用 zbw511HeartPlay()
+  2. 新增本地播放历史 zbw511_play_history（pbPlay 时写入，最多 30 条）作为喜好依据
+  3. 选歌打分：同歌手加权、同名加权、热度加权；排除当前歌曲，前 4 名随机；无历史时按热度推荐
+  4. 播放页支持 heart=1：自动播放并提示「心动模式：根据你的喜好为你播放」
+  5. 文档：docs/acceptance-heart.md、docs/review-heart.md
