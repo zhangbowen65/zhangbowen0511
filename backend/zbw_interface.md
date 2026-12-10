@@ -1,0 +1,105 @@
+# zbw_interface.md — 接口记录（追加写入，禁止覆盖）
+
+> 姓名：张博文 | 学号：24001010511
+> 统一响应格式：`{ "code": 0, "msg": "提示信息", "data": {...} }`，code=0 成功
+> 基地址：`http://localhost:8511`；受限接口请求头携带 `zbw511-token: <登录返回的token>`
+
+---
+
+## GET /api/song/list — 歌曲列表（分页）
+- 时间：2026-12-07 | 方法：GET | 路径：`/api/song/list`
+- 请求参数：`category`（分类编码，all=全部）、`page`（页码，默认1）、`size`（每页条数，默认10，≤100）
+  - 示例：`GET /api/song/list?category=hot&page=1&size=3`
+- 响应示例：
+```json
+{
+  "code": 0, "msg": "ok",
+  "data": {
+    "list": [
+      { "id": 1, "name": "日不落", "artist": "蔡依林", "album": "Love Life",
+        "img": "images/covers/nowplaying.jpg", "plays": 9824000, "mv": 1,
+        "tag": "", "tagType": "gray" }
+    ],
+    "total": 10, "page": 1, "size": 3
+  }
+}
+```
+
+## GET /api/song/detail — 歌曲详情
+- 时间：2026-12-07 | 方法：GET | 路径：`/api/song/detail`
+- 请求参数：`id`（歌曲ID，必填）
+  - 示例：`GET /api/song/detail?id=1`
+- 响应示例：
+```json
+{
+  "code": 0, "msg": "ok",
+  "data": { "song": { "id": 1, "name": "日不落", "artist": "蔡依林", "album": "Love Life",
+    "img": "images/covers/nowplaying.jpg", "plays": 9824000, "mv": 1,
+    "lyrics": null, "duration": "03:48", "categoryName": "热歌榜", "categoryCode": "hot" } }
+}
+```
+- 错误：缺少 id → `{code:400}`；id 不存在 → `{code:404}`
+
+## GET /api/song/search — 关键词搜索（分页）
+- 时间：2026-12-07 | 方法：GET | 路径：`/api/song/search`
+- 请求参数：`kw`（关键词，必填，匹配歌名/歌手/专辑）、`page`、`size`
+  - 示例：`GET /api/song/search?kw=Ticking&page=1&size=10`
+- 响应格式：同 /api/song/list（data 含 list/total/page/size）
+- 错误：缺少 kw → `{code:400,"msg":"缺少参数 kw"}`
+
+## GET /api/chart/list — 榜单复合数据
+- 时间：2026-12-07 | 方法：GET | 路径：`/api/chart/list`
+- 请求参数：无
+- 响应示例（结构对齐前端 chart.json）：
+```json
+{
+  "code": 0, "msg": "ok",
+  "data": { "charts": [
+    { "id": "hot", "name": "热歌榜", "desc": "站内歌曲热度排行｜每周五更新",
+      "cover": "images/covers/pl2.jpg",
+      "songs": [ { "id": 1, "name": "日不落", "artist": "蔡依林", "img": "images/covers/nowplaying.jpg", "plays": 9824000, "mv": 1 } ] }
+  ] }
+}
+```
+
+## POST /api/user/register — 注册（sha256 加盐，高阶功能）
+- 时间：2026-12-07 | 方法：POST | 路径：`/api/user/register`
+- 请求体：`{ "username": "testuser01", "password": "test12345", "nickname": "测试用户" }`
+  - 校验：用户名 6~16 位、密码 8~20 位、用户名唯一
+- 响应示例：
+```json
+{ "code": 0, "msg": "注册成功", "data": { "id": 9, "username": "testuser01", "nickname": "测试用户" } }
+```
+- 错误：`{code:400}` 格式不符；`{code:409,"msg":"用户名已存在"}`
+
+## POST /api/user/login — 登录（返回 token）
+- 时间：2026-12-07 | 方法：POST | 路径：`/api/user/login`
+- 请求体：`{ "username": "admin", "password": "admin511" }`
+- 响应示例：
+```json
+{ "code": 0, "msg": "登录成功",
+  "data": { "token": "ace5baa7b75cfa2a8e68fe45f3c9a775",
+    "user": { "id": 1, "username": "admin", "nickname": "站内管理员", "avatar": "images/avatars/me.jpg", "bio": "云音乐官方管理员账号", "isAdmin": 1 } } }
+```
+- 错误：`{code:404,"msg":"用户不存在"}`；`{code:401,"msg":"密码错误"}`
+
+## GET /api/admin/song/list — 后台歌曲管理列表（需 token）
+- 时间：2026-12-07 | 方法：GET | 路径：`/api/admin/song/list`
+- 请求头：`zbw511-token: <token>`
+- 请求参数：`kw`（关键词，可空）、`page`、`size`
+  - 示例：`GET /api/admin/song/list?kw=&page=1&size=5`
+- 响应格式：同 /api/song/list
+- 错误：未登录/失效 → `{ "code": 401, "msg": "未登录", "data": null }`
+
+## GET /api/admin/stat/overview — 后台仪表盘统计（需 token）
+- 时间：2026-12-07 | 方法：GET | 路径：`/api/admin/stat/overview`
+- 请求头：`zbw511-token: <token>`
+- 响应示例（图表真实数据来源，禁止前端写死）：
+```json
+{ "code": 0, "msg": "ok",
+  "data": {
+    "songTotal": 35, "categoryTotal": 8, "userTotal": 9, "playTotal": 85823000,
+    "last7days": [ { "day": "2026-11-30", "count": 2 } ],
+    "categoryDist": [ { "name": "热歌榜", "value": 10 } ] } }
+```
+- 错误：未登录/失效 → `{ "code": 401, "msg": "未登录", "data": null }`

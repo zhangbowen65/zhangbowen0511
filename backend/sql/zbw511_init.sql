@@ -1,0 +1,132 @@
+-- ============================================================
+-- 云音乐 · 数据库初始化 SQL（可整文件重建）
+-- 姓名：张博文 | 学号：24001010511
+-- 时间：2026-12-07 | 大模型：GLM-5.3-Flash
+-- 用法：node backend/tools/initdb.js（或任意 MySQL 客户端 source 本文件）
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS zbw511_music DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE zbw511_music;
+
+-- ---------- 1. 分类/榜单表 ----------
+CREATE TABLE IF NOT EXISTS zbw511_categories (
+  zbw511_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '分类ID',
+  zbw511_code VARCHAR(32) NOT NULL COMMENT '分类编码（接口查询用）',
+  zbw511_name VARCHAR(64) NOT NULL COMMENT '分类名称',
+  zbw511_type VARCHAR(16) NOT NULL COMMENT '类型：chart榜单/playlist歌单',
+  zbw511_desc VARCHAR(255) DEFAULT '' COMMENT '简介',
+  zbw511_cover VARCHAR(255) DEFAULT '' COMMENT '封面图（本地相对路径）',
+  zbw511_sort INT DEFAULT 0 COMMENT '排序权重（越小越靠前）'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='歌曲分类/榜单表';
+
+-- ---------- 2. 歌曲表 ----------
+CREATE TABLE IF NOT EXISTS zbw511_songs (
+  zbw511_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '歌曲ID',
+  zbw511_name VARCHAR(128) NOT NULL COMMENT '歌名',
+  zbw511_artist VARCHAR(128) NOT NULL COMMENT '歌手',
+  zbw511_album VARCHAR(128) DEFAULT '' COMMENT '专辑',
+  zbw511_cover VARCHAR(255) DEFAULT '' COMMENT '封面（本地相对路径）',
+  zbw511_plays INT DEFAULT 0 COMMENT '播放次数',
+  zbw511_mv TINYINT(1) DEFAULT 0 COMMENT '是否有MV 1有0无',
+  zbw511_duration VARCHAR(8) DEFAULT '03:30' COMMENT '时长 mm:ss',
+  zbw511_lyrics TEXT NULL COMMENT '歌词(JSON数组 [{t:秒,text:行}])',
+  zbw511_tag VARCHAR(64) DEFAULT '' COMMENT '展示角标文案',
+  zbw511_tag_type VARCHAR(16) DEFAULT 'gray' COMMENT '角标类型 heart/red/vip/gray',
+  zbw511_category_id INT NOT NULL COMMENT '所属分类ID',
+  zbw511_created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '入库时间',
+  CONSTRAINT zbw511_fk_song_category FOREIGN KEY (zbw511_category_id)
+    REFERENCES zbw511_categories (zbw511_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='歌曲表';
+
+-- ---------- 3. 用户资料表 ----------
+CREATE TABLE IF NOT EXISTS zbw511_profiles (
+  zbw511_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '用户ID',
+  zbw511_username VARCHAR(32) NOT NULL COMMENT '用户名（唯一）',
+  zbw511_password CHAR(64) NOT NULL COMMENT '密码密文 sha256(盐+密码)',
+  zbw511_salt CHAR(16) NOT NULL COMMENT '加盐随机串',
+  zbw511_nickname VARCHAR(32) DEFAULT '' COMMENT '昵称',
+  zbw511_avatar VARCHAR(255) DEFAULT 'images/avatars/me.jpg' COMMENT '头像（本地路径）',
+  zbw511_bio VARCHAR(255) DEFAULT '' COMMENT '个人简介',
+  zbw511_is_admin TINYINT(1) DEFAULT 0 COMMENT '是否管理员 1是0否',
+  zbw511_created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户资料表';
+
+-- ---------- 4. 登录令牌表 ----------
+CREATE TABLE IF NOT EXISTS zbw511_tokens (
+  zbw511_id INT AUTO_INCREMENT PRIMARY KEY COMMENT '令牌ID',
+  zbw511_user_id INT NOT NULL COMMENT '用户ID',
+  zbw511_token CHAR(32) NOT NULL COMMENT '随机token',
+  zbw511_created_at DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '签发时间',
+  CONSTRAINT zbw511_fk_token_user FOREIGN KEY (zbw511_user_id)
+    REFERENCES zbw511_profiles (zbw511_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='登录令牌表';
+
+-- ============================================================
+-- 测试数据（每表 ≥8 条，均有真实业务意义）
+-- ============================================================
+
+INSERT INTO zbw511_categories (zbw511_code, zbw511_name, zbw511_type, zbw511_desc, zbw511_cover, zbw511_sort) VALUES
+('hot',      '热歌榜',             'chart',    '站内歌曲热度排行｜每周五更新', 'images/covers/pl2.jpg', 1),
+('cn',       '原创榜',             'chart',    '原创音乐人作品排行｜每周四更新', 'images/covers/pl1.jpg', 2),
+('new',      '新歌榜',             'chart',    '最新发行作品排行｜每日更新',   'images/covers/new1.jpg', 3),
+('rap',      '说唱榜',             'chart',    '中文说唱热度排行｜每周三更新', 'images/channels/chan03.jpg', 4),
+('pl2026cn', '华语经典顶流作品合集', 'playlist', '首首经典无损音质，一代人的青春前奏', 'images/covers/pl2.jpg', 5),
+('plradar',  '私人雷达歌单',        'playlist', '根据听歌口味实时生成的专属推荐', 'images/covers/mine1.jpg', 6),
+('pljazz',   '咖啡馆爵士精选',      'playlist', '适合工作学习的轻快爵士歌单',   'images/covers/mine3.jpg', 7),
+('plrap2026','说唱巅峰对决合辑',    'playlist', '2026说唱巅峰对决现场收录',    'images/banners/banner2.jpg', 8);
+
+INSERT INTO zbw511_songs
+(zbw511_name, zbw511_artist, zbw511_album, zbw511_cover, zbw511_plays, zbw511_mv, zbw511_duration, zbw511_lyrics, zbw511_tag, zbw511_tag_type, zbw511_category_id, zbw511_created_at) VALUES
+-- 热歌榜（分类1，共10首）
+('日不落', '蔡依林', 'Love Life', 'images/covers/nowplaying.jpg', 9824000, 1, '03:48', NULL, '', 'gray', 1, DATE_SUB(NOW(), INTERVAL 90 DAY)),
+('来自天堂的魔鬼', 'G.E.M.邓紫棋', '新的心跳', 'images/covers/rec1.jpg', 8741000, 1, '04:13', NULL, '超76%人播放', 'heart', 1, DATE_SUB(NOW(), INTERVAL 80 DAY)),
+('后会无期', 'G.E.M.邓紫棋', '新的心跳', 'images/covers/mine2.jpg', 7639000, 0, '03:53', NULL, '', 'gray', 1, DATE_SUB(NOW(), INTERVAL 75 DAY)),
+('两难pt.2', '加木', '两难', 'images/covers/new3.jpg', 6203000, 0, '03:12', NULL, '', 'gray', 1, DATE_SUB(NOW(), INTERVAL 60 DAY)),
+('全息恋人', '栒一鸣 Floscar', '全息恋人', 'images/covers/rec2.jpg', 5348000, 1, '03:36', NULL, 'NO.23 热歌榜', 'red', 1, DATE_SUB(NOW(), INTERVAL 6 DAY)),
+('我不难过', '孙燕姿', '未完成', 'images/covers/new2.jpg', 4712000, 0, '04:21', NULL, '', 'gray', 1, DATE_SUB(NOW(), INTERVAL 70 DAY)),
+('我们的爱', '黄霄雲', 'Live 现场', 'images/covers/new1.jpg', 3896000, 0, '04:47', NULL, 'VIP', 'vip', 1, DATE_SUB(NOW(), INTERVAL 4 DAY)),
+('Ticking Away', 'VALORANT/Grabbitz/bbno$', 'TICKING AWAY', 'images/covers/rec3.jpg', 3440000, 1, '03:08', NULL, 'VIP', 'vip', 1, DATE_SUB(NOW(), INTERVAL 55 DAY)),
+('光年之外', 'G.E.M.邓紫棋', '光年之外', 'images/covers/pl4.jpg', 3017000, 0, '03:55', NULL, '', 'gray', 1, DATE_SUB(NOW(), INTERVAL 65 DAY)),
+('真真假假美猴王', '连麻Swimming', '美猴王', 'images/covers/mine5.jpg', 2685000, 0, '03:21', NULL, '', 'gray', 1, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+-- 原创榜（分类2，共8首）
+('秋天请假理由', '云村音乐人·阿YueYue', '秋天请假理由', 'images/covers/pl1.jpg', 1562000, 0, '03:26', NULL, '原创', 'heart', 2, DATE_SUB(NOW(), INTERVAL 40 DAY)),
+('车窗外的风', '旅行新便利', '车窗外的风', 'images/covers/mine5.jpg', 1349000, 1, '03:44', NULL, '原创', 'heart', 2, DATE_SUB(NOW(), INTERVAL 35 DAY)),
+('失眠电台', '深夜飞行', '失眠电台', 'images/covers/mine4.jpg', 1214000, 0, '04:02', NULL, '', 'gray', 2, DATE_SUB(NOW(), INTERVAL 30 DAY)),
+('未定义世代', 'UDG说唱合辑', 'UDG2026', 'images/banners/udg.jpg', 1187000, 1, '03:15', NULL, '', 'gray', 2, DATE_SUB(NOW(), INTERVAL 25 DAY)),
+('轻舟已过', '岁月神偷乐队', '轻舟已过', 'images/covers/pl3.jpg', 983000, 0, '04:10', NULL, '', 'gray', 2, DATE_SUB(NOW(), INTERVAL 20 DAY)),
+('心碎英文歌', 'Daya Cover', 'Cover 合集', 'images/covers/rec3.jpg', 871000, 0, '03:33', NULL, '', 'gray', 2, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+('硬核节拍', 'MC小旭', '硬核节拍', 'images/channels/chan03.jpg', 549000, 0, '02:58', NULL, '', 'gray', 2, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+('漫游指南', '多样频道', '漫游指南', 'images/channels/chan01.jpg', 432000, 0, '03:39', NULL, '', 'gray', 2, NOW()),
+-- 新歌榜（分类3，共8首）
+('我们的爱 (Live)', '黄霄雲', 'Live 现场', 'images/covers/new1.jpg', 894000, 1, '04:47', NULL, '新歌', 'red', 3, DATE_SUB(NOW(), INTERVAL 5 DAY)),
+('首波作品上线', '春 × ATM Hanson', '首波作品', 'images/banners/udg.jpg', 786000, 0, '03:18', NULL, '新歌', 'red', 3, DATE_SUB(NOW(), INTERVAL 4 DAY)),
+('我想当海阔天空的鱼', '法老', '海阔天空', 'images/channels/chan02.jpg', 669000, 0, '03:27', NULL, '', 'gray', 3, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+('日落大道', '逃跑计划', '日落大道', 'images/covers/nowplaying.jpg', 583000, 0, '04:16', NULL, '', 'gray', 3, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+('2026神曲精选', '歌单广场', '神曲精选', 'images/covers/pl3.jpg', 497000, 0, '03:50', NULL, '', 'gray', 3, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+('情歌解药', '黑胶VIP企划', '情歌解药', 'images/channels/chan06.jpg', 415000, 0, '03:41', NULL, 'VIP', 'vip', 3, NOW()),
+('后会无期 (重制版)', 'G.E.M.邓紫棋', '后会无期 重制', 'images/covers/mine2.jpg', 368000, 1, '03:53', NULL, '', 'gray', 3, DATE_SUB(NOW(), INTERVAL 6 DAY)),
+('午夜航班', '云村DJ', '午夜航班', 'images/covers/mine4.jpg', 294000, 0, '05:02', NULL, '', 'gray', 3, DATE_SUB(NOW(), INTERVAL 7 DAY)),
+-- 说唱榜（分类4，共6首）
+('说唱巅峰对决2026', '天梯回响企划', '巅峰对决', 'images/banners/banner2.jpg', 4327000, 1, '03:29', NULL, '', 'gray', 4, DATE_SUB(NOW(), INTERVAL 50 DAY)),
+('硬核说唱革命', '颠覆耳膜', '硬核革命', 'images/covers/mine4.jpg', 2589000, 0, '03:05', NULL, '', 'gray', 4, DATE_SUB(NOW(), INTERVAL 45 DAY)),
+('两难pt.2 (Rap Ver.)', '加木', '两难 Rap', 'images/covers/new3.jpg', 1994000, 1, '03:12', NULL, '', 'gray', 4, DATE_SUB(NOW(), INTERVAL 40 DAY)),
+('街角诗人', '李汶骏 × anemptycity空城', '街角诗人', 'images/covers/pl1.jpg', 1320000, 0, '03:37', NULL, '', 'gray', 4, DATE_SUB(NOW(), INTERVAL 5 DAY)),
+('雪花绮罗爱', 'sako · 菲尼克斯', '雪花绮罗', 'images/covers/pl3.jpg', 1186000, 1, '03:22', NULL, '', 'gray', 4, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+('MoFly 飞行模式', 'MoFly', '飞行模式', 'images/covers/rec2.jpg', 973000, 0, '02:54', NULL, '', 'gray', 4, DATE_SUB(NOW(), INTERVAL 1 DAY)),
+-- 华语经典歌单（分类5，共3首）
+('行走的CD', '林俊杰', '伟大的渺小', 'images/channels/chan04.jpg', 2213000, 0, '04:02', NULL, '', 'gray', 5, DATE_SUB(NOW(), INTERVAL 88 DAY)),
+('青春纪念册', '可米小子', '青春纪念册', 'images/channels/chan07.jpg', 1765000, 0, '04:15', NULL, '', 'gray', 5, DATE_SUB(NOW(), INTERVAL 85 DAY)),
+('天梯回响', '说唱巅峰对决2026', '金曲纪念企划', 'images/banners/banner2.jpg', 1298000, 1, '03:29', NULL, 'Hi-Res', 'vip', 5, DATE_SUB(NOW(), INTERVAL 82 DAY));
+
+-- 测试用户：管理员 admin/admin511；其余测试账号密码均为 12345678
+-- zbw511_password = sha256(zbw511_salt + 明文密码)，密文由后端注册逻辑同算法生成
+INSERT INTO zbw511_profiles
+(zbw511_username, zbw511_password, zbw511_salt, zbw511_nickname, zbw511_avatar, zbw511_bio, zbw511_is_admin, zbw511_created_at) VALUES
+('admin',       'dfedf2bfef693230c42ddc5f2857d22486b8fed8dd1fee75d8f257a734d89dc1', 'a1b2c3d4e5f60718', '站内管理员',     'images/avatars/me.jpg', '云音乐官方管理员账号', 1, DATE_SUB(NOW(), INTERVAL 200 DAY)),
+('yinhe190117', '8256cfa46788572422ca91fc06f12cdd990ed3a9b9bb936202ee5111e388d985', '0f1e2d3c4b5a6978', '银河190117',     'images/avatars/me.jpg', '歌单主理人，收藏党',   0, DATE_SUB(NOW(), INTERVAL 180 DAY)),
+('yanghesu01',  'cd9d5e5f02ae5a2a415c77911d5b13b1d33e8bddc18c2ef7e3b67bc19bb1b6f3', '1122334455667788', '杨和苏乐迷',     'images/covers/rec1.jpg', '高中晚自习偷偷听歌的人', 0, DATE_SUB(NOW(), INTERVAL 150 DAY)),
+('cdwalker01',  '14d657a52bc62328f6d47eb639313d32851f7882a2dcb19531925cb7a8b41142', '9988776655443322', '行走的CD本CD',   'images/covers/pl3.jpg', '无损音质好评，耳机回本', 0, DATE_SUB(NOW(), INTERVAL 120 DAY)),
+('polarstar11', '98fa4c3816d73c6bab5e9d5ed8f6f428a34a6cc1fd68077416fc276ea4a4d7b8', 'aabbccddeeff0011', '银河北极星光',   'images/covers/mine3.jpg', '第一首前奏一响就回到2006', 0, DATE_SUB(NOW(), INTERVAL 90 DAY)),
+('suanzhiyu01', '0e37080163d8222afd027bedeb4d6b6ed7da5c36cb7f4f10a7bd8102e76f3b3c', '1234abcd5678ef90', '酸汁鱼Yuki',     'images/covers/new2.jpg', '民谣与CityPop 双修',   0, DATE_SUB(NOW(), INTERVAL 60 DAY)),
+('lisichen01',  '76953c2678d0306ae5e27ff5a89a675840d0c78f0792cdb2bbcdb130e0d56af6', 'f0e1d2c3b4a59687', '李十橙',         'images/covers/mine5.jpg', '乐评区常驻嘉宾',       0, DATE_SUB(NOW(), INTERVAL 30 DAY)),
+('wuqingfeng1', '2c771a76d95cad1c76eba8633044c9f4dfc89b4d0532e3443cdece898c17afc2', '5a6b7c8d9e0f1223', '无糖气泡水',     'images/covers/new1.jpg', '听歌碎碎念记录者',     0, DATE_SUB(NOW(), INTERVAL 7 DAY));

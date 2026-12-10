@@ -1,8 +1,11 @@
 # 忽略无关文件（指导书：源码包不得包含 node_modules 等无关文件）
 node_modules/
 *.log
+# 数据库凭据仅存 backend/.env，不入库
+backend/.env
 .trae/
 .trae-html-share-packages/
 .vscode/
+.screenshots/
 Thumbs.db
 desktop.ini
