@@ -231,14 +231,19 @@
   }
 
   /* ---------- 迷你播放条注入 + 模拟播放 ---------- */
+  /* 播放页链接统一带歌曲 id（默认日不落 id=1），避免裸 player.html */
+  function zbw511PbHref() {
+    var s = pbCurrent();
+    return 'player.html?id=' + encodeURIComponent(s && s.id ? s.id : 1);
+  }
   function buildPlayerbar() {
     var s = pbCurrent();
     var h = '<div id="zbw511_playerbar">' +
-      '<a class="zbw511_pb__img' + (s.playing ? ' is-spin' : '') + '" id="zbw511_pbimg" href="player.html"><img src="' + esc(s.cover) + '" data-ph="' + esc(s.name) + '" alt="' + esc(s.name) + '"></a>' +
+      '<a class="zbw511_pb__img' + (s.playing ? ' is-spin' : '') + '" id="zbw511_pbimg" href="' + zbw511PbHref() + '"><img src="' + esc(s.cover) + '" data-ph="' + esc(s.name) + '" alt="' + esc(s.name) + '"></a>' +
       '<div class="zbw511_pb__info" id="zbw511_pbinfo"><div class="zbw511_pb__name">' + esc(s.name) + ' - ' + esc(s.artist) + '</div>' +
       '<div class="zbw511_pb__bar"><i class="zbw511_pb__prog" id="zbw511_pbprog"></i></div></div>' +
       '<button class="zbw511_pb__btn" id="zbw511_pbplay" aria-label="播放/暂停">' + icon(s.playing ? 'pause' : 'play') + '</button>' +
-      '<a class="zbw511_pb__btn" href="player.html" aria-label="播放列表">' + icon('list') + '</a></div>';
+      '<a class="zbw511_pb__btn" id="zbw511_pblist" href="' + zbw511PbHref() + '" aria-label="播放列表">' + icon('list') + '</a></div>';
     return h;
   }
   function initPlayerbar() {
@@ -246,6 +251,7 @@
     if (!bar) return;
     var btn = document.getElementById('zbw511_pbplay');
     var img = document.getElementById('zbw511_pbimg');
+    var list = document.getElementById('zbw511_pblist');
     var prog = document.getElementById('zbw511_pbprog');
     var s = pbCurrent();
     function render() {
@@ -262,11 +268,11 @@
     });
     setInterval(function () {
       var cur = pbCurrent();
-      if (cur.name !== s.name) { s = cur; img.querySelector('img').src = s.cover; bar.querySelector('.zbw511_pb__name').textContent = s.name + ' - ' + s.artist; }
+      if (cur.name !== s.name) { s = cur; img.querySelector('img').src = s.cover; img.href = zbw511PbHref(); bar.querySelector('.zbw511_pb__name').textContent = s.name + ' - ' + s.artist; if (list) list.href = zbw511PbHref(); }
       s = cur; render();
     }, 500);
     document.getElementById('zbw511_pbinfo').addEventListener('click', function () {
-      location.href = 'player.html';
+      location.href = zbw511PbHref();
     });
   }
 

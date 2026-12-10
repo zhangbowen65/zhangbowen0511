@@ -17,7 +17,7 @@
 
   /* 通用：歌曲链接（有 id 走播放页 URL 传参，否则回退歌单页） */
   function songHref(s) {
-    return s && s.id ? 'player.html?id=' + encodeURIComponent(s.id) : 'playlist.html';
+    return s && s.id ? 'player.html?id=' + encodeURIComponent(s.id) : 'playlist.html?id=pl2026cn';
   }
 
   /* 通用：歌曲行 HTML */
@@ -182,7 +182,7 @@
           });
         }
         $('#zbw511_pls').innerHTML = zbw511Playlists.map(function (p) {
-          var zbw511Href = p.id ? 'playlist.html?id=' + encodeURIComponent(p.id) : 'playlist.html';
+          var zbw511Href = p.id ? 'playlist.html?id=' + encodeURIComponent(p.id) : 'playlist.html?id=pl2026cn';
           return '<div class="zbw511_plcard"><div class="zbw511_plcard__img"><a href="' + zbw511Href + '"><img src="' + ZH.esc(p.img) + '" data-ph="歌单" alt=""></a>' +
             '<span class="zbw511_plcard__badge">' + ZH.icon('head', 'zbw511-ic--sm') + ZH.esc(p.plays) + '</span>' +
             '<button class="zbw511_plcard__play" data-play>' + ZH.icon('play', 'zbw511-ic--sm') + '</button></div>' +
@@ -233,7 +233,7 @@
       function render() {
         var c = data.filter(function (x) { return x.id === curId; })[0];
         var zbw511First = c.songs[0] || {};
-        var zbw511PlayHref = zbw511First.id ? 'player.html?id=' + encodeURIComponent(zbw511First.id) : 'player.html';
+        var zbw511PlayHref = zbw511First.id ? 'player.html?id=' + encodeURIComponent(zbw511First.id) : 'player.html?id=1';
         $('#zbw511_chead').innerHTML = '<div class="zbw511_plhead"><div class="zbw511_plhead__img"><img src="' + ZH.esc(c.cover) + '" data-ph="' + ZH.esc(c.name) + '" alt="">' +
           '<span class="zbw511_plhead__plays">' + ZH.icon('head', 'zbw511-ic--sm') + ZH.esc(c.plays || '982.4万') + '</span></div>' +
           '<div style="flex:1"><div class="zbw511_plhead__title">' + ZH.esc(c.name) + '</div>' +
@@ -287,7 +287,7 @@
         '<div style="flex:1;min-width:0"><div class="zbw511_plhead__title">' + ZH.esc(p.name) + '</div>' +
         '<div class="zbw511_plhead__desc">' + ZH.esc(p.desc) + '</div>' +
         '<div style="display:flex;gap:6px;margin-top:8px">' + (p.tags || []).map(function (t) { return '<span class="zbw511_chip zbw511_chip--gray">' + ZH.esc(t) + '</span>'; }).join('') + '</div>' +
-        '<div class="zbw511_plhead__acts"><a class="zbw511_btn zbw511-btn--red" href="' + (zbw511Songs[0] && zbw511Songs[0].id ? 'player.html?id=' + zbw511Songs[0].id : 'player.html') + '">' + ZH.icon('play', 'zbw511-ic--sm') + '播放全部</a>' +
+        '<div class="zbw511_plhead__acts"><a class="zbw511_btn zbw511-btn--red" href="' + (zbw511Songs[0] && zbw511Songs[0].id ? 'player.html?id=' + zbw511Songs[0].id : 'player.html?id=1') + '">' + ZH.icon('play', 'zbw511-ic--sm') + '播放全部</a>' +
         '<button class="zbw511_btn" id="zbw511_plcollect">' + ZH.icon('plus', 'zbw511-ic--sm') + '收藏 ' + ZH.fmt(p.likeCount) + '</button></div></div>';
       /* --- 收藏按钮状态切换 --- */
       var col = $('#zbw511_plcollect'), on = false;
@@ -353,8 +353,7 @@
         zbw511Song = zbw511Detail.data.song;
         zbw511Lyrics = zbw511ParseLyrics(zbw511Song.lyrics);
         if (!zbw511Lyrics.length) {
-          console.log('[zbw511] 歌曲「' + zbw511Song.name + '」暂无歌词数据，展示演示歌词');
-          zbw511Lyrics = zbw511Local.lyrics;
+          console.log('[zbw511] 歌曲「' + zbw511Song.name + '」暂无歌词数据，展示暂无歌词');
         }
       } else {
         if (zbw511SongId) ZH.toast('歌曲「' + zbw511SongId + '」加载失败，已回退默认歌曲');
@@ -569,7 +568,7 @@
       var wrap = $('#zbw511_sheet');
       function playlistRows(rows) {
         return rows.map(function (p, i) {
-          return '<li class="zbw511_plrow zbw511-fadein" style="animation-delay:' + i * 45 + 'ms"><a class="zbw511_plrow__img" href="' + (p.id ? 'playlist.html?id=' + encodeURIComponent(p.id) : 'playlist.html') + '"><img src="' + ZH.esc(p.img) + '" data-ph="歌单" alt=""></a>' +
+          return '<li class="zbw511_plrow zbw511-fadein" style="animation-delay:' + i * 45 + 'ms"><a class="zbw511_plrow__img" href="' + (p.id ? 'playlist.html?id=' + encodeURIComponent(p.id) : 'playlist.html?id=pl2026cn') + '"><img src="' + ZH.esc(p.img) + '" data-ph="歌单" alt=""></a>' +
             '<div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">' + (p.lock ? '<span class="zbw511_plrow__lock">' + ZH.icon('lock', 'zbw511-ic--sm') + '</span>' : '') + ZH.esc(p.name) + '</div>' +
             '<div style="font-size:12px;color:#9a9a9a;margin-top:4px">' + ZH.esc(p.sub) + '</div></div>' +
             (p.heart ? '<span class="zbw511_btn" style="padding:5px 10px">' + ZH.icon('heartLine', 'zbw511-ic--sm') + '心动模式</span>' : '<button class="zbw511_op zbw511_op--gray" data-more>' + ZH.icon('more', 'zbw511-ic--sm') + '</button>') + '</li>';
@@ -1497,7 +1496,7 @@
       $('#zbw511_daily_partist').textContent = song.artist || '';
       var zbw511Cover = $('#zbw511_daily_pcover img');
       if (song.img || song.cover) zbw511Cover.src = song.img || song.cover;
-      var zbw511Href = song.id ? 'player.html?id=' + encodeURIComponent(song.id) : 'player.html';
+      var zbw511Href = song.id ? 'player.html?id=' + encodeURIComponent(song.id) : 'player.html?id=1';
       $('#zbw511_daily_pcover').href = zbw511Href;
       $('#zbw511_daily_pinfo').href = zbw511Href;
       $('#zbw511_daily_pcover').classList.add('is-spin');
