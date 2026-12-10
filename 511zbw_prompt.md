@@ -169,3 +169,15 @@
   6. 后端 userController 增加邮箱/强密码校验与 GET /api/user/profile；userModel 增加 email 字段与写入
   7. 数据库 zbw511_profiles 新增 zbw511_email 列与用户名唯一索引，同步 zbw511_init.sql、zbw_database.md、zbw_interface.md
   8. index.html、mine.html 添加入口链接；输出 docs/review-T4.md
+
+## 2026-12-10（补充 14）| 模型：DeepSeek-V4.1-Flash
+- 提示词内容：T4 通过，开始 T5（后台管理大改）
+- 产出与修改：
+  1. 验收先行：新建 docs/acceptance-T5.md（鉴权、看板图表、歌曲/分类/用户三实体 CRUD、接口自测六组清单）
+  2. 后端：新建 models/categoryModel.js；songModel 增加后台详情/新增/编辑/删除/分类计数；userModel 增加后台列表/编辑/删除；adminController 重写为歌曲/分类/用户完整 CRUD + 校验（必填、编码唯一、邮箱格式、删除保护）；routes/admin.js 增加 RESTful 路由
+  3. 前端 admin.html 重写：侧边栏改为 数据看板/歌曲管理/分类管理/用户管理，三个实体均含搜索 + 新增 + 表格 + 分页 + 编辑/删除；新增通用弹窗表单
+  4. page.js 的 pageAdmin() 整体重写：/api/admin/* 真实取数与增删改查，code 401 统一清 token 跳登录；分页组件支持 8/12/20 条
+  5. 本地引入 frontend/js/lib/echarts.min.js（npmmirror 下载，无 CDN），柱状图（分类歌曲数）+ 折线图（近 7 天新增）数据来自 /api/admin/stat/overview
+  6. 修复统计接口 only_full_group_by 报错，last7days.day 改为 YYYY-MM-DD 字符串
+  7. 接口自测通过：401 拦截、三实体列表/搜索/新增/编辑/删除、分类删除保护、admin 账号保护；浏览器验证看板图表、歌曲列表/搜索/分页
+  8. 追加 backend/zbw_interface.md 的 T5 接口说明；输出 docs/review-T5.md

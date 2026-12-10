@@ -235,3 +235,70 @@
 } }
 ```
 - 未登录/失效：`{ "code": 401, "msg": "未登录", "data": null }`（不含密码、盐字段）
+
+---
+
+## T5 后台管理 CRUD（2026-12-10 新增，均需请求头 `zbw511-token`）
+
+> 未登录/失效统一返回 `{ "code": 401, "msg": "未登录", "data": null }`；
+> 参数校验失败返回 `{ code: 400, msg: "具体原因", data: null }`；业务冲突返回 `{ code: 409 }`；不存在返回 `{ code: 404 }`。
+
+### GET /api/admin/song/list — 歌曲列表（搜索 + 分页）
+- 参数：`kw`（匹配歌名/歌手/专辑，可空）、`page`、`size`（≤100）
+- data：`{ list, total, page, size }`；list 每项含 `id/name/artist/album/img/plays/mv/duration/tag/tagType/tag2/tag2Type/explicit/categoryId/categoryName/categoryCode/createdAt`
+
+### POST /api/admin/song — 新增歌曲
+- 请求体（name、artist、categoryId 必填）：
+```json
+{ "name": "测试歌曲", "artist": "测试歌手", "album": "", "cover": "images/covers/nowplaying.jpg",
+  "plays": 0, "mv": 0, "duration": "03:30", "tag": "", "tagType": "gray",
+  "tag2": "", "tag2Type": "gray", "explicit": 0, "categoryId": 1 }
+```
+- 成功：`{ "code": 0, "msg": "新增成功", "data": { "id": 98 } }`
+
+### PUT /api/admin/song/:id — 编辑歌曲
+- 请求体同新增；成功：`{ "code": 0, "msg": "保存成功", "data": { "id": 98 } }`
+
+### DELETE /api/admin/song/:id — 删除歌曲
+- 成功：`{ "code": 0, "msg": "删除成功", "data": { "id": 98 } }`
+
+### GET /api/admin/category/list — 分类列表（搜索 + 分页）
+- 参数：`kw`（匹配名称/编码）、`page`、`size`
+- data：`{ list, total, page, size }`；list 每项含 `id/code/name/type/desc/cover/plays/likeCount/tags/author/sort`
+
+### GET /api/admin/category/options — 歌曲表单分类下拉
+- data：`{ list: [ { "id": 1, "code": "hot", "name": "热歌榜", "type": "chart" } ] }`
+
+### POST /api/admin/category — 新增分类
+- 请求体（code、name 必填；code 仅限 2~32 位字母/数字/下划线且唯一）：
+```json
+{ "code": "pltest", "name": "测试分类", "type": "playlist", "desc": "", "cover": "",
+  "plays": "0", "likeCount": 0, "tags": "", "author": "云音乐官方", "sort": 0 }
+```
+- 成功：`{ "code": 0, "msg": "新增成功", "data": { "id": 11 } }`
+- 编码重复：`{ "code": 409, "msg": "分类编码已存在", "data": null }`
+
+### PUT /api/admin/category/:id — 编辑分类
+- 请求体同新增；成功：`{ "code": 0, "msg": "保存成功" }`
+
+### DELETE /api/admin/category/:id — 删除分类
+- 分类下仍有歌曲时：`{ "code": 409, "msg": "该分类下仍有 N 首歌曲，不能删除", "data": null }`
+- 成功：`{ "code": 0, "msg": "删除成功" }`
+
+### GET /api/admin/user/list — 用户列表（搜索 + 分页）
+- 参数：`kw`（匹配用户名/昵称/邮箱）、`page`、`size`
+- data：`{ list, total, page, size }`；list 每项含 `id/username/email/nickname/avatar/bio/isAdmin/createdAt`（不含密码、盐）
+
+### PUT /api/admin/user/:id — 编辑用户
+- 请求体：`{ "nickname": "新昵称", "email": "a@b.com", "bio": "简介", "isAdmin": 0 }`
+- 邮箱格式错误：`{ "code": 400, "msg": "邮箱格式不正确" }`
+- admin 账号不可取消管理员：`{ "code": 400, "msg": "管理员账号不可取消管理员权限" }`
+
+### DELETE /api/admin/user/:id — 删除用户
+- 删除前自动清理该用户登录 token；`admin` 账号与当前登录账号不可删除：
+  `{ "code": 409, "msg": "管理员账号不可删除" }`
+- 成功：`{ "code": 0, "msg": "删除成功" }`
+
+### GET /api/admin/stat/overview — 仪表盘统计（T5 修订）
+- `last7days[].day` 改为 `YYYY-MM-DD` 字符串（避免时区偏移），统计范围固定为最近 7 个自然日；
+- `categoryDist` 为全部分类歌曲数；数据均来自真实 SQL，供 ECharts 柱状图/折线图使用。

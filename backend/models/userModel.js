@@ -73,11 +73,60 @@ async function zbw511CountAll() {
   return zbw511Rows[0].total;
 }
 
+/* ---------- 后台用户管理 ---------- */
+
+/* 用户列表（用户名/昵称/邮箱搜索 + 分页） */
+async function zbw511AdminList(zbw511Kw, zbw511Page, zbw511Size) {
+  const zbw511Offset = (zbw511Page - 1) * zbw511Size;
+  const zbw511Like = "%" + zbw511Kw + "%";
+  const [zbw511Rows] = await zbw511Pool.query(
+    "SELECT " + zbw511UserFields + " FROM zbw511_profiles p " +
+    "WHERE ? = '' OR p.zbw511_username LIKE ? OR p.zbw511_nickname LIKE ? OR p.zbw511_email LIKE ? " +
+    "ORDER BY p.zbw511_id ASC LIMIT " + zbw511Size + " OFFSET " + zbw511Offset,
+    [zbw511Kw, zbw511Like, zbw511Like, zbw511Like]
+  );
+  return zbw511Rows;
+}
+
+async function zbw511AdminCount(zbw511Kw) {
+  const zbw511Like = "%" + zbw511Kw + "%";
+  const [zbw511Rows] = await zbw511Pool.query(
+    "SELECT COUNT(*) AS total FROM zbw511_profiles p " +
+    "WHERE ? = '' OR p.zbw511_username LIKE ? OR p.zbw511_nickname LIKE ? OR p.zbw511_email LIKE ?",
+    [zbw511Kw, zbw511Like, zbw511Like, zbw511Like]
+  );
+  return zbw511Rows[0].total;
+}
+
+/* 编辑用户资料（昵称/邮箱/简介/管理员标记） */
+async function zbw511AdminUpdate(zbw511Id, zbw511User) {
+  const [zbw511Result] = await zbw511Pool.query(
+    "UPDATE zbw511_profiles SET zbw511_nickname = ?, zbw511_email = ?, zbw511_bio = ?, " +
+    "zbw511_is_admin = ? WHERE zbw511_id = ?",
+    [zbw511User.nickname, zbw511User.email, zbw511User.bio, zbw511User.isAdmin, zbw511Id]
+  );
+  return zbw511Result.affectedRows;
+}
+
+/* 删除用户（先清 token 再删资料，避免外键约束） */
+async function zbw511AdminRemove(zbw511Id) {
+  await zbw511Pool.query("DELETE FROM zbw511_tokens WHERE zbw511_user_id = ?", [zbw511Id]);
+  const [zbw511Result] = await zbw511Pool.query(
+    "DELETE FROM zbw511_profiles WHERE zbw511_id = ?",
+    [zbw511Id]
+  );
+  return zbw511Result.affectedRows;
+}
+
 module.exports = {
   zbw511FindByUsername: zbw511FindByUsername,
   zbw511Create: zbw511Create,
   zbw511FindById: zbw511FindById,
   zbw511SaveToken: zbw511SaveToken,
   zbw511FindByToken: zbw511FindByToken,
-  zbw511CountAll: zbw511CountAll
+  zbw511CountAll: zbw511CountAll,
+  zbw511AdminList: zbw511AdminList,
+  zbw511AdminCount: zbw511AdminCount,
+  zbw511AdminUpdate: zbw511AdminUpdate,
+  zbw511AdminRemove: zbw511AdminRemove
 };

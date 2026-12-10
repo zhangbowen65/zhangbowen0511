@@ -104,25 +104,85 @@ async function zbw511FindCharts() {
   });
 }
 
-/* 后台：歌曲管理列表（关键词 + 分页） */
+/* 后台：歌曲管理列表（关键词 + 分页，含分类、角标等编辑所需字段） */
+const zbw511AdminFields =
+  "s.zbw511_id AS id, s.zbw511_name AS name, s.zbw511_artist AS artist, s.zbw511_album AS album, " +
+  "s.zbw511_cover AS img, s.zbw511_plays AS plays, s.zbw511_mv AS mv, s.zbw511_duration AS duration, " +
+  "s.zbw511_tag AS tag, s.zbw511_tag_type AS tagType, s.zbw511_tag2 AS tag2, " +
+  "s.zbw511_tag2_type AS tag2Type, s.zbw511_explicit AS explicit, s.zbw511_category_id AS categoryId, " +
+  "c.zbw511_name AS categoryName, c.zbw511_code AS categoryCode, s.zbw511_created_at AS createdAt";
+
 async function zbw511AdminSongList(zbw511Kw, zbw511Page, zbw511Size) {
   const zbw511Offset = (zbw511Page - 1) * zbw511Size;
   const zbw511Like = "%" + zbw511Kw + "%";
   const zbw511Sql =
-    "SELECT " + zbw511ListFields + " FROM zbw511_songs s " +
-    "WHERE ? = '' OR s.zbw511_name LIKE ? OR s.zbw511_artist LIKE ? " +
-    "ORDER BY s.zbw511_id ASC LIMIT " + zbw511Size + " OFFSET " + zbw511Offset;
-  const [zbw511Rows] = await zbw511Pool.query(zbw511Sql, [zbw511Kw, zbw511Like, zbw511Like]);
+    "SELECT " + zbw511AdminFields + " FROM zbw511_songs s " +
+    "LEFT JOIN zbw511_categories c ON s.zbw511_category_id = c.zbw511_id " +
+    "WHERE ? = '' OR s.zbw511_name LIKE ? OR s.zbw511_artist LIKE ? OR s.zbw511_album LIKE ? " +
+    "ORDER BY s.zbw511_id DESC LIMIT " + zbw511Size + " OFFSET " + zbw511Offset;
+  const [zbw511Rows] = await zbw511Pool.query(zbw511Sql, [zbw511Kw, zbw511Like, zbw511Like, zbw511Like]);
   return zbw511Rows;
 }
 
 async function zbw511AdminSongCount(zbw511Kw) {
   const zbw511Like = "%" + zbw511Kw + "%";
   const [zbw511Rows] = await zbw511Pool.query(
-    "SELECT COUNT(*) AS total FROM zbw511_songs s WHERE ? = '' OR s.zbw511_name LIKE ? OR s.zbw511_artist LIKE ?",
-    [zbw511Kw, zbw511Like, zbw511Like]
+    "SELECT COUNT(*) AS total FROM zbw511_songs s " +
+    "WHERE ? = '' OR s.zbw511_name LIKE ? OR s.zbw511_artist LIKE ? OR s.zbw511_album LIKE ?",
+    [zbw511Kw, zbw511Like, zbw511Like, zbw511Like]
   );
   return zbw511Rows[0].total;
+}
+
+/* 后台：按 id 查完整歌曲（编辑回显） */
+async function zbw511AdminSongFind(zbw511Id) {
+  const [zbw511Rows] = await zbw511Pool.query(
+    "SELECT " + zbw511AdminFields + ", s.zbw511_lyrics AS lyrics FROM zbw511_songs s " +
+    "LEFT JOIN zbw511_categories c ON s.zbw511_category_id = c.zbw511_id " +
+    "WHERE s.zbw511_id = ? LIMIT 1",
+    [zbw511Id]
+  );
+  return zbw511Rows[0] || null;
+}
+
+/* 后台：新增歌曲 */
+async function zbw511AdminSongCreate(zbw511Song) {
+  const [zbw511Result] = await zbw511Pool.query(
+    "INSERT INTO zbw511_songs (zbw511_name, zbw511_artist, zbw511_album, zbw511_cover, zbw511_plays, " +
+    "zbw511_mv, zbw511_duration, zbw511_lyrics, zbw511_tag, zbw511_tag_type, zbw511_tag2, zbw511_tag2_type, " +
+    "zbw511_explicit, zbw511_category_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [
+      zbw511Song.name, zbw511Song.artist, zbw511Song.album, zbw511Song.cover,
+      zbw511Song.plays, zbw511Song.mv, zbw511Song.duration, zbw511Song.lyrics || null,
+      zbw511Song.tag, zbw511Song.tagType, zbw511Song.tag2, zbw511Song.tag2Type,
+      zbw511Song.explicit, zbw511Song.categoryId
+    ]
+  );
+  return zbw511Result.insertId;
+}
+
+/* 后台：编辑歌曲 */
+async function zbw511AdminSongUpdate(zbw511Id, zbw511Song) {
+  const [zbw511Result] = await zbw511Pool.query(
+    "UPDATE zbw511_songs SET zbw511_name = ?, zbw511_artist = ?, zbw511_album = ?, zbw511_cover = ?, " +
+    "zbw511_plays = ?, zbw511_mv = ?, zbw511_duration = ?, zbw511_tag = ?, zbw511_tag_type = ?, " +
+    "zbw511_tag2 = ?, zbw511_tag2_type = ?, zbw511_explicit = ?, zbw511_category_id = ? WHERE zbw511_id = ?",
+    [
+      zbw511Song.name, zbw511Song.artist, zbw511Song.album, zbw511Song.cover,
+      zbw511Song.plays, zbw511Song.mv, zbw511Song.duration, zbw511Song.tag, zbw511Song.tagType,
+      zbw511Song.tag2, zbw511Song.tag2Type, zbw511Song.explicit, zbw511Song.categoryId, zbw511Id
+    ]
+  );
+  return zbw511Result.affectedRows;
+}
+
+/* 后台：删除歌曲 */
+async function zbw511AdminSongRemove(zbw511Id) {
+  const [zbw511Result] = await zbw511Pool.query(
+    "DELETE FROM zbw511_songs WHERE zbw511_id = ?",
+    [zbw511Id]
+  );
+  return zbw511Result.affectedRows;
 }
 
 /* 每日推荐：优先取 daily 分类（顺序即录入顺序），无数据时按播放量兜底 */
@@ -158,6 +218,15 @@ async function zbw511FindRecommendPool(zbw511Limit) {
   return zbw511Rows;
 }
 
+/* 后台：某分类下的歌曲数（删除分类前校验） */
+async function zbw511CountByCategoryId(zbw511CategoryId) {
+  const [zbw511Rows] = await zbw511Pool.query(
+    "SELECT COUNT(*) AS total FROM zbw511_songs WHERE zbw511_category_id = ?",
+    [zbw511CategoryId]
+  );
+  return zbw511Rows[0].total;
+}
+
 module.exports = {
   zbw511FindByCategory: zbw511FindByCategory,
   zbw511CountByCategory: zbw511CountByCategory,
@@ -168,5 +237,10 @@ module.exports = {
   zbw511FindDaily: zbw511FindDaily,
   zbw511FindRecommendPool: zbw511FindRecommendPool,
   zbw511AdminSongList: zbw511AdminSongList,
-  zbw511AdminSongCount: zbw511AdminSongCount
+  zbw511AdminSongCount: zbw511AdminSongCount,
+  zbw511AdminSongFind: zbw511AdminSongFind,
+  zbw511AdminSongCreate: zbw511AdminSongCreate,
+  zbw511AdminSongUpdate: zbw511AdminSongUpdate,
+  zbw511AdminSongRemove: zbw511AdminSongRemove,
+  zbw511CountByCategoryId: zbw511CountByCategoryId
 };

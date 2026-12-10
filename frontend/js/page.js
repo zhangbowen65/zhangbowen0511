@@ -731,81 +731,552 @@
     }).catch(function (err) { ZH.toast(err.message); });
   }
 
-  /* ================= 后台 admin ================= */
+  /* ================= 后台 admin（T5：/api/admin 真实增删改查 + ECharts） ================= */
   function pageAdmin() {
-    var d;
-    ZH.fetchJSON('data/admin.json').then(function (data) {
-      d = data;
-      $('#zbw511_stats').innerHTML = d.stats.map(function (s) {
-        return '<div class="zbw511_stat"><div class="zbw511_stat__label">' + s.label + ZH.icon(s.icon, 'zbw511-ic--sm') + '</div>' +
-          '<div class="zbw511_stat__num">' + s.num + '</div><div class="zbw511_stat__trend">' + s.trend + '</div></div>';
-      }).join('');
-      $('#zbw511_bars').innerHTML = d.weekly.map(function (w) {
-        return '<div class="zbw511_bar"><i style="height:0" data-h="' + w.v + '"></i>' + w.day + '</div>';
-      }).join('');
-      setTimeout(function () {
-        $$('#zbw511_bars i').forEach(function (i) { i.style.height = i.dataset.h + '%'; });
-      }, 100);
-      /* --- 侧边栏路由切换 --- */
-      var views = $$('.zbw511_admin-view'), menus = $$('.zbw511_admin-menu button');
-      menus.forEach(function (m) {
-        m.addEventListener('click', function () {
-          if (!m.dataset.view) return;
-          menus.forEach(function (x) { x.classList.toggle('is-on', x === m); });
-          views.forEach(function (v) { v.classList.toggle('is-on', v.id === 'zbw511_view-' + m.dataset.view); });
-          $('#zbw511_admintitle').textContent = m.textContent.trim();
-        });
-      });
-      /* --- 歌曲检索 + 删除 + 上下架切换 --- */
-      var songs = d.songs.slice();
-      function renderSongs(kw) {
-        var rows = songs.filter(function (s) {
-          return !kw || (s.name + s.artist).toLowerCase().indexOf(kw.toLowerCase()) > -1;
-        });
-        $('#zbw511_songbody').innerHTML = rows.map(function (s) {
-          return '<tr data-id="' + s.id + '"><td>' + s.id + '</td>' +
-            '<td><div class="zbw511-songcell"><img src="' + ZH.esc(s.img) + '" data-ph="' + ZH.esc(s.name) + '" alt=""><span>' + ZH.esc(s.name) + '</span></div></td>' +
-            '<td>' + ZH.esc(s.artist) + '</td><td>' + (s.plays / 10000).toFixed(1) + '万</td>' +
-            '<td>' + (s.vip ? '<span class="zbw511_badge zbw511_badge--vip">VIP</span>' : '免费') + '</td>' +
-            '<td><span class="zbw511_badge ' + (s.status === '上架' ? 'zbw511_badge--on' : 'zbw511_badge--off') + '">' + s.status + '</span></td>' +
-            '<td><button class="zbw511_op" data-op="toggle">' + (s.status === '上架' ? '下架' : '上架') + '</button>' +
-            '<button class="zbw511_op" data-op="del">删除</button></td></tr>';
-        }).join('') || '<tr><td colspan="7" style="text-align:center;color:#98a2ad;padding:24px">未找到匹配歌曲</td></tr>';
-        ZH.bindImgs($('#zbw511_songbody'));
+    var zbw511State = {
+      song: { page: 1, size: 8, kw: '', total: 0, loaded: false, rows: [] },
+      category: { page: 1, size: 8, kw: '', total: 0, loaded: false, rows: [] },
+      user: { page: 1, size: 8, kw: '', total: 0, loaded: false, rows: [] }
+    };
+    var zbw511Charts = {};
+    var zbw511DashDirty = false;
+    var zbw511FormFields = [];
+    var zbw511FormSubmit = null;
+
+    /* ---------- 通用工具 ---------- */
+    function zbw511FmtWan(zbw511Num) {
+      var zbw511N = Number(zbw511Num) || 0;
+      if (zbw511N >= 100000000) return (zbw511N / 100000000).toFixed(2) + '亿';
+      if (zbw511N >= 10000) return (zbw511N / 10000).toFixed(1) + '万';
+      return String(zbw511N);
+    }
+    function zbw511FmtDate(zbw511Val) {
+      if (!zbw511Val) return '—';
+      var zbw511D = new Date(zbw511Val);
+      if (isNaN(zbw511D.getTime())) return String(zbw511Val).slice(0, 10);
+      var zbw511M = zbw511D.getMonth() + 1, zbw511Day = zbw511D.getDate();
+      return zbw511D.getFullYear() + '-' + (zbw511M < 10 ? '0' : '') + zbw511M + '-' + (zbw511Day < 10 ? '0' : '') + zbw511Day;
+    }
+    /* 401 统一拦截：清除 token → 跳转登录页（带回到后台的回跳地址） */
+    function zbw511Guard(zbw511Res) {
+      if (zbw511Res && zbw511Res.code === 401) {
+        zbw511API.clearToken();
+        ZH.toast('登录已失效，请重新登录');
+        setTimeout(function () { location.replace('login.html?redirect=admin.html'); }, 600);
+        return true;
       }
-      renderSongs('');
-      $('#zbw511_songkw').addEventListener('input', function () { renderSongs(this.value.trim()); });
-      $('#zbw511_songbody').addEventListener('click', function (e) {
-        var b = e.target.closest('[data-op]'); if (!b) return;
-        var id = +b.closest('tr').dataset.id;
-        var s = songs.filter(function (x) { return x.id === id; })[0];
-        if (b.dataset.op === 'toggle') {
-          s.status = s.status === '上架' ? '下架' : '上架';
-          renderSongs($('#zbw511_songkw').value.trim());
-          ZH.toast('《' + s.name + '》已' + s.status);
+      if (!zbw511Res || zbw511Res.code !== 0) {
+        ZH.toast((zbw511Res && zbw511Res.msg) || '请求失败');
+        return true;
+      }
+      return false;
+    }
+
+    /* ---------- 侧边栏切换 ---------- */
+    var zbw511Titles = { dash: '数据看板', song: '歌曲管理', category: '分类管理', user: '用户管理' };
+    var zbw511Views = $$('.zbw511_admin-view'), zbw511Menus = $$('.zbw511_admin-menu button');
+    function zbw511ShowView(zbw511Key) {
+      zbw511Menus.forEach(function (m) { m.classList.toggle('is-on', m.dataset.view === zbw511Key); });
+      zbw511Views.forEach(function (v) { v.classList.toggle('is-on', v.id === 'zbw511_view-' + zbw511Key); });
+      $('#zbw511_admintitle').textContent = zbw511Titles[zbw511Key] || '';
+      if (zbw511Key === 'dash') {
+        if (zbw511DashDirty) { zbw511DashDirty = false; zbw511LoadDash(); }
+        else setTimeout(zbw511ResizeCharts, 50);
+      } else if (zbw511Key === 'song' && !zbw511State.song.loaded) {
+        zbw511LoadSongs();
+      } else if (zbw511Key === 'category' && !zbw511State.category.loaded) {
+        zbw511LoadCategories();
+      } else if (zbw511Key === 'user' && !zbw511State.user.loaded) {
+        zbw511LoadUsers();
+      }
+    }
+    zbw511Menus.forEach(function (m) {
+      m.addEventListener('click', function () {
+        if (!m.dataset.view) return;
+        zbw511ShowView(m.dataset.view);
+      });
+    });
+
+    /* ---------- 分页组件 ---------- */
+    function zbw511RenderPager(zbw511El, zbw511StateRef, zbw511Reload) {
+      var zbw511Pages = Math.max(1, Math.ceil(zbw511StateRef.total / zbw511StateRef.size));
+      var zbw511Start = Math.max(1, zbw511StateRef.page - 2);
+      var zbw511End = Math.min(zbw511Pages, zbw511Start + 4);
+      zbw511Start = Math.max(1, zbw511End - 4);
+      var zbw511Html = '<span class="zbw511_pager__info">共 ' + zbw511StateRef.total + ' 条 · 第 ' +
+        zbw511StateRef.page + '/' + zbw511Pages + ' 页</span>';
+      zbw511Html += '<select data-size aria-label="每页条数">' +
+        [8, 12, 20].map(function (n) {
+          return '<option value="' + n + '"' + (n === zbw511StateRef.size ? ' selected' : '') + '>' + n + ' 条/页</option>';
+        }).join('') + '</select>';
+      zbw511Html += '<button data-go="' + (zbw511StateRef.page - 1) + '"' + (zbw511StateRef.page <= 1 ? ' disabled' : '') + '>上一页</button>';
+      for (var zbw511I = zbw511Start; zbw511I <= zbw511End; zbw511I++) {
+        zbw511Html += '<button data-go="' + zbw511I + '"' + (zbw511I === zbw511StateRef.page ? ' class="is-on"' : '') + '>' + zbw511I + '</button>';
+      }
+      zbw511Html += '<button data-go="' + (zbw511StateRef.page + 1) + '"' + (zbw511StateRef.page >= zbw511Pages ? ' disabled' : '') + '>下一页</button>';
+      zbw511El.innerHTML = zbw511Html;
+      $$('[data-go]', zbw511El).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (this.disabled) return;
+          zbw511StateRef.page = +this.dataset.go;
+          zbw511Reload();
+        });
+      });
+      $('[data-size]', zbw511El).addEventListener('change', function () {
+        zbw511StateRef.size = +this.value;
+        zbw511StateRef.page = 1;
+        zbw511Reload();
+      });
+    }
+
+    /* ---------- 搜索框（300ms 防抖） ---------- */
+    function zbw511BindSearch(zbw511Input, zbw511StateRef, zbw511Reload) {
+      var zbw511Timer = null;
+      zbw511Input.addEventListener('input', function () {
+        clearTimeout(zbw511Timer);
+        var zbw511Kw = this.value.trim();
+        zbw511Timer = setTimeout(function () {
+          zbw511StateRef.kw = zbw511Kw;
+          zbw511StateRef.page = 1;
+          zbw511Reload();
+        }, 300);
+      });
+    }
+
+    /* ---------- 数据看板：统计卡片 + 两张 ECharts 图 ---------- */
+    function zbw511RenderStats(zbw511Data) {
+      var zbw511Cards = [
+        { label: '歌曲总数', num: zbw511Data.songTotal, icon: 'music', trend: 'MySQL 实时统计' },
+        { label: '分类总数', num: zbw511Data.categoryTotal, icon: 'list', trend: '含榜单/歌单/推荐' },
+        { label: '用户总数', num: zbw511Data.userTotal, icon: 'user', trend: '注册用户' },
+        { label: '总播放量', num: zbw511FmtWan(zbw511Data.playTotal), icon: 'head', trend: '全站累计' }
+      ];
+      $('#zbw511_stats').innerHTML = zbw511Cards.map(function (c) {
+        return '<div class="zbw511_stat"><div class="zbw511_stat__label">' + c.label + ZH.icon(c.icon, 'zbw511-ic--sm') + '</div>' +
+          '<div class="zbw511_stat__num">' + ZH.esc(String(c.num)) + '</div>' +
+          '<div class="zbw511_stat__trend" style="color:#98a2ad">' + c.trend + '</div></div>';
+      }).join('');
+    }
+    function zbw511RenderCharts(zbw511Data) {
+      if (!window.echarts) {
+        console.error('[zbw511] ECharts 未加载（检查 js/lib/echarts.min.js）');
+        return;
+      }
+      var zbw511Dist = zbw511Data.categoryDist || [];
+      zbw511Charts.cat = zbw511Charts.cat || echarts.init(document.getElementById('zbw511_chart_cat'));
+      zbw511Charts.cat.setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 14, right: 14, top: 26, bottom: 8, containLabel: true },
+        xAxis: {
+          type: 'category',
+          data: zbw511Dist.map(function (x) { return x.name; }),
+          axisLabel: { interval: 0, fontSize: 10, rotate: zbw511Dist.length > 6 ? 24 : 0, color: '#7c8794' },
+          axisLine: { lineStyle: { color: '#e6e8eb' } },
+          axisTick: { show: false }
+        },
+        yAxis: {
+          type: 'value', minInterval: 1,
+          axisLabel: { color: '#98a2ad' },
+          splitLine: { lineStyle: { color: '#f2f3f5' } }
+        },
+        series: [{
+          name: '歌曲数', type: 'bar', barMaxWidth: 30,
+          data: zbw511Dist.map(function (x) { return x.value; }),
+          itemStyle: { color: '#d33a31', borderRadius: [5, 5, 0, 0] }
+        }]
+      }, true);
+
+      /* 近 7 天补零，横轴固定为最近 7 个自然日 */
+      var zbw511ByDay = {};
+      (zbw511Data.last7days || []).forEach(function (x) {
+        var zbw511Key = x.day ? String(x.day).slice(0, 10) : '';
+        if (zbw511Key) zbw511ByDay[zbw511Key] = x.count;
+      });
+      var zbw511Days = [], zbw511Counts = [];
+      for (var zbw511I = 6; zbw511I >= 0; zbw511I--) {
+        var zbw511D = new Date();
+        zbw511D.setDate(zbw511D.getDate() - zbw511I);
+        var zbw511Ymd = zbw511D.getFullYear() + '-' +
+          (zbw511D.getMonth() + 1 < 10 ? '0' : '') + (zbw511D.getMonth() + 1) + '-' +
+          (zbw511D.getDate() < 10 ? '0' : '') + zbw511D.getDate();
+        zbw511Days.push(zbw511Ymd.slice(5));
+        zbw511Counts.push(zbw511ByDay[zbw511Ymd] || 0);
+      }
+      zbw511Charts.trend = zbw511Charts.trend || echarts.init(document.getElementById('zbw511_chart_trend'));
+      zbw511Charts.trend.setOption({
+        tooltip: { trigger: 'axis' },
+        grid: { left: 14, right: 18, top: 26, bottom: 8, containLabel: true },
+        xAxis: {
+          type: 'category', boundaryGap: false, data: zbw511Days,
+          axisLabel: { color: '#7c8794' },
+          axisLine: { lineStyle: { color: '#e6e8eb' } },
+          axisTick: { show: false }
+        },
+        yAxis: {
+          type: 'value', minInterval: 1,
+          axisLabel: { color: '#98a2ad' },
+          splitLine: { lineStyle: { color: '#f2f3f5' } }
+        },
+        series: [{
+          name: '新增歌曲', type: 'line', smooth: true, symbolSize: 7,
+          data: zbw511Counts,
+          lineStyle: { width: 3, color: '#d33a31' },
+          itemStyle: { color: '#d33a31' },
+          areaStyle: { color: 'rgba(211,58,49,.12)' }
+        }]
+      }, true);
+    }
+    function zbw511ResizeCharts() {
+      if (zbw511Charts.cat) zbw511Charts.cat.resize();
+      if (zbw511Charts.trend) zbw511Charts.trend.resize();
+    }
+    function zbw511LoadDash() {
+      zbw511API.request('/admin/stat/overview').then(function (res) {
+        if (zbw511Guard(res)) return;
+        console.log('[zbw511] 仪表盘统计：', res.data);
+        zbw511RenderStats(res.data);
+        setTimeout(function () { zbw511RenderCharts(res.data); }, 30);
+      });
+    }
+
+    /* ---------- 歌曲管理 ---------- */
+    function zbw511SongBadge(s) {
+      if (!s.tag) return '<span style="color:#c2c2c2">—</span>';
+      var zbw511Cls = s.tagType === 'vip' ? 'zbw511_badge--vip' : (s.tagType === 'gray' ? 'zbw511_badge--off' : 'zbw511_badge--on');
+      return '<span class="zbw511_badge ' + zbw511Cls + '">' + ZH.esc(s.tag) + '</span>';
+    }
+    function zbw511RenderSongs(zbw511Data) {
+      var zbw511St = zbw511State.song;
+      zbw511St.total = zbw511Data.total || 0;
+      zbw511St.rows = zbw511Data.list || [];
+      var zbw511Body = $('#zbw511_songbody');
+      zbw511Body.innerHTML = zbw511St.rows.length ? zbw511St.rows.map(function (s) {
+        return '<tr data-id="' + s.id + '"><td>' + s.id + '</td>' +
+          '<td><div class="zbw511-songcell"><img src="' + ZH.esc(s.img || '') + '" data-ph="' + ZH.esc(s.name) + '" alt=""><span>' + ZH.esc(s.name) + '</span></div></td>' +
+          '<td>' + ZH.esc(s.artist || '') + '</td>' +
+          '<td>' + ZH.esc(s.album || '—') + '</td>' +
+          '<td>' + ZH.esc(s.categoryName || '—') + '</td>' +
+          '<td>' + (Number(s.plays) || 0).toLocaleString('zh-CN') + '</td>' +
+          '<td>' + ZH.esc(s.duration || '—') + '</td>' +
+          '<td>' + zbw511SongBadge(s) + '</td>' +
+          '<td><button class="zbw511_op" data-act="edit">编辑</button>' +
+          '<button class="zbw511_op zbw511_op--gray" data-act="del">删除</button></td></tr>';
+      }).join('') : '<tr><td colspan="9" class="zbw511_table__empty">没有匹配的歌曲</td></tr>';
+      ZH.bindImgs(zbw511Body);
+      zbw511RenderPager($('#zbw511_songpager'), zbw511St, zbw511LoadSongs);
+    }
+    function zbw511LoadSongs() {
+      var zbw511St = zbw511State.song;
+      zbw511API.request('/admin/song/list?kw=' + encodeURIComponent(zbw511St.kw) +
+        '&page=' + zbw511St.page + '&size=' + zbw511St.size).then(function (res) {
+        if (zbw511Guard(res)) return;
+        zbw511St.loaded = true;
+        zbw511RenderSongs(res.data || { list: [], total: 0 });
+      });
+    }
+    function zbw511LoadCategoryOptions() {
+      return zbw511API.request('/admin/category/options').then(function (res) {
+        if (res.code === 401) { zbw511Guard(res); return []; }
+        return (res.code === 0 && res.data && res.data.list) || [];
+      });
+    }
+    function zbw511OpenSongForm(zbw511Row) {
+      zbw511LoadCategoryOptions().then(function (zbw511Options) {
+        if (!zbw511Options.length) { ZH.toast('请先在分类管理中新增分类'); return; }
+        var zbw511TagTypes = [
+          { value: 'gray', label: '灰色' }, { value: 'heart', label: '粉色红心' },
+          { value: 'red', label: '红色' }, { value: 'vip', label: 'VIP 金' }
+        ];
+        var zbw511Fields = [
+          { key: 'name', label: '歌名', required: true, placeholder: '必填' },
+          { key: 'artist', label: '歌手', required: true, placeholder: '必填' },
+          { key: 'album', label: '专辑' },
+          { key: 'cover', label: '封面路径', placeholder: 'images/covers/nowplaying.jpg' },
+          { key: 'plays', label: '播放量', type: 'number' },
+          { key: 'duration', label: '时长', placeholder: 'mm:ss，如 03:30' },
+          { key: 'categoryId', label: '所属分类', type: 'select', required: true,
+            options: zbw511Options.map(function (o) { return { value: o.id, label: o.name + '（' + o.code + '）' }; }) },
+          { key: 'mv', label: '是否有 MV', type: 'select', options: [{ value: 1, label: '有' }, { value: 0, label: '无' }] },
+          { key: 'tag', label: '角标文案', placeholder: '可空，如 VIP / 超清母带' },
+          { key: 'tagType', label: '角标类型', type: 'select', options: zbw511TagTypes },
+          { key: 'tag2', label: '第二角标文案' },
+          { key: 'tag2Type', label: '第二角标类型', type: 'select', options: zbw511TagTypes },
+          { key: 'explicit', label: 'E 标记', type: 'select', options: [{ value: 1, label: '显示' }, { value: 0, label: '不显示' }] }
+        ];
+        var zbw511Values = zbw511Row || {
+          duration: '03:30', plays: 0, mv: 0, explicit: 0,
+          tagType: 'gray', tag2Type: 'gray', categoryId: zbw511Options[0].id
+        };
+        zbw511OpenForm(zbw511Row ? '编辑歌曲' : '新增歌曲', zbw511Fields, zbw511Values, function (zbw511Data) {
+          var zbw511Id = zbw511Row && zbw511Row.id;
+          return zbw511API.request(zbw511Id ? '/admin/song/' + zbw511Id : '/admin/song', {
+            method: zbw511Id ? 'PUT' : 'POST', body: zbw511Data
+          }).then(function (res) {
+            if (res.code === 401) { zbw511Guard(res); return { ok: false, msg: '' }; }
+            if (res.code !== 0) return { ok: false, msg: res.msg || '保存失败' };
+            ZH.toast(zbw511Id ? '歌曲已保存' : '歌曲已新增');
+            zbw511DashDirty = true;
+            zbw511LoadSongs();
+            return { ok: true };
+          });
+        });
+      });
+    }
+
+    /* ---------- 分类管理 ---------- */
+    function zbw511TypeLabel(zbw511Type) {
+      return { chart: '榜单', playlist: '歌单', daily: '每日推荐', style: '风格推荐' }[zbw511Type] || zbw511Type;
+    }
+    function zbw511RenderCategories(zbw511Data) {
+      var zbw511St = zbw511State.category;
+      zbw511St.total = zbw511Data.total || 0;
+      zbw511St.rows = zbw511Data.list || [];
+      var zbw511Body = $('#zbw511_catbody');
+      zbw511Body.innerHTML = zbw511St.rows.length ? zbw511St.rows.map(function (c) {
+        return '<tr data-id="' + c.id + '"><td>' + c.id + '</td>' +
+          '<td>' + ZH.esc(c.code) + '</td><td>' + ZH.esc(c.name) + '</td>' +
+          '<td><span class="zbw511_badge zbw511_badge--on">' + ZH.esc(zbw511TypeLabel(c.type)) + '</span></td>' +
+          '<td>' + ZH.esc(c.desc || '—') + '</td><td>' + (c.sort || 0) + '</td>' +
+          '<td><button class="zbw511_op" data-act="edit">编辑</button>' +
+          '<button class="zbw511_op zbw511_op--gray" data-act="del">删除</button></td></tr>';
+      }).join('') : '<tr><td colspan="7" class="zbw511_table__empty">没有匹配的分类</td></tr>';
+      zbw511RenderPager($('#zbw511_catpager'), zbw511St, zbw511LoadCategories);
+    }
+    function zbw511LoadCategories() {
+      var zbw511St = zbw511State.category;
+      zbw511API.request('/admin/category/list?kw=' + encodeURIComponent(zbw511St.kw) +
+        '&page=' + zbw511St.page + '&size=' + zbw511St.size).then(function (res) {
+        if (zbw511Guard(res)) return;
+        zbw511St.loaded = true;
+        zbw511RenderCategories(res.data || { list: [], total: 0 });
+      });
+    }
+    function zbw511OpenCategoryForm(zbw511Row) {
+      var zbw511Fields = [
+        { key: 'code', label: '分类编码', required: true, placeholder: '字母/数字/下划线，如 pljazz' },
+        { key: 'name', label: '分类名称', required: true },
+        { key: 'type', label: '分类类型', type: 'select', options: [
+          { value: 'chart', label: '榜单' }, { value: 'playlist', label: '歌单' },
+          { value: 'daily', label: '每日推荐' }, { value: 'style', label: '风格推荐' }
+        ] },
+        { key: 'desc', label: '简介', type: 'textarea', full: true },
+        { key: 'cover', label: '封面路径', placeholder: 'images/covers/pl1.jpg' },
+        { key: 'plays', label: '播放量展示', placeholder: '如 982.4万' },
+        { key: 'likeCount', label: '收藏数', type: 'number' },
+        { key: 'sort', label: '排序权重', type: 'number', placeholder: '越小越靠前' },
+        { key: 'tags', label: '标签', placeholder: '逗号分隔' },
+        { key: 'author', label: '创建者', placeholder: '云音乐官方' }
+      ];
+      var zbw511Values = zbw511Row || { type: 'playlist', plays: '0', likeCount: 0, sort: 0, author: '云音乐官方' };
+      zbw511OpenForm(zbw511Row ? '编辑分类' : '新增分类', zbw511Fields, zbw511Values, function (zbw511Data) {
+        var zbw511Id = zbw511Row && zbw511Row.id;
+        return zbw511API.request(zbw511Id ? '/admin/category/' + zbw511Id : '/admin/category', {
+          method: zbw511Id ? 'PUT' : 'POST', body: zbw511Data
+        }).then(function (res) {
+          if (res.code === 401) { zbw511Guard(res); return { ok: false, msg: '' }; }
+          if (res.code !== 0) return { ok: false, msg: res.msg || '保存失败' };
+          ZH.toast(zbw511Id ? '分类已保存' : '分类已新增');
+          zbw511DashDirty = true;
+          zbw511LoadCategories();
+          if (zbw511State.song.loaded) zbw511LoadSongs();
+          return { ok: true };
+        });
+      });
+    }
+
+    /* ---------- 用户管理 ---------- */
+    function zbw511RenderUsers(zbw511Data) {
+      var zbw511St = zbw511State.user;
+      zbw511St.total = zbw511Data.total || 0;
+      zbw511St.rows = zbw511Data.list || [];
+      var zbw511Body = $('#zbw511_userbody');
+      zbw511Body.innerHTML = zbw511St.rows.length ? zbw511St.rows.map(function (u) {
+        return '<tr data-id="' + u.id + '"><td>' + u.id + '</td>' +
+          '<td><div class="zbw511-songcell"><img src="' + ZH.esc(u.avatar || '') + '" data-ph="用户" alt="" style="border-radius:50%">' +
+          '<span>' + ZH.esc(u.username) + '</span></div></td>' +
+          '<td>' + ZH.esc(u.nickname || '—') + '</td>' +
+          '<td>' + ZH.esc(u.email || '—') + '</td>' +
+          '<td>' + (u.isAdmin ? '<span class="zbw511_badge zbw511_badge--vip">管理员</span>' : '<span class="zbw511_badge zbw511_badge--off">普通用户</span>') + '</td>' +
+          '<td>' + zbw511FmtDate(u.createdAt) + '</td>' +
+          '<td><button class="zbw511_op" data-act="edit">编辑</button>' +
+          '<button class="zbw511_op zbw511_op--gray" data-act="del">删除</button></td></tr>';
+      }).join('') : '<tr><td colspan="7" class="zbw511_table__empty">没有匹配的用户</td></tr>';
+      ZH.bindImgs(zbw511Body);
+      zbw511RenderPager($('#zbw511_userpager'), zbw511St, zbw511LoadUsers);
+    }
+    function zbw511LoadUsers() {
+      var zbw511St = zbw511State.user;
+      zbw511API.request('/admin/user/list?kw=' + encodeURIComponent(zbw511St.kw) +
+        '&page=' + zbw511St.page + '&size=' + zbw511St.size).then(function (res) {
+        if (zbw511Guard(res)) return;
+        zbw511St.loaded = true;
+        zbw511RenderUsers(res.data || { list: [], total: 0 });
+      });
+    }
+    function zbw511OpenUserForm(zbw511Row) {
+      var zbw511Fields = [
+        { key: 'username', label: '用户名（不可修改）', readonly: true },
+        { key: 'nickname', label: '昵称', required: true },
+        { key: 'email', label: '邮箱', full: true, placeholder: 'name@example.com' },
+        { key: 'bio', label: '个人简介', type: 'textarea', full: true },
+        { key: 'isAdmin', label: '管理员标记', type: 'select', options: [
+          { value: 1, label: '是（管理员）' }, { value: 0, label: '否（普通用户）' }
+        ] }
+      ];
+      zbw511OpenForm('编辑用户', zbw511Fields, zbw511Row, function (zbw511Data) {
+        return zbw511API.request('/admin/user/' + zbw511Row.id, {
+          method: 'PUT', body: zbw511Data
+        }).then(function (res) {
+          if (res.code === 401) { zbw511Guard(res); return { ok: false, msg: '' }; }
+          if (res.code !== 0) return { ok: false, msg: res.msg || '保存失败' };
+          ZH.toast('用户资料已保存');
+          zbw511DashDirty = true;
+          zbw511LoadUsers();
+          return { ok: true };
+        });
+      });
+    }
+
+    /* ---------- 通用弹窗表单 ---------- */
+    function zbw511OpenForm(zbw511Title, zbw511Fields, zbw511Values, zbw511Submit) {
+      zbw511FormFields = zbw511Fields;
+      zbw511FormSubmit = zbw511Submit;
+      $('#zbw511_adminmodal_title').textContent = zbw511Title;
+      var zbw511Body = $('#zbw511_adminmodal_body');
+      zbw511Body.innerHTML = '<div class="zbw511_form">' + zbw511Fields.map(function (f) {
+        var zbw511Cls = 'zbw511_form__row' + (f.full ? ' zbw511_form__row--full' : '');
+        var zbw511Label = '<label>' + ZH.esc(f.label) + (f.required ? ' <i>*</i>' : '') + '</label>';
+        var zbw511Control;
+        if (f.type === 'select') {
+          zbw511Control = '<select data-key="' + f.key + '">' + f.options.map(function (o) {
+            return '<option value="' + ZH.esc(String(o.value)) + '">' + ZH.esc(o.label) + '</option>';
+          }).join('') + '</select>';
+        } else if (f.type === 'textarea') {
+          zbw511Control = '<textarea data-key="' + f.key + '" placeholder="' + ZH.esc(f.placeholder || '') + '"></textarea>';
         } else {
-          if (!confirm('确认删除《' + s.name + '》？此操作为前端演示。')) return;
-          songs = songs.filter(function (x) { return x.id !== id; });
-          renderSongs($('#zbw511_songkw').value.trim());
-          ZH.toast('已删除');
+          zbw511Control = '<input data-key="' + f.key + '" type="' + (f.type === 'number' ? 'number' : 'text') + '"' +
+            (f.readonly ? ' readonly' : '') + ' placeholder="' + ZH.esc(f.placeholder || '') + '">';
         }
+        return '<div class="' + zbw511Cls + '">' + zbw511Label + zbw511Control + '</div>';
+      }).join('') + '<div class="zbw511_form__tip" id="zbw511_formtip"></div></div>';
+      zbw511Fields.forEach(function (f) {
+        var zbw511El = $('[data-key="' + f.key + '"]', zbw511Body);
+        if (!zbw511El) return;
+        var zbw511Val = zbw511Values[f.key];
+        zbw511El.value = zbw511Val === undefined || zbw511Val === null ? '' : zbw511Val;
       });
-      $('#zbw511_userbody').innerHTML = d.users.map(function (u) {
-        return '<tr><td>' + u.id + '</td><td><div class="zbw511-songcell"><img src="' + ZH.esc(u.avatar) + '" data-ph="用户" alt="" style="border-radius:50%">' + ZH.esc(u.nick) + '</div></td>' +
-          '<td>Lv.' + u.level + '</td><td>' + u.vip + '</td><td>' + u.reg + '</td>' +
-          '<td><span class="zbw511_badge ' + (u.status === '正常' ? 'zbw511_badge--on' : 'zbw511_badge--off') + '">' + u.status + '</span></td>' +
-          '<td><button class="zbw511_op" data-toast="已对用户「' + u.nick + '」执行操作（演示）">' + (u.status === '正常' ? '封禁' : '解封') + '</button></td></tr>';
-      }).join('');
-      $('#zbw511_orderbody').innerHTML = d.orders.map(function (o) {
-        return '<tr><td>' + o.id + '</td><td>' + o.item + '</td><td>' + o.user + '</td><td>' + o.amount + '</td><td>' + o.time + '</td>' +
-          '<td><span class="zbw511_badge ' + (o.status === '已支付' ? 'zbw511_badge--on' : o.status === '已退款' ? 'zbw511_badge--off' : 'zbw511_badge--vip') + '">' + o.status + '</span></td></tr>';
-      }).join('');
-      document.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-toast]'); if (b) ZH.toast(b.dataset.toast);
+      $('#zbw511_adminmodal').classList.add('is-open');
+      $('#zbw511_adminmodal').setAttribute('aria-hidden', 'false');
+    }
+    function zbw511CloseForm() {
+      $('#zbw511_adminmodal').classList.remove('is-open');
+      $('#zbw511_adminmodal').setAttribute('aria-hidden', 'true');
+      zbw511FormSubmit = null;
+    }
+    function zbw511SubmitForm() {
+      if (!zbw511FormSubmit) return;
+      var zbw511Body = $('#zbw511_adminmodal_body');
+      var zbw511Tip = $('#zbw511_formtip');
+      var zbw511Data = {};
+      for (var zbw511I = 0; zbw511I < zbw511FormFields.length; zbw511I++) {
+        var f = zbw511FormFields[zbw511I];
+        var zbw511El = $('[data-key="' + f.key + '"]', zbw511Body);
+        var zbw511Val = zbw511El ? zbw511El.value.trim() : '';
+        if (f.required && !zbw511Val) {
+          zbw511Tip.textContent = f.label + '不能为空';
+          if (zbw511El) zbw511El.focus();
+          return;
+        }
+        zbw511Data[f.key] = f.type === 'number' ? Number(zbw511Val || 0) : zbw511Val;
+      }
+      zbw511Tip.textContent = '';
+      var zbw511Btn = $('#zbw511_adminmodal_ok');
+      zbw511Btn.disabled = true;
+      zbw511Btn.textContent = '保存中...';
+      zbw511FormSubmit(zbw511Data).then(function (zbw511Res) {
+        zbw511Btn.disabled = false;
+        zbw511Btn.textContent = '保存';
+        if (zbw511Res && zbw511Res.ok) { zbw511CloseForm(); return; }
+        if (zbw511Res && zbw511Res.msg) zbw511Tip.textContent = zbw511Res.msg;
+      }).catch(function (zbw511Err) {
+        console.error('[zbw511] 后台保存异常：', zbw511Err);
+        zbw511Btn.disabled = false;
+        zbw511Btn.textContent = '保存';
+        zbw511Tip.textContent = '请求失败，请确认 backend 已启动';
       });
-      ZH.bindImgs($('#zbw511_admin'));
-    }).catch(function (err) { ZH.toast(err.message + '（请用本地服务器打开）'); });
+    }
+
+    /* ---------- 删除（真实 DELETE 接口） ---------- */
+    function zbw511Remove(zbw511Path, zbw511Label, zbw511After) {
+      if (!confirm('确认删除' + zbw511Label + '？此操作会直接修改数据库。')) return;
+      zbw511API.request(zbw511Path, { method: 'DELETE' }).then(function (res) {
+        if (zbw511Guard(res)) return;
+        ZH.toast('删除成功');
+        zbw511DashDirty = true;
+        zbw511After();
+      });
+    }
+
+    /* ---------- 事件绑定 ---------- */
+    zbw511BindSearch($('#zbw511_songkw'), zbw511State.song, zbw511LoadSongs);
+    zbw511BindSearch($('#zbw511_catkw'), zbw511State.category, zbw511LoadCategories);
+    zbw511BindSearch($('#zbw511_userkw'), zbw511State.user, zbw511LoadUsers);
+
+    $('#zbw511_songadd').addEventListener('click', function () { zbw511OpenSongForm(null); });
+    $('#zbw511_catadd').addEventListener('click', function () { zbw511OpenCategoryForm(null); });
+
+    $('#zbw511_songbody').addEventListener('click', function (e) {
+      var zbw511Btn = e.target.closest('[data-act]');
+      if (!zbw511Btn) return;
+      var zbw511Id = +zbw511Btn.closest('tr').dataset.id;
+      var zbw511Row = zbw511State.song.rows.filter(function (x) { return x.id === zbw511Id; })[0];
+      if (!zbw511Row) return;
+      if (zbw511Btn.dataset.act === 'edit') zbw511OpenSongForm(zbw511Row);
+      else zbw511Remove('/admin/song/' + zbw511Id, '歌曲《' + zbw511Row.name + '》', zbw511LoadSongs);
+    });
+    $('#zbw511_catbody').addEventListener('click', function (e) {
+      var zbw511Btn = e.target.closest('[data-act]');
+      if (!zbw511Btn) return;
+      var zbw511Id = +zbw511Btn.closest('tr').dataset.id;
+      var zbw511Row = zbw511State.category.rows.filter(function (x) { return x.id === zbw511Id; })[0];
+      if (!zbw511Row) return;
+      if (zbw511Btn.dataset.act === 'edit') zbw511OpenCategoryForm(zbw511Row);
+      else zbw511Remove('/admin/category/' + zbw511Id, '分类「' + zbw511Row.name + '」', function () {
+        zbw511LoadCategories();
+        if (zbw511State.song.loaded) zbw511LoadSongs();
+      });
+    });
+    $('#zbw511_userbody').addEventListener('click', function (e) {
+      var zbw511Btn = e.target.closest('[data-act]');
+      if (!zbw511Btn) return;
+      var zbw511Id = +zbw511Btn.closest('tr').dataset.id;
+      var zbw511Row = zbw511State.user.rows.filter(function (x) { return x.id === zbw511Id; })[0];
+      if (!zbw511Row) return;
+      if (zbw511Btn.dataset.act === 'edit') zbw511OpenUserForm(zbw511Row);
+      else zbw511Remove('/admin/user/' + zbw511Id, '用户「' + (zbw511Row.nickname || zbw511Row.username) + '」', zbw511LoadUsers);
+    });
+
+    $('#zbw511_adminmodal_ok').addEventListener('click', zbw511SubmitForm);
+    $('#zbw511_adminmodal_cancel').addEventListener('click', zbw511CloseForm);
+    $('#zbw511_adminmodal_close').addEventListener('click', zbw511CloseForm);
+    $('#zbw511_adminmodal').addEventListener('click', function (e) {
+      if (e.target === this) zbw511CloseForm();
+    });
+    window.addEventListener('resize', zbw511ResizeCharts);
+
+    /* ---------- 初始化：当前管理员信息 + 看板 ---------- */
+    zbw511API.getProfile().then(function (res) {
+      if (res.code === 401) { zbw511Guard(res); return; }
+      if (res.code === 0 && res.data) {
+        $('#zbw511_adminname').textContent = '管理员：' + (res.data.nickname || res.data.username);
+        if (res.data.avatar) $('#zbw511_adminavatar').src = res.data.avatar;
+        ZH.bindImgs($('#zbw511_adminavatar'));
+      }
+    });
+    zbw511LoadDash();
+    ZH.bindImgs($('#zbw511_admin'));
   }
+
 
   /* ---------- 分发 ---------- */
   /* ================= 每日推荐页 daily：歌曲来自接口 /api/song/daily ================= */

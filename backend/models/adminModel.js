@@ -16,9 +16,9 @@ async function zbw511Overview() {
     "(SELECT IFNULL(SUM(zbw511_plays), 0) FROM zbw511_songs) AS playTotal"
   );
   const [zbw511Daily] = await zbw511Pool.query(
-    "SELECT DATE(zbw511_created_at) AS day, COUNT(*) AS count " +
-    "FROM zbw511_songs WHERE zbw511_created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) " +
-    "GROUP BY DATE(zbw511_created_at) ORDER BY day ASC"
+    "SELECT DATE_FORMAT(DATE(zbw511_created_at), '%Y-%m-%d') AS day, COUNT(*) AS count " +
+    "FROM zbw511_songs WHERE zbw511_created_at >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) " +
+    "GROUP BY DATE_FORMAT(DATE(zbw511_created_at), '%Y-%m-%d') ORDER BY day ASC"
   );
   const [zbw511Dist] = await zbw511Pool.query(
     "SELECT c.zbw511_name AS name, COUNT(s.zbw511_id) AS value " +
