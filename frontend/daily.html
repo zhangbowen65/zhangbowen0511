@@ -30,7 +30,7 @@
       <div class="zbw511_daily__meta">
         <div>
           <div class="zbw511_daily__date"><b id="zbw511_daily_day">10</b><span>/ <i id="zbw511_daily_month">12</i></span></div>
-          <div class="zbw511_daily__fortune">查看今日运势
+          <div class="zbw511_daily__fortune" id="zbw511_daily_sub">查看今日运势
             <svg class="zbw511-ic zbw511-ic--sm"><use href="#zh-i-right"></use></svg>
           </div>
         </div>
@@ -50,10 +50,24 @@
           <button id="zbw511_daily_filter" aria-label="筛选"><svg class="zbw511-ic"><use href="#zh-i-list"></use></svg></button>
         </div>
       </div>
-      <p class="zbw511_daily__tip">
+      <p class="zbw511_daily__tip" id="zbw511_daily_tip">
         <i class="zbw511_daily__info">i</i>
         根据你的音乐口味生成，每日6:00更新
       </p>
+
+      <!-- 风格推荐：风格切换胶囊 -->
+      <div class="zbw511_daily__stylebar" id="zbw511_daily_stylebar" hidden>
+        <button class="zbw511_daily__stylechip" id="zbw511_daily_stylechip">
+          <span>嘻哈/说唱</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+        </button>
+      </div>
+
+      <!-- 筛选模式：全选 / 完成 -->
+      <div class="zbw511_daily__selbar" id="zbw511_daily_selbar" hidden>
+        <button class="zbw511_daily__selall" id="zbw511_daily_selall"><i class="zbw511_daily__check is-on"></i>全选</button>
+        <button class="zbw511_daily__done" id="zbw511_daily_done">完成</button>
+      </div>
       <ul class="zbw511_daily__list" id="zbw511_daily_list">
         <li class="zbw511_daily__loading">歌曲加载中…</li>
       </ul>
@@ -62,6 +76,32 @@
         继续上滑，双人歌单推荐更多内容
       </div>
     </main>
+
+    <!-- 筛选模式底部：VIP 提示 + 批量操作 -->
+    <div class="zbw511_daily__sheet" id="zbw511_daily_sheet" hidden>
+      <p class="zbw511_daily__sheetinfo" id="zbw511_daily_sheetinfo">
+        <i>VIP</i>
+        <span>含32首VIP专享下载歌曲，您已尊享特权。其中32首应版权方要求，下载后仅限VIP有效期内云音乐本地播放。</span>
+      </p>
+      <div class="zbw511_daily__sheetacts">
+        <button data-act="下一首播放">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 7v10l8-5-8-5z"/><path d="M17 6v12"/></svg>
+          <span>下一首播放</span>
+        </button>
+        <button data-act="收藏到歌单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>收藏到歌单</span>
+        </button>
+        <button data-act="下载">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4v10M7 10l5 5 5-5"/><path d="M5 19h14"/></svg>
+          <span>下载</span>
+        </button>
+        <button data-act="删除下载">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>
+          <span>删除下载</span>
+        </button>
+      </div>
+    </div>
 
     <!-- 底部迷你播放条 -->
     <div class="zbw511_daily__pbar" id="zbw511_daily_pbar">

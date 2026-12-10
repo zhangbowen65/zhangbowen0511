@@ -169,3 +169,16 @@
   ] } }
 ```
 - 说明：`tag/tag2` 为两枚角标（可为空），前端按 vip 金 / gray 淡紫 / heart、red 粉色渲染
+
+## GET /api/playlist/detail?id=style_rap（2026-12-10 扩展：风格推荐数据源）
+- 方法：GET | 路径：`/api/playlist/detail?id=style_rap`
+- 说明：分类表新增 style_rap（type='style'，名称"嘻哈/说唱"），该接口同时用于风格推荐页；songs 增加 `explicit`（1 表示显示 E 标记）
+- 响应示例：
+```json
+{ "code": 0, "msg": "ok", "data": {
+  "playlist": { "id": 10, "code": "style_rap", "name": "嘻哈/说唱", "desc": "定制你今日的专属好音乐~" },
+  "songs": [
+    { "id": 70, "name": "神选 (Prod.neverkilltheape)", "artist": "SASIOVERLXRD", "album": "赫鬼",
+      "img": "images/style/style01.jpg", "tag": "超清母带", "tagType": "gray", "explicit": 0, "mv": 0 }
+  ] } }
+```

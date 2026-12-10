@@ -37,7 +37,8 @@ async function zbw511FindPlaylistDetail(zbw511Code) {
   const [zbw511Songs] = await zbw511Pool.query(
     "SELECT zbw511_id AS id, zbw511_name AS name, zbw511_artist AS artist, zbw511_album AS album, " +
     "zbw511_cover AS img, zbw511_plays AS plays, zbw511_mv AS mv, zbw511_duration AS duration, " +
-    "zbw511_tag AS tag, zbw511_tag_type AS tagType FROM zbw511_songs " +
+    "zbw511_tag AS tag, zbw511_tag_type AS tagType, zbw511_tag2 AS tag2, zbw511_tag2_type AS tag2Type, " +
+    "zbw511_explicit AS explicit FROM zbw511_songs " +
     "WHERE zbw511_category_id = ? ORDER BY zbw511_plays DESC",
     [zbw511Playlist.dbId]
   );

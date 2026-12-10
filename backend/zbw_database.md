@@ -163,3 +163,19 @@ UPDATE zbw511_songs SET zbw511_cover='images/daily/daily01.jpg' WHERE zbw511_nam
 UPDATE zbw511_songs SET zbw511_cover='images/daily/daily02.jpg' WHERE zbw511_name='潇洒' AND zbw511_category_id=(SELECT zbw511_id FROM zbw511_categories WHERE zbw511_code='daily');
 -- ……（共 32 条，顺序与列表一致）
 ```
+
+---
+
+## 2026-12-10 第 6 次执行：风格推荐「嘻哈/说唱」30 首（migrate_style.js）
+
+```sql
+-- 1. E 标记字段
+ALTER TABLE zbw511_songs ADD COLUMN zbw511_explicit TINYINT DEFAULT 0 COMMENT 'E 标记（1 显示）' AFTER zbw511_tag2_type;
+
+-- 2. style 分类
+INSERT INTO zbw511_categories (zbw511_code, zbw511_name, zbw511_type, zbw511_desc, zbw511_cover, zbw511_plays, zbw511_like_count, zbw511_tags, zbw511_author, zbw511_sort)
+VALUES ('style_rap', '嘻哈/说唱', 'style', '定制你今日的专属好音乐~', 'images/style/style01.jpg', '0', 0, '说唱,嘻哈', '云音乐官方', 0);
+
+-- 3. 30 首歌曲 INSERT（顺序=原型顺序）、封面 images/style/style01.jpg … style30.jpg
+--    完整语句见 backend/sql/zbw511_init.sql「T3b 风格推荐 30 首」区块
+```

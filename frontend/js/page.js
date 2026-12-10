@@ -738,82 +738,214 @@
   /* ---------- 分发 ---------- */
   /* ================= 每日推荐页 daily：歌曲来自接口 /api/song/daily ================= */
   function pageDaily() {
-    /* 角标配色：VIP 金色 / heart、red 粉色 / gray 淡紫；支持双角标（如 VIP + 超清母带） */
+    var zbw511List = [];        /* 当前展示列表（默认推荐 / 风格推荐） */
+    var zbw511Mode = 'default';
+    var zbw511Filter = false;   /* 筛选（多选）模式 */
+    var zbw511Selected = {};    /* 已选歌曲 id */
+    var zbw511StyleCache = null;
+
+    /* 角标：vip 金 / gray 金字描边 / heart、red 粉色；支持双角标 */
     function zbw511DailyChip(zbw511Text, zbw511Type) {
       if (!zbw511Text) return '';
       var zbw511Cls = zbw511Type === 'vip' ? 'vip' : zbw511Type === 'gray' ? 'gray' : zbw511Type === 'red' ? 'red' : 'heart';
       return '<span class="zbw511_daily__tag zbw511_daily__tag--' + zbw511Cls + '">' + ZH.esc(zbw511Text) + '</span>';
     }
 
-    zbw511API.getData('/song/daily', 'data/daily.json').then(function (res) {
-      var d = res.data || {};
-      var zbw511List = d.list || [];
-      /* 日期：优先接口返回，其次当天 */
-      var zbw511Now = new Date();
-      $('#zbw511_daily_day').textContent = d.day || zbw511Now.getDate();
-      $('#zbw511_daily_month').textContent = d.month || (zbw511Now.getMonth() + 1);
+    /* 行 HTML：筛选模式插入左侧圆形勾选，隐藏播放/更多 */
+    function zbw511RowHTML(s, i) {
+      var zbw511Check = zbw511Filter ? '<span class="zbw511_daily__rowcheck' + (zbw511Selected[s.id] ? ' is-on' : '') + '" data-check></span>' : '';
+      var zbw511Name = ZH.esc(s.name) + (s.explicit ? '<span class="zbw511_daily__explicit">E</span>' : '');
+      return '<li class="zbw511_daily__row zbw511-fadein" data-id="' + s.id + '" style="animation-delay:' + Math.min(i * 25, 300) + 'ms">' + zbw511Check +
+        '<a class="zbw511_daily__cover" href="' + songHref(s) + '"><img src="' + ZH.esc(s.img) + '" data-ph="' + ZH.esc(s.name) + '" alt="' + ZH.esc(s.name) + '"></a>' +
+        '<div class="zbw511_daily__body"><div class="zbw511_daily__name">' + zbw511Name + '</div>' +
+        '<div class="zbw511_daily__sub">' + zbw511DailyChip(s.tag, s.tagType) + zbw511DailyChip(s.tag2, s.tag2Type) +
+        '<span>' + ZH.esc(s.artist) + (s.album ? ' - ' + ZH.esc(s.album) : '') + '</span></div></div>' +
+        (s.mv ? '<button class="zbw511_daily__rowplay" data-play aria-label="播放">' + ZH.icon('play', 'zbw511-ic--sm') + '</button>' : '') +
+        '<button class="zbw511_daily__rowmore" data-more aria-label="更多">' + ZH.icon('more', 'zbw511-ic--sm') + '</button>' +
+        '</li>';
+    }
 
-      var zbw511Ul = $('#zbw511_daily_list');
-      zbw511Ul.innerHTML = zbw511List.map(function (s, i) {
-        return '<li class="zbw511_daily__row zbw511-fadein" data-id="' + s.id + '" style="animation-delay:' + Math.min(i * 35, 350) + 'ms">' +
-          '<a class="zbw511_daily__cover" href="' + songHref(s) + '"><img src="' + ZH.esc(s.img) + '" data-ph="' + ZH.esc(s.name) + '" alt="' + ZH.esc(s.name) + '"></a>' +
-          '<div class="zbw511_daily__body"><div class="zbw511_daily__name">' + ZH.esc(s.name) + '</div>' +
-          '<div class="zbw511_daily__sub">' + zbw511DailyChip(s.tag, s.tagType) + zbw511DailyChip(s.tag2, s.tag2Type) +
-          '<span>' + ZH.esc(s.artist) + (s.album ? ' - ' + ZH.esc(s.album) : '') + '</span></div></div>' +
-          (s.mv ? '<button class="zbw511_daily__rowplay" data-play aria-label="播放">' + ZH.icon('play', 'zbw511-ic--sm') + '</button>' : '') +
-          '<button class="zbw511_daily__rowmore" data-more aria-label="更多">' + ZH.icon('more', 'zbw511-ic--sm') + '</button>' +
-          '</li>';
-      }).join('');
+    function zbw511Render() {
+      $('#zbw511_daily_list').innerHTML = zbw511List.map(zbw511RowHTML).join('');
+      zbw511RenderSelectAll();
+    }
 
-      /* 行内交互：播放（有 MV 行）/ 更多 */
-      zbw511Ul.addEventListener('click', function (e) {
-        var zbw511Row = e.target.closest('.zbw511_daily__row');
-        if (!zbw511Row) return;
-        var zbw511Id = +zbw511Row.dataset.id;
-        var zbw511Song = zbw511List.filter(function (x) { return +x.id === zbw511Id; })[0] || {};
-        if (e.target.closest('[data-play]')) {
-          ZH.pbPlay({ id: zbw511Song.id, name: zbw511Song.name, artist: zbw511Song.artist, img: zbw511Song.img, dur: 228, t: 0 });
-          ZH.toast('正在播放：' + zbw511Song.name);
-          syncBar(zbw511Song);
-          return;
-        }
-        if (e.target.closest('[data-more]')) {
-          ZH.toast('「' + zbw511Song.name + '」：收藏 / 下载 / 评论（演示）');
-        }
+    function zbw511RenderSelectAll() {
+      var zbw511All = zbw511List.length > 0 && zbw511List.every(function (s) { return zbw511Selected[s.id]; });
+      $('#zbw511_daily_selall .zbw511_daily__check').classList.toggle('is-on', zbw511All);
+    }
+
+    function zbw511FindSong(zbw511Id) {
+      return zbw511List.filter(function (x) { return +x.id === +zbw511Id; })[0] || {};
+    }
+
+    /* 设置顶部分段按钮状态 */
+    function zbw511SetSeg(zbw511Key) {
+      [].forEach.call($('#zbw511_daily_seg').querySelectorAll('button'), function (b) {
+        b.classList.toggle('is-on', b.dataset.seg === zbw511Key);
       });
+    }
 
-      /* 播放全部：跳转播放页第一首 */
+    /* 切换默认推荐 / 风格推荐 */
+    function zbw511SwitchMode(zbw511Key) {
+      if (zbw511Mode === zbw511Key) return;
+      zbw511Mode = zbw511Key;
+      zbw511ExitFilter();
+      zbw511SetSeg(zbw511Key);
+      var zbw511App = $('#zbw511_app');
+      if (zbw511Key === 'style') {
+        zbw511App.classList.add('is-style');
+        $('#zbw511_daily_sub').innerHTML = '定制你今日的专属好音乐~';
+        $('#zbw511_daily_stylebar').hidden = false;
+        $('#zbw511_daily_tip').hidden = true;
+        zbw511LoadStyle();
+      } else {
+        zbw511App.classList.remove('is-style');
+        $('#zbw511_daily_sub').innerHTML = '查看今日运势' + ZH.icon('right', 'zbw511-ic--sm');
+        $('#zbw511_daily_stylebar').hidden = true;
+        $('#zbw511_daily_tip').hidden = false;
+        zbw511LoadDaily();
+      }
+    }
+
+    function zbw511LoadDaily() {
+      zbw511API.getData('/song/daily', 'data/daily.json').then(function (res) {
+        var d = res.data || {};
+        var zbw511Now = new Date();
+        $('#zbw511_daily_day').textContent = d.day || zbw511Now.getDate();
+        $('#zbw511_daily_month').textContent = d.month || (zbw511Now.getMonth() + 1);
+        zbw511List = d.list || [];
+        zbw511Selected = {};
+        zbw511Render();
+      }).catch(function (err) { ZH.toast(err.message); });
+    }
+
+    function zbw511LoadStyle() {
+      if (zbw511StyleCache) {
+        zbw511List = zbw511StyleCache.list;
+        zbw511Selected = {};
+        zbw511Render();
+        return;
+      }
+      zbw511API.getData('/playlist/detail?id=style_rap', 'data/style.json').then(function (res) {
+        var zbw511Data = res.data || {};
+        var zbw511Style = zbw511Data.playlist || { name: '嘻哈/说唱' };
+        zbw511StyleCache = {
+          name: zbw511Style.name,
+          list: (zbw511Data.songs || []).map(function (s) {
+            return {
+              id: s.id, name: s.name, artist: s.artist, album: s.album, img: s.img,
+              tag: s.tag, tagType: s.tagType, tag2: s.tag2, tag2Type: s.tag2Type,
+              mv: s.mv, explicit: s.explicit
+            };
+          })
+        };
+        $('#zbw511_daily_stylechip span').textContent = zbw511StyleCache.name;
+        zbw511List = zbw511StyleCache.list;
+        zbw511Selected = {};
+        zbw511Render();
+      }).catch(function (err) { ZH.toast(err.message); });
+    }
+
+    /* 进入 / 退出筛选模式 */
+    function zbw511EnterFilter() {
+      zbw511Filter = true;
+      zbw511Selected = {};
+      zbw511List.forEach(function (s) { zbw511Selected[s.id] = true; });
+      $('#zbw511_app').classList.add('is-filter');
+      $('#zbw511_daily_selbar').hidden = false;
+      $('#zbw511_daily_sheet').hidden = false;
+      $('#zbw511_daily_sheetinfo span').textContent = '含' + zbw511List.length +
+        '首VIP专享下载歌曲，您已尊享特权。其中' + zbw511List.length + '首应版权方要求，下载后仅限VIP有效期内云音乐本地播放。';
+      zbw511Render();
+    }
+
+    function zbw511ExitFilter() {
+      if (!zbw511Filter) return;
+      zbw511Filter = false;
+      zbw511Selected = {};
+      $('#zbw511_app').classList.remove('is-filter');
+      $('#zbw511_daily_selbar').hidden = true;
+      $('#zbw511_daily_sheet').hidden = true;
+      zbw511Render();
+    }
+
+    /* 列表点击：筛选模式切换勾选；普通模式播放/更多 */
+    $('#zbw511_daily_list').addEventListener('click', function (e) {
+      var zbw511Row = e.target.closest('.zbw511_daily__row');
+      if (!zbw511Row) return;
+      var zbw511Song = zbw511FindSong(zbw511Row.dataset.id);
+      if (zbw511Filter) {
+        e.preventDefault();
+        zbw511Selected[zbw511Song.id] = !zbw511Selected[zbw511Song.id];
+        var zbw511Box = zbw511Row.querySelector('.zbw511_daily__rowcheck');
+        if (zbw511Box) zbw511Box.classList.toggle('is-on', !!zbw511Selected[zbw511Song.id]);
+        zbw511RenderSelectAll();
+        return;
+      }
+      if (e.target.closest('[data-play]')) {
+        ZH.pbPlay({ id: zbw511Song.id, name: zbw511Song.name, artist: zbw511Song.artist, img: zbw511Song.img, dur: 228, t: 0 });
+        ZH.toast('正在播放：' + zbw511Song.name);
+        syncBar(zbw511Song);
+        return;
+      }
+      if (e.target.closest('[data-more]')) {
+        ZH.toast('「' + zbw511Song.name + '」：收藏 / 下载 / 评论（演示）');
+      }
+    });
+
+    /* 播放全部：当前列表第一首 */
+    $('#zbw511_daily_playall').addEventListener('click', function () {
       var zbw511First = zbw511List[0] || {};
-      $('#zbw511_daily_playall').addEventListener('click', function () {
-        if (zbw511First.id) location.href = 'player.html?id=' + encodeURIComponent(zbw511First.id);
-      });
-      /* 顶部分段切换 */
-      $('#zbw511_daily_seg').addEventListener('click', function (e) {
-        var zbw511Btn = e.target.closest('button'); if (!zbw511Btn) return;
-        [].forEach.call(this.querySelectorAll('button'), function (b) { b.classList.remove('is-on'); });
-        zbw511Btn.classList.add('is-on');
-        ZH.toast(zbw511Btn.dataset.seg === 'style' ? '风格推荐：敬请期待（演示）' : '已切换默认推荐');
-      });
-      $('#zbw511_daily_back').addEventListener('click', function () { history.length > 1 ? history.back() : location.href = 'index.html'; });
-      $('#zbw511_daily_more').addEventListener('click', function () { ZH.toast('更多：分享 / 设置（演示）'); });
-      $('#zbw511_daily_historybtn').addEventListener('click', function () { ZH.toast('历史日推为 VIP 功能（演示）'); });
-      $('#zbw511_daily_history').addEventListener('click', function () { ZH.toast('收听历史（演示）'); });
-      $('#zbw511_daily_filter').addEventListener('click', function () { ZH.toast('筛选：按风格 / 语种（演示）'); });
+      if (zbw511First.id) location.href = 'player.html?id=' + encodeURIComponent(zbw511First.id);
+    });
 
-      /* 底部迷你播放条：优先显示当前播放，否则第一首 */
-      var zbw511Cur = ZH.pbCurrent();
-      var zbw511Shown = zbw511Cur && zbw511Cur.name ? zbw511Cur : zbw511First;
-      syncBar(zbw511Shown);
-      $('#zbw511_daily_plistbtn').addEventListener('click', function () { ZH.toast('播放列表：共 ' + zbw511List.length + ' 首（演示）'); });
-      $('#zbw511_daily_ptoggle').addEventListener('click', function () {
-        var zbw511Bar = $('#zbw511_daily_pbar');
-        var zbw511Playing = !zbw511Bar.classList.contains('is-paused');
-        zbw511Bar.classList.toggle('is-paused', zbw511Playing);
-        this.classList.toggle('is-playing', !zbw511Playing);
-        this.innerHTML = ZH.icon(zbw511Playing ? 'play' : 'pause');
-        $('#zbw511_daily_pcover').classList.toggle('is-spin', !zbw511Playing);
-      });
-    }).catch(function (err) { ZH.toast(err.message); });
+    /* 分段切换 */
+    $('#zbw511_daily_seg').addEventListener('click', function (e) {
+      var zbw511Btn = e.target.closest('button'); if (!zbw511Btn) return;
+      zbw511SwitchMode(zbw511Btn.dataset.seg);
+    });
+
+    /* 筛选：全选 / 完成 / 底部操作 */
+    $('#zbw511_daily_filter').addEventListener('click', function () { zbw511EnterFilter(); });
+    $('#zbw511_daily_selall').addEventListener('click', function () {
+      var zbw511All = zbw511List.every(function (s) { return zbw511Selected[s.id]; });
+      zbw511Selected = {};
+      if (!zbw511All) zbw511List.forEach(function (s) { zbw511Selected[s.id] = true; });
+      zbw511Render();
+    });
+    $('#zbw511_daily_done').addEventListener('click', function () {
+      zbw511ExitFilter();
+      ZH.toast('已完成筛选');
+    });
+    $('#zbw511_daily_sheet').addEventListener('click', function (e) {
+      var zbw511Btn = e.target.closest('[data-act]'); if (!zbw511Btn) return;
+      var zbw511Count = Object.keys(zbw511Selected).filter(function (k) { return zbw511Selected[k]; }).length;
+      ZH.toast(zbw511Btn.dataset.act + '：已选 ' + zbw511Count + ' 首（演示）');
+    });
+    $('#zbw511_daily_stylechip').addEventListener('click', function () {
+      ZH.toast('风格：嘻哈/说唱（更多风格演示中）');
+    });
+
+    $('#zbw511_daily_back').addEventListener('click', function () { history.length > 1 ? history.back() : location.href = 'index.html'; });
+    $('#zbw511_daily_more').addEventListener('click', function () { ZH.toast('更多：分享 / 设置（演示）'); });
+    $('#zbw511_daily_historybtn').addEventListener('click', function () { ZH.toast('历史日推为 VIP 功能（演示）'); });
+    $('#zbw511_daily_history').addEventListener('click', function () { ZH.toast('收听历史（演示）'); });
+
+    /* 底部迷你播放条：优先显示当前播放，否则第一首 */
+    var zbw511Cur = ZH.pbCurrent();
+    syncBar(zbw511Cur && zbw511Cur.name ? zbw511Cur : { id: 1, name: '日不落', artist: '蔡依林', img: 'images/daily/daily01.jpg' });
+    $('#zbw511_daily_plistbtn').addEventListener('click', function () { ZH.toast('播放列表：共 ' + zbw511List.length + ' 首（演示）'); });
+    $('#zbw511_daily_ptoggle').addEventListener('click', function () {
+      var zbw511Bar = $('#zbw511_daily_pbar');
+      var zbw511Playing = !zbw511Bar.classList.contains('is-paused');
+      zbw511Bar.classList.toggle('is-paused', zbw511Playing);
+      this.classList.toggle('is-playing', !zbw511Playing);
+      this.innerHTML = ZH.icon(zbw511Playing ? 'play' : 'pause');
+      $('#zbw511_daily_pcover').classList.toggle('is-spin', !zbw511Playing);
+    });
+
+    zbw511LoadDaily();
 
     /* 同步底部播放条内容与链接 */
     function syncBar(song) {
