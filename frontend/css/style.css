@@ -777,6 +777,8 @@ input { font-family: inherit; border: 0; outline: none; }
 .zbw511_lg__bottom a { display: flex; align-items: center; color: inherit; }
 .zbw511_lg__sep { width: 1px; height: 13px; background: #dedede; }
 .zbw511_lg__chev { width: 16px; height: 16px; margin-left: 1px; color: #b0b0b0; }
+.zbw511_lg__reg { margin-top: 14px; text-align: center; font-size: 13px; color: #a3a3a3; }
+.zbw511_lg__reg a { color: #d33a31; font-weight: 500; }
 
 /* ---------- AI 乐评页 ---------- */
 .zbw511_ai { padding: 14px 14px 40px; background: linear-gradient(180deg, #fff 0%, #f6f7f9 100%); min-height: calc(100vh - 52px); }
