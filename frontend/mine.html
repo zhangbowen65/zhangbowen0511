@@ -28,16 +28,47 @@
         <div id="zbw511_sheet"></div>
       </div>
 
-      <!-- 附加入口（指导书要求的其余页面导航，置于页尾不影响截图还原） -->
-      <section class="zbw511_section" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
-        <a class="zbw511_btn zbw511-btn--gray" id="zbw511_authlink" href="login.html"><i class="zbw511-ifont zbw511-ifont-lock" aria-hidden="true"></i>登录 / 注册</a>
-        <a class="zbw511_btn zbw511-btn--gray" href="profile.html"><i class="zbw511-ifont zbw511-ifont-edit" aria-hidden="true"></i>我的资料</a>
-        <a class="zbw511_btn zbw511-btn--gray" href="chart.html"><i class="zbw511-ifont zbw511-ifont-chart" aria-hidden="true"></i>榜单</a>
-        <a class="zbw511_btn zbw511-btn--gray" href="playlist.html?id=pl2026cn"><i class="zbw511-ifont zbw511-ifont-list" aria-hidden="true"></i>歌单详情</a>
-        <a class="zbw511_btn zbw511-btn--gray" href="player.html?id=1"><i class="zbw511-ifont zbw511-ifont-play" aria-hidden="true"></i>正在播放</a>
-        <a class="zbw511_btn zbw511-btn--gray" href="admin.html"><i class="zbw511-ifont zbw511-ifont-grid" aria-hidden="true"></i>后台管理</a>
-        <a class="zbw511_btn zbw511-btn--gray" href="index.html"><i class="zbw511-ifont zbw511-ifont-home" aria-hidden="true"></i>返回首页</a>
-      </section>
+      <!-- 参考原型页尾：设置 / 更多 双按钮（设置面板内提供退出登录） -->
+      <div class="zbw511_minebar">
+        <button class="zbw511_minebar__btn" id="zbw511_mine_settings_btn" type="button">
+          <svg class="zbw511-ic zbw511-ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>设置
+        </button>
+        <button class="zbw511_minebar__btn" id="zbw511_mine_more_btn" type="button">
+          <i class="zbw511-ifont zbw511-ifont-grid" aria-hidden="true"></i>更多
+        </button>
+      </div>
+
+      <!-- 设置面板（底部弹出，含退出登录） -->
+      <div class="zbw511_menusheet" id="zbw511_mine_settings" aria-hidden="true">
+        <div class="zbw511_menusheet__box" role="dialog" aria-modal="true" aria-label="设置">
+          <div class="zbw511_menusheet__bar"></div>
+          <div class="zbw511_menusheet__head"><b>设置</b><button type="button" class="zbw511_menusheet__close" data-close aria-label="关闭">×</button></div>
+          <ul class="zbw511_menusheet__list">
+            <li><a href="profile.html"><i class="zbw511-ifont zbw511-ifont-edit" aria-hidden="true"></i>我的资料<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+            <li><a href="javascript:;" data-demo="账号与安全"><i class="zbw511-ifont zbw511-ifont-lock" aria-hidden="true"></i>账号与安全<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+            <li><a href="javascript:;" data-demo="清除缓存"><i class="zbw511-ifont zbw511-ifont-trash" aria-hidden="true"></i>清除缓存<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+          </ul>
+          <a class="zbw511_menusheet__auth" id="zbw511_authlink" href="login.html"><i class="zbw511-ifont zbw511-ifont-lock" aria-hidden="true"></i>登录 / 注册</a>
+        </div>
+      </div>
+
+      <!-- 更多面板（收纳其余页面入口，保证全站可导航） -->
+      <div class="zbw511_menusheet" id="zbw511_mine_more" aria-hidden="true">
+        <div class="zbw511_menusheet__box" role="dialog" aria-modal="true" aria-label="更多">
+          <div class="zbw511_menusheet__bar"></div>
+          <div class="zbw511_menusheet__head"><b>更多</b><button type="button" class="zbw511_menusheet__close" data-close aria-label="关闭">×</button></div>
+          <ul class="zbw511_menusheet__list">
+            <li><a href="chart.html"><i class="zbw511-ifont zbw511-ifont-chart" aria-hidden="true"></i>榜单<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+            <li><a href="playlist.html?id=pl2026cn"><i class="zbw511-ifont zbw511-ifont-list" aria-hidden="true"></i>歌单详情<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+            <li><a href="player.html?id=1"><i class="zbw511-ifont zbw511-ifont-play" aria-hidden="true"></i>正在播放<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+            <li><a href="daily.html"><i class="zbw511-ifont zbw511-ifont-clock" aria-hidden="true"></i>每日推荐<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+            <li><a href="ai.html"><i class="zbw511-ifont zbw511-ifont-heart" aria-hidden="true"></i>AI 乐评<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+            <li><a href="admin.html"><i class="zbw511-ifont zbw511-ifont-grid" aria-hidden="true"></i>后台管理<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+            <li><a href="iconfont-demo.html"><i class="zbw511-ifont zbw511-ifont-medal" aria-hidden="true"></i>图标集合<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+            <li><a href="index.html"><i class="zbw511-ifont zbw511-ifont-home" aria-hidden="true"></i>返回首页<i class="zbw511-ifont zbw511-ifont-right zbw511-tr" aria-hidden="true"></i></a></li>
+          </ul>
+        </div>
+      </div>
 
       <div id="zbw511_mine_skeleton" style="padding:12px">
         <div class="zbw511-skeleton" style="height:62px;margin-bottom:10px"></div>

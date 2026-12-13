@@ -720,6 +720,33 @@
       });
       renderPane('music');
       $('#zbw511_mine_skeleton').remove();
+      /* 页尾「设置 / 更多」底部面板 */
+      function zbw511BindMineSheets() {
+        [['zbw511_mine_settings_btn', 'zbw511_mine_settings'], ['zbw511_mine_more_btn', 'zbw511_mine_more']].forEach(function (pair) {
+          var btn = $('#' + pair[0]);
+          var sheet = $('#' + pair[1]);
+          if (btn && sheet) {
+            btn.onclick = function () {
+              sheet.classList.add('is-open');
+              sheet.setAttribute('aria-hidden', 'false');
+            };
+          }
+          if (!sheet) return;
+          sheet.addEventListener('click', function (e) {
+            if (e.target === sheet || e.target.closest('[data-close]')) {
+              sheet.classList.remove('is-open');
+              sheet.setAttribute('aria-hidden', 'true');
+            }
+          });
+          sheet.querySelectorAll('[data-demo]').forEach(function (a) {
+            a.onclick = function (ev) {
+              ev.preventDefault();
+              ZH.toast('「' + a.dataset.demo + '」为演示入口');
+            };
+          });
+        });
+      }
+      zbw511BindMineSheets();
       zbw511BindMineAuth();
     }).catch(function (err) { ZH.toast(err.message); });
   }

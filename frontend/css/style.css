@@ -862,3 +862,52 @@ input { font-family: inherit; border: 0; outline: none; }
   margin-top: 18px; padding: 0 4px; font-size: 11.5px; color: #adadad;
   line-height: 1.8; text-align: center;
 }
+
+/* ---------- 我的页：设置 / 更多 双按钮与底部面板 ---------- */
+.zbw511_minebar { display: flex; gap: 10px; margin: 18px 12px 8px; }
+.zbw511_minebar__btn {
+  flex: 1; height: 46px; border-radius: 10px; background: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  font-size: 14px; color: #2b2b2b;
+  box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  transition: transform .15s, background .2s;
+}
+.zbw511_minebar__btn:active { transform: scale(.97); background: #fafafa; }
+.zbw511_minebar__btn .zbw511-ifont { font-size: 17px; color: #4a4a4a; }
+.zbw511_minebar__btn .zbw511-ic { fill: #4a4a4a; }
+
+.zbw511_menusheet {
+  position: fixed; inset: 0; z-index: 120; display: none;
+  background: rgba(17,24,33,.45);
+}
+.zbw511_menusheet.is-open { display: block; }
+.zbw511_menusheet__box {
+  position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+  width: 100%; max-width: 460px; background: #fff;
+  border-radius: 16px 16px 0 0; padding: 8px 14px 26px;
+  animation: zbw511-rise .25s ease both;
+  max-height: 82vh; overflow-y: auto;
+}
+.zbw511_menusheet__bar { width: 36px; height: 4px; border-radius: 2px; background: #e2e5e9; margin: 2px auto 8px; }
+.zbw511_menusheet__head { display: flex; align-items: center; justify-content: space-between; padding: 6px 4px 12px; }
+.zbw511_menusheet__head b { font-size: 16px; }
+.zbw511_menusheet__close { font-size: 22px; line-height: 1; color: #98a2ad; padding: 2px 8px; }
+.zbw511_menusheet__list { background: #f6f7f9; border-radius: 10px; overflow: hidden; }
+.zbw511_menusheet__list li + li { border-top: 1px solid #eceef1; }
+.zbw511_menusheet__list a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px; font-size: 15px; color: #2b2b2b;
+}
+.zbw511_menusheet__list a:active { background: #eef0f3; }
+.zbw511_menusheet__list a > .zbw511-ifont { font-size: 18px; color: #5c5c5c; }
+.zbw511_menusheet__list .zbw511-tr { margin-left: auto; font-size: 13px; color: #b5b5b5; }
+.zbw511_menusheet__auth {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  margin-top: 14px; height: 46px; border-radius: 23px;
+  background: #fff; border: 1px solid #e2e5e9; color: #d33a31; font-size: 15px;
+}
+.zbw511_menusheet__auth:active { background: #fafafa; }
+.zbw511_menusheet__auth .zbw511-ifont { font-size: 15px; }
+@media (min-width: 461px) {
+  .zbw511_menusheet__box { border-radius: 16px; bottom: 24px; }
+}
