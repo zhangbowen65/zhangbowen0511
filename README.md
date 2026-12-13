@@ -109,4 +109,5 @@ npm start
 - 接口文档：docs/interface.md（汇总版，全部接口请求/响应示例）；backend/zbw_interface.md（按时间追加的原始记录）
 - 数据库文档：backend/zbw_database.md（建表 SQL + 测试数据，可重建数据库）
 - 项目复盘：docs/retrospective.md
-- 发布链接：https://gitee.com/zhang--bowen/music-511zbw （公开仓库，可 clone）
+- 在线预览（GitHub Pages）：https://zhangbowen65.github.io/zhangbowen0511/ （静态托管，接口不可用时页面自动回退本地 JSON 演示数据）
+- 源码仓库：GitHub https://github.com/zhangbowen65/zhangbowen0511 ｜ Gitee https://gitee.com/zhang--bowen/music-511zbw
