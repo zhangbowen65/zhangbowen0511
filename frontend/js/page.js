@@ -479,6 +479,10 @@
         vinyl.classList.toggle('is-spin', on);
         main.innerHTML = ZH.icon(on ? 'pause' : 'play', 'zbw511-ic--lg');
         clearTimeout(raf); if (on) tick();
+        if (window.zbw511Audio) {
+          if (on) zbw511Audio.play(s.id, s.name);
+          else ZH.pbPause();
+        }
       }
       main.addEventListener('click', function () { setPlay(!playing); });
       function seek(e) {
@@ -1605,6 +1609,12 @@
       this.classList.toggle('is-playing', !zbw511Playing);
       this.innerHTML = ZH.icon(zbw511Playing ? 'play' : 'pause');
       $('#zbw511_daily_pcover').classList.toggle('is-spin', !zbw511Playing);
+      if (zbw511Playing) {
+        ZH.pbPause();
+      } else {
+        var zbw511Now = ZH.pbCurrent();
+        ZH.audio.play(zbw511Now.id || 1, zbw511Now.name || '日不落');
+      }
     });
 
     zbw511LoadDaily();

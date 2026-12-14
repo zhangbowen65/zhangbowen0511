@@ -160,6 +160,115 @@
     toastTimer = setTimeout(function () { t.classList.remove('is-show'); }, 1800);
   }
 
+  /* ---------- 本地合成音频（Web Audio API，真实出声，无外部音频文件） ----------
+     按歌曲 id + 歌名生成固定旋律：不同歌曲音高、调式、速度不同；
+     不依赖任何 mp3/CDN，浏览器首次点击后即可发声。 */
+  var zbw511Audio = (function () {
+    var ctx = null, master = null, timer = null, active = false;
+    var nextTime = 0, step = 0, bpm = 100, seed = 1, scale = [], root = 196;
+    var currentKey = '';
+    function hash(str) {
+      var h = 2166136261, i;
+      for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return h >>> 0;
+    }
+    function ensure() {
+      if (!ctx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+        master = ctx.createGain();
+        master.gain.value = 0.2;
+        master.connect(ctx.destination);
+      }
+      if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* 忽略 */ } }
+      return ctx;
+    }
+    function freq(deg, oct) {
+      var len = scale.length, idx = ((deg % len) + len) % len;
+      return root * Math.pow(2, (scale[idx] + 12 * oct) / 12);
+    }
+    function note(time, hz, dur, type, gain) {
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type;
+      o.frequency.value = hz;
+      g.gain.setValueAtTime(0.0001, time);
+      g.gain.exponentialRampToValueAtTime(gain, time + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + dur);
+      o.connect(g);
+      g.connect(master);
+      o.start(time);
+      o.stop(time + dur + 0.05);
+    }
+    function schedule() {
+      if (!active || !ctx) return;
+      var eighth = 30 / bpm;
+      while (nextTime < ctx.currentTime + 0.3) {
+        var bar = Math.floor(step / 8) % 4;
+        var bit = (seed >> (step % 24)) & 1;
+        if (step % 2 === 0 || bit) {
+          var deg = (seed >> ((step * 5) % 24)) & 7;
+          note(nextTime, freq(deg + bar, 0), eighth * 0.85, 'triangle', 0.26);
+        }
+        if (step % 4 === 0) note(nextTime, freq([0, 5, 3, 4][bar], -1), eighth * 3.4, 'sine', 0.42);
+        if (step % 8 === 0) {
+          [0, 3, 5].forEach(function (c) {
+            note(nextTime, freq(bar + c, 1), eighth * 4, 'sine', 0.11);
+          });
+        }
+        step++;
+        nextTime += eighth;
+      }
+    }
+    function stopEngine() {
+      active = false;
+      if (timer) { clearInterval(timer); timer = null; }
+      currentKey = '';
+      if (master && ctx) {
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+      }
+    }
+    function key(id, name) { return String(id || 1) + '|' + String(name || ''); }
+    return {
+      play: function (id, name) {
+        if (!ensure()) return;
+        var k = key(id, name);
+        if (k === currentKey && active) {
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+            console.log('[zbw511] 合成音频继续播放：' + name);
+          }
+          return;
+        }
+        if (active) stopEngine();
+        currentKey = k;
+        seed = hash(k);
+        bpm = 92 + (seed % 46);
+        scale = ((seed >> 3) & 1) ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+        root = 196 * Math.pow(2, ((seed >> 7) % 12) / 12);
+        active = true;
+        step = 0;
+        nextTime = ctx.currentTime + 0.06;
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(0.2, ctx.currentTime);
+        schedule();
+        timer = setInterval(schedule, 120);
+        console.log('[zbw511] 合成音频开始播放：' + name + '（' + bpm + ' BPM）');
+      },
+      pause: function () {
+        if (ctx && ctx.state === 'running') {
+          ctx.suspend();
+          console.log('[zbw511] 合成音频已暂停');
+        }
+      },
+      resume: function () { if (ctx && ctx.state === 'suspended') ctx.resume(); },
+      stop: stopEngine,
+      same: function (id, name) { return currentKey === key(id, name); },
+      isOn: function () { return !!(active && ctx && ctx.state === 'running'); }
+    };
+  })();
+
   /* ---------- 全局播放状态（跨页面用 localStorage 模拟） ---------- */
   var PB_KEY = 'zbw511_pb_state';
   var HIS_KEY = 'zbw511_play_history';
@@ -176,7 +285,7 @@
       localStorage.setItem(HIS_KEY, JSON.stringify(list.slice(0, 30)));
     } catch (e) { /* 隐私模式忽略 */ }
   }
-  /* 设置当前播放歌曲（各页面点击歌曲时调用） */
+  /* 设置当前播放歌曲（各页面点击歌曲时调用，同时启动本地合成音频） */
   function pbPlay(song) {
     var s = pbGet();
     s.name = song.name; s.artist = song.artist; s.cover = song.img || song.cover;
@@ -184,12 +293,20 @@
     if (song.id) s.id = song.id;
     pbSet(s);
     histAdd(song);
+    zbw511Audio.play(s.id, s.name);
     return s;
   }
   function pbCurrent() {
     var s = pbGet();
     if (!s.name) { return { name: '日不落', artist: '蔡依林', cover: 'images/covers/nowplaying.jpg', playing: false, t: 0, dur: 228 }; }
     if (s.playing) { s.t = Math.min(s.dur, (s.t || 0) + (Date.now() - (s.at || Date.now())) / 1000); }
+    return s;
+  }
+  /* 暂停当前歌曲（播放页暂停时同步本地状态） */
+  function pbPause() {
+    var s = pbGet();
+    if (s.name) { s.playing = false; s.at = Date.now(); pbSet(s); }
+    zbw511Audio.pause();
     return s;
   }
 
@@ -264,6 +381,8 @@
       s.playing = !s.playing;
       s.at = Date.now();
       pbSet(s); render();
+      if (s.playing) zbw511Audio.play(s.id, s.name);
+      else zbw511Audio.pause();
       toast(s.playing ? '正在播放：' + s.name : '已暂停');
     });
     setInterval(function () {
@@ -295,6 +414,16 @@
     document.querySelectorAll('[data-zh="msgtab"]').forEach(function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); toast('消息中心：暂无新消息（演示）'); });
     });
+    /* 浏览器自动播放限制：首次点击/按键时启动或恢复真实音频 */
+    function zbw511UnlockAudio() {
+      var zbw511St = pbGet();
+      if (zbw511St && zbw511St.playing && zbw511St.name) zbw511Audio.play(zbw511St.id, zbw511St.name);
+      else zbw511Audio.resume();
+      document.removeEventListener('pointerdown', zbw511UnlockAudio);
+      document.removeEventListener('keydown', zbw511UnlockAudio);
+    }
+    document.addEventListener('pointerdown', zbw511UnlockAudio);
+    document.addEventListener('keydown', zbw511UnlockAudio);
     initPlayerbar();
     bindImgs(document);
   }
@@ -306,7 +435,7 @@
   window.ZH = {
     icon: icon, fetchJSON: fetchJSON, esc: esc, toast: toast,
     bindImgs: bindImgs, phDataURI: phDataURI,
-    pbPlay: pbPlay, pbCurrent: pbCurrent,
+    pbPlay: pbPlay, pbPause: pbPause, pbCurrent: pbCurrent, audio: zbw511Audio,
     fmt: function (n) { return n >= 10000 ? (n / 10000).toFixed(1) + '万' : n; }
   };
 })();
