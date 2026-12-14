@@ -1422,7 +1422,7 @@
         '<div class="zbw511_daily__body"><div class="zbw511_daily__name">' + zbw511Name + '</div>' +
         '<div class="zbw511_daily__sub">' + zbw511DailyChip(s.tag, s.tagType) + zbw511DailyChip(s.tag2, s.tag2Type) +
         '<span>' + ZH.esc(s.artist) + (s.album ? ' - ' + ZH.esc(s.album) : '') + '</span></div></div>' +
-        (s.mv ? '<button class="zbw511_daily__rowplay" data-play aria-label="播放">' + ZH.icon('play', 'zbw511-ic--sm') + '</button>' : '') +
+        '<button class="zbw511_daily__rowplay" data-play aria-label="播放">' + ZH.icon('play', 'zbw511-ic--sm') + '</button>' +
         '<button class="zbw511_daily__rowmore" data-more aria-label="更多">' + ZH.icon('more', 'zbw511-ic--sm') + '</button>' +
         '</li>';
     }
