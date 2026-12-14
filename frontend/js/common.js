@@ -166,7 +166,7 @@
   var zbw511Audio = (function () {
     var ctx = null, master = null, timer = null, active = false;
     var nextTime = 0, step = 0, bpm = 100, seed = 1, scale = [], root = 196;
-    var currentKey = '';
+    var currentKey = '', live = [];
     function hash(str) {
       var h = 2166136261, i;
       for (i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
@@ -199,6 +199,19 @@
       g.connect(master);
       o.start(time);
       o.stop(time + dur + 0.05);
+      live.push(o);
+      o.onended = function () {
+        var i = live.indexOf(o);
+        if (i > -1) live.splice(i, 1);
+      };
+    }
+    /* 立即停掉所有已排程音符，确保暂停后不再有残响 */
+    function killNotes() {
+      live.forEach(function (o) {
+        try { o.stop(); } catch (e) { /* 已停止 */ }
+        try { o.disconnect(); } catch (e) { /* 已断开 */ }
+      });
+      live = [];
     }
     function schedule() {
       if (!active || !ctx) return;
@@ -224,21 +237,39 @@
       active = false;
       if (timer) { clearInterval(timer); timer = null; }
       currentKey = '';
+      killNotes();
       if (master && ctx) {
         master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+        master.gain.setValueAtTime(0.0001, ctx.currentTime);
       }
     }
     function key(id, name) { return String(id || 1) + '|' + String(name || ''); }
+    function tryResume() {
+      if (!ctx || ctx.state !== 'suspended') return;
+      try {
+        var p = ctx.resume();
+        if (p && p.catch) p.catch(function () { /* 等待用户手势 */ });
+      } catch (e) { /* 忽略 */ }
+    }
+    function silence() {
+      if (master && ctx) {
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(0.0001, ctx.currentTime);
+      }
+    }
+    function unsilence() {
+      if (master && ctx) {
+        master.gain.cancelScheduledValues(ctx.currentTime);
+        master.gain.setValueAtTime(0.2, ctx.currentTime);
+      }
+    }
     return {
       play: function (id, name) {
         if (!ensure()) return;
         var k = key(id, name);
         if (k === currentKey && active) {
-          if (ctx.state === 'suspended') {
-            ctx.resume();
-            console.log('[zbw511] 合成音频继续播放：' + name);
-          }
+          tryResume();
+          unsilence();
           return;
         }
         if (active) stopEngine();
@@ -257,17 +288,27 @@
         console.log('[zbw511] 合成音频开始播放：' + name + '（' + bpm + ' BPM）');
       },
       pause: function () {
-        if (ctx && ctx.state === 'running') {
-          ctx.suspend();
-          console.log('[zbw511] 合成音频已暂停');
-        }
+        if (!ctx) return;
+        killNotes();
+        silence();
+        if (ctx.state === 'running') ctx.suspend();
+        console.log('[zbw511] 合成音频已暂停（' + ctx.state + '）');
+        setTimeout(function () {
+          console.log('[zbw511] 暂停后音频状态：' + ctx.state);
+        }, 150);
       },
-      resume: function () { if (ctx && ctx.state === 'suspended') ctx.resume(); },
+      resume: function () {
+        if (!ctx) return;
+        tryResume();
+        unsilence();
+      },
       stop: stopEngine,
       same: function (id, name) { return currentKey === key(id, name); },
       isOn: function () { return !!(active && ctx && ctx.state === 'running'); }
     };
   })();
+  /* 同时挂到 window，供 page.js 播放页直接调用 */
+  window.zbw511Audio = zbw511Audio;
 
   /* ---------- 全局播放状态（跨页面用 localStorage 模拟） ---------- */
   var PB_KEY = 'zbw511_pb_state';
@@ -381,8 +422,10 @@
       s.playing = !s.playing;
       s.at = Date.now();
       pbSet(s); render();
-      if (s.playing) zbw511Audio.play(s.id, s.name);
-      else zbw511Audio.pause();
+      if (s.playing) {
+        if (zbw511Audio.same(s.id, s.name)) zbw511Audio.resume();
+        else zbw511Audio.play(s.id, s.name);
+      } else zbw511Audio.pause();
       toast(s.playing ? '正在播放：' + s.name : '已暂停');
     });
     setInterval(function () {
@@ -417,13 +460,21 @@
     /* 浏览器自动播放限制：首次点击/按键时启动或恢复真实音频 */
     function zbw511UnlockAudio() {
       var zbw511St = pbGet();
-      if (zbw511St && zbw511St.playing && zbw511St.name) zbw511Audio.play(zbw511St.id, zbw511St.name);
-      else zbw511Audio.resume();
+      if (zbw511St && zbw511St.playing && zbw511St.name) {
+        if (zbw511Audio.same(zbw511St.id, zbw511St.name)) zbw511Audio.resume();
+        else zbw511Audio.play(zbw511St.id, zbw511St.name);
+      }
       document.removeEventListener('pointerdown', zbw511UnlockAudio);
       document.removeEventListener('keydown', zbw511UnlockAudio);
     }
     document.addEventListener('pointerdown', zbw511UnlockAudio);
     document.addEventListener('keydown', zbw511UnlockAudio);
+    /* 多标签页同步：任一标签页暂停，其他标签页立即静音 */
+    window.addEventListener('storage', function (e) {
+      if (e.key !== PB_KEY) return;
+      var zbw511St = pbGet();
+      if (!zbw511St.playing) zbw511Audio.pause();
+    });
     initPlayerbar();
     bindImgs(document);
   }

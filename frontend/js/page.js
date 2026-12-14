@@ -480,8 +480,10 @@
         main.innerHTML = ZH.icon(on ? 'pause' : 'play', 'zbw511-ic--lg');
         clearTimeout(raf); if (on) tick();
         if (window.zbw511Audio) {
-          if (on) zbw511Audio.play(s.id, s.name);
-          else ZH.pbPause();
+          if (on) {
+            if (zbw511Audio.same(s.id, s.name)) zbw511Audio.resume();
+            else zbw511Audio.play(s.id, s.name);
+          } else ZH.pbPause();
         }
       }
       main.addEventListener('click', function () { setPlay(!playing); });
@@ -1613,7 +1615,8 @@
         ZH.pbPause();
       } else {
         var zbw511Now = ZH.pbCurrent();
-        ZH.audio.play(zbw511Now.id || 1, zbw511Now.name || '日不落');
+        if (ZH.audio.same(zbw511Now.id || 1, zbw511Now.name || '日不落')) ZH.audio.resume();
+        else ZH.audio.play(zbw511Now.id || 1, zbw511Now.name || '日不落');
       }
     });
 
